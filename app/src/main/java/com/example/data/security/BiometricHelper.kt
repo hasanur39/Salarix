@@ -1,8 +1,10 @@
 package com.example.data.security
 
 import android.content.Context
+import android.os.Build
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
+import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
 import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
@@ -17,8 +19,16 @@ object BiometricHelper {
 
     fun canAuthenticateStrongOrDeviceCredential(context: Context): Boolean {
         val manager = BiometricManager.from(context)
-        return manager.canAuthenticate(BIOMETRIC_STRONG or DEVICE_CREDENTIAL) ==
-            BiometricManager.BIOMETRIC_SUCCESS
+        val mask = deviceCredentialMask()
+        return manager.canAuthenticate(mask) == BiometricManager.BIOMETRIC_SUCCESS
+    }
+
+    private fun deviceCredentialMask(): Int {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            BIOMETRIC_STRONG or DEVICE_CREDENTIAL
+        } else {
+            BIOMETRIC_WEAK or DEVICE_CREDENTIAL
+        }
     }
 
     fun showPrompt(
@@ -55,8 +65,13 @@ object BiometricHelper {
             .setSubtitle(subtitle)
             .setConfirmationRequired(false)
 
-        if (allowDeviceCredential) {
-            builder.setAllowedAuthenticators(BIOMETRIC_STRONG or DEVICE_CREDENTIAL)
+        val manager = BiometricManager.from(activity)
+        val credentialMask = deviceCredentialMask()
+        val useCredential = allowDeviceCredential &&
+            manager.canAuthenticate(credentialMask) == BiometricManager.BIOMETRIC_SUCCESS
+
+        if (useCredential) {
+            builder.setAllowedAuthenticators(credentialMask)
         } else {
             builder.setAllowedAuthenticators(BIOMETRIC_STRONG)
                 .setNegativeButtonText(cancelText)

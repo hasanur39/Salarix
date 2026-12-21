@@ -838,12 +838,17 @@ class MainActivity : FragmentActivity() {
                     SetPinDialog(
                         strings = strings,
                         onPinConfirmed = { pinChars ->
-                            try {
-                                securitySettings = securityPrefs.savePin(pinChars)
+                            showSetPinDialog = false
+                            scope.launch {
+                                val updated = withContext(Dispatchers.Default) {
+                                    try {
+                                        securityPrefs.savePin(pinChars)
+                                    } finally {
+                                        CryptoEncoding.wipe(pinChars)
+                                    }
+                                }
+                                securitySettings = updated
                                 viewModel.emitMessage(strings.pinSavedMsg)
-                            } finally {
-                                CryptoEncoding.wipe(pinChars)
-                                showSetPinDialog = false
                             }
                         },
                         onDismiss = { showSetPinDialog = false }
@@ -915,19 +920,25 @@ class MainActivity : FragmentActivity() {
                     )
                 }
 
-                if (isAppLocked && securitySettings.appLockEnabled) {
+                val canUnlockApp = securitySettings.hasPin ||
+                    (securitySettings.biometricEnabled && biometricSupported)
+                if (isAppLocked && securitySettings.appLockEnabled && canUnlockApp) {
                     AppLockScreen(
                         strings = strings,
                         hasPin = securitySettings.hasPin,
                         biometricAvailable = securitySettings.biometricEnabled && biometricSupported,
                         lockoutUntilEpochMs = securitySettings.lockoutUntilEpochMs,
                         onVerifyPin = { pinChars ->
-                            val ok = securityPrefs.verifyPin(pinChars)
-                            securitySettings = if (ok) {
-                                securityPrefs.clearFailedAttempts()
-                            } else {
-                                securityPrefs.recordFailedAttempt()
+                            val (ok, updated) = withContext(Dispatchers.Default) {
+                                val verified = securityPrefs.verifyPin(pinChars)
+                                val nextSettings = if (verified) {
+                                    securityPrefs.clearFailedAttempts()
+                                } else {
+                                    securityPrefs.recordFailedAttempt()
+                                }
+                                verified to nextSettings
                             }
+                            securitySettings = updated
                             ok
                         },
                         onTriggerBiometric = { launchBiometricUnlock() },

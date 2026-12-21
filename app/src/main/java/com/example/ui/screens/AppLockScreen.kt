@@ -80,7 +80,7 @@ fun AppLockScreen(
     hasPin: Boolean,
     biometricAvailable: Boolean,
     lockoutUntilEpochMs: Long,
-    onVerifyPin: (CharArray) -> Boolean,
+    onVerifyPin: suspend (CharArray) -> Boolean,
     onTriggerBiometric: () -> Unit,
     onUnlocked: () -> Unit,
     modifier: Modifier = Modifier
@@ -89,6 +89,7 @@ fun AppLockScreen(
     val isBn = strings.isBengali
     var pinInput by remember { mutableStateOf("") }
     var errorMsg by remember { mutableStateOf<String?>(null) }
+    var isVerifying by remember { mutableStateOf(false) }
     var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
     val shakeOffset = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
@@ -117,22 +118,26 @@ fun AppLockScreen(
     }
 
     fun submitDigit(digit: String) {
-        if (!hasPin || isLockedOut || pinInput.length >= PinHasher.MAX_PIN_LENGTH) return
+        if (!hasPin || isLockedOut || isVerifying || pinInput.length >= PinHasher.MAX_PIN_LENGTH) return
         errorMsg = null
         val next = pinInput + digit
         pinInput = next
         if (next.length == PinHasher.MAX_PIN_LENGTH) {
+            isVerifying = true
             val chars = next.toCharArray()
-            val ok = try {
-                onVerifyPin(chars)
-            } finally {
-                CryptoEncoding.wipe(chars)
-            }
-            if (ok) {
-                pinInput = ""
-                onUnlocked()
-            } else {
-                triggerErrorShake(strings.wrongPinMsg)
+            scope.launch {
+                val ok = try {
+                    onVerifyPin(chars)
+                } finally {
+                    CryptoEncoding.wipe(chars)
+                    isVerifying = false
+                }
+                if (ok) {
+                    pinInput = ""
+                    onUnlocked()
+                } else {
+                    triggerErrorShake(strings.wrongPinMsg)
+                }
             }
         }
     }
@@ -274,7 +279,7 @@ fun AppLockScreen(
                             row.forEach { digit ->
                                 PinKeyButton(
                                     label = if (isBn) FinanceCalculator.toBanglaDigits(digit) else digit,
-                                    enabled = !isLockedOut,
+                                    enabled = !isLockedOut && !isVerifying,
                                     onClick = { submitDigit(digit) },
                                     testTag = "lock_pin_key_$digit"
                                 )
@@ -309,7 +314,7 @@ fun AppLockScreen(
 
                         PinKeyButton(
                             label = if (isBn) FinanceCalculator.toBanglaDigits("0") else "0",
-                            enabled = !isLockedOut,
+                            enabled = !isLockedOut && !isVerifying,
                             onClick = { submitDigit("0") },
                             testTag = "lock_pin_key_0"
                         )
@@ -318,7 +323,7 @@ fun AppLockScreen(
                             modifier = Modifier
                                 .size(64.dp)
                                 .clip(CircleShape)
-                                .clickable(enabled = pinInput.isNotEmpty() && !isLockedOut) {
+                                .clickable(enabled = pinInput.isNotEmpty() && !isLockedOut && !isVerifying) {
                                     pinInput = pinInput.dropLast(1)
                                     errorMsg = null
                                 }
