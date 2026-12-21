@@ -292,4 +292,88 @@ class FinanceSecurityAndMigrationTest {
         assertEquals(15450.0, nov.closingBalance, 0.01)
         assertEquals(1000.0, state.loanTotals.youOwe, 0.01)
     }
+
+    @Test
+    fun `tolerant backup restore handles BOM null fields missing formatVersion and variant types`() {
+        val olderNativeWithNullsAndBom = "\uFEFF" + """
+            {
+              "profile": {"name": "Karim", "employeeId": null, "section": "QC", "company": null, "languageCode": "bn"},
+              "salary": {"basic": "15000", "house": 7500, "medical": null, "travel": 450, "food": 1250, "otRate": "95", "salaryLagMonths": 1, "countLoansInBalance": "true", "carryOverCash": 0},
+              "months": [{"monthId": "2026-1", "manualOtHours": 8, "rent": "4500", "misc": [{"label": "Snack", "amount": "150"}, ["Bus", 60]], "note": null}],
+              "otEntries": [{"date": "2026-1-5", "isAbsent": 0, "dayOtHours": "2.5", "hasNightOt": false, "hasTiffin": 1, "tiffinBill": 100, "note": null}],
+              "loans": [{"direction": "took", "personName": "Salam", "amount": "3000", "date": "2026-1-3", "dueDate": null, "payments": [{"date": "2026-1-9", "amount": "500", "note": null}]}]
+            }
+        """.trimIndent()
+
+        val nativeRes = BackupManager.parseAndValidateBackup(olderNativeWithNullsAndBom)
+        assertTrue("Expected older native backup to parse: ${nativeRes.exceptionOrNull()}", nativeRes.isSuccess)
+        val nativePayload = nativeRes.getOrThrow()
+        assertEquals("Karim", nativePayload.config.name)
+        assertEquals("bn", nativePayload.config.languageCode)
+        assertEquals(15000.0, nativePayload.config.basicSalary, 0.001)
+        assertEquals(false, nativePayload.config.carryOverCash)
+        assertEquals("2026-01", nativePayload.months[0].month.monthId)
+        assertEquals(2, nativePayload.months[0].miscExpenses.size)
+        assertEquals("2026-01-05", nativePayload.otEntries[0].date)
+        assertEquals("2026-01-03", nativePayload.loans[0].loan.date)
+        assertEquals(1, nativePayload.loans[0].payments.size)
+
+        val legacyWithNulls = """
+            {
+              "p": null,
+              "s": {"basic": "12000", "house": 6000, "loanOn": true, "carry": false, "lag": "0"},
+              "months": [{"id": "2026-2", "ot": "5", "fixed": {"rent": "4000", "food": null}, "misc": [["Tea", "80"], {"label": "Paper", "amount": 20}], "note": null}],
+              "ot": [{"date": "2026-2-4", "absent": 0, "hrs": "3", "tif": 1, "tifAmt": 100}],
+              "loans": [{"dir": "gave", "person": "Rina", "amt": 1500, "date": "2026-2-1", "pays": [{"date": "2026-2-8", "amt": 300}]}],
+              "lang": "en"
+            }
+        """.trimIndent()
+
+        val legacyRes = BackupManager.parseAndValidateBackup(legacyWithNulls)
+        assertTrue("Expected legacy backup with nulls to parse: ${legacyRes.exceptionOrNull()}", legacyRes.isSuccess)
+        val legacyPayload = legacyRes.getOrThrow()
+        assertEquals(12000.0, legacyPayload.config.basicSalary, 0.001)
+        assertEquals(true, legacyPayload.config.countLoansInBalance)
+        assertEquals(false, legacyPayload.config.carryOverCash)
+        assertEquals(0, legacyPayload.config.salaryLagMonths)
+        assertEquals("2026-02", legacyPayload.months[0].month.monthId)
+        assertEquals(2, legacyPayload.months[0].miscExpenses.size)
+        assertEquals("2026-02-04", legacyPayload.otEntries[0].date)
+        assertEquals("GAVE", legacyPayload.loans[0].loan.direction)
+        assertEquals(1, legacyPayload.loans[0].payments.size)
+    }
+
+    @Test
+    fun `replaceAllData restores full snapshot cleanly with foreign keys enabled`() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
+        try {
+            db.openHelper.writableDatabase.execSQL("PRAGMA foreign_keys=ON;")
+            val repo = com.example.data.repository.FinanceRepository(db)
+            val raw = """
+                {
+                  "formatVersion": 1,
+                  "profile": {"name": "Hasanur", "employeeId": "101", "section": "Line A", "company": "Salarix", "languageCode": "en"},
+                  "salary": {"basic": 14000, "house": 7000, "medical": 750, "travel": 450, "food": 1250, "otRate": 90},
+                  "months": [{"monthId": "2026-11", "rent": 4500, "wife": 2000, "misc": [{"label": "Tea", "amount": 100}]}],
+                  "otEntries": [{"date": "2026-10-20", "dayOtHours": 3.0, "tiffinBill": 100.0}],
+                  "loans": [{"direction": "TOOK", "personName": "Tariq", "amount": 5000.0, "date": "2026-11-02", "payments": [{"date": "2026-11-15", "amount": 1500.0}]}]
+                }
+            """.trimIndent()
+            val payload = BackupManager.parseAndValidateBackup(raw).getOrThrow()
+            repo.replaceAllData(payload.config, payload.months, payload.otEntries, payload.loans)
+
+            val snap = repo.getSnapshot()
+            assertEquals("Hasanur", snap.config.name)
+            assertEquals(2, snap.months.size) // 2026-11 + auto-created 2026-10 for OT entry
+            assertEquals(1, snap.otEntries.size)
+            assertEquals(1, snap.loans.size)
+            assertEquals(1, snap.loans[0].payments.size)
+            assertEquals(1500.0, snap.loans[0].payments[0].amount, 0.001)
+        } finally {
+            db.close()
+        }
+    }
 }

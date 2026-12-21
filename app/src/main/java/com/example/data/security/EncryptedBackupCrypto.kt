@@ -2,7 +2,6 @@ package com.example.data.security
 
 import com.squareup.moshi.JsonClass
 import com.squareup.moshi.Moshi
-import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import java.security.SecureRandom
 import javax.crypto.Cipher
 import javax.crypto.spec.GCMParameterSpec
@@ -40,11 +39,11 @@ object EncryptedBackupCrypto {
     private const val TAG_BITS = 128
 
     private val secureRandom = SecureRandom()
-    private val moshi = Moshi.Builder().addLast(KotlinJsonAdapterFactory()).build()
-    private val adapter = moshi.adapter(EncryptedBackupEnvelope::class.java).indent("  ")
+    private val moshi: Moshi by lazy { Moshi.Builder().build() }
+    private val adapter by lazy { moshi.adapter(EncryptedBackupEnvelope::class.java).indent("  ") }
 
     fun isEncryptedEnvelope(rawText: String): Boolean {
-        val trimmed = rawText.trim()
+        val trimmed = rawText.trimStart('\uFEFF').trim()
         if (!trimmed.startsWith("{") || !trimmed.contains("salarixBackupFormat")) return false
         return try {
             val env = adapter.fromJson(trimmed) ?: return false

@@ -162,8 +162,10 @@ class FinanceRepository(private val db: AppDatabase) {
             configDao.clearAll()
 
             configDao.upsertConfig(config.copy(id = 1, onboardingCompleted = true))
-            months.forEach { mwm ->
+            val insertedMonthIds = HashSet<String>()
+            months.distinctBy { it.month.monthId }.forEach { mwm ->
                 monthDao.upsertMonth(mwm.month)
+                insertedMonthIds.add(mwm.month.monthId)
                 mwm.miscExpenses.forEachIndexed { idx, misc ->
                     monthDao.insertMisc(
                         misc.copy(id = 0, monthId = mwm.month.monthId, sortOrder = idx)
@@ -172,11 +174,18 @@ class FinanceRepository(private val db: AppDatabase) {
             }
             otEntries.distinctBy { it.date }.forEach { ot ->
                 otDao.upsert(ot.copy(id = 0))
+                val otMonthId = ot.date.take(7)
+                if (otMonthId.length == 7 && otMonthId !in insertedMonthIds) {
+                    monthDao.insertMonthIfAbsent(MonthRecordEntity(monthId = otMonthId))
+                    insertedMonthIds.add(otMonthId)
+                }
             }
             loans.forEach { lwp ->
-                val newLoanId = loanDao.upsertLoan(lwp.loan.copy(id = 0))
-                lwp.payments.forEach { p ->
-                    loanDao.insertPayment(p.copy(id = 0, loanId = newLoanId))
+                val newLoanId = loanDao.insertLoan(lwp.loan.copy(id = 0))
+                if (newLoanId > 0L) {
+                    lwp.payments.forEach { p ->
+                        loanDao.insertPayment(p.copy(id = 0, loanId = newLoanId))
+                    }
                 }
             }
         }

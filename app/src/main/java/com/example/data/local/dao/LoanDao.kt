@@ -24,6 +24,9 @@ interface LoanDao {
     @Upsert
     suspend fun upsertLoan(loan: LoanEntity): Long
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertLoan(loan: LoanEntity): Long
+
     @Query("DELETE FROM loans WHERE id = :id")
     suspend fun deleteLoanById(id: Long)
 

@@ -5,12 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.os.SystemClock
-import android.view.WindowManager
 import androidx.fragment.app.FragmentActivity
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -65,7 +60,6 @@ import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Receipt
 import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.SystemUpdateAlt
 import androidx.compose.material.icons.rounded.Work
 import androidx.compose.material.icons.rounded.WorkOutline
@@ -121,11 +115,8 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.local.entity.UserConfigEntity
-import com.example.data.security.BiometricHelper
 import com.example.data.security.CryptoEncoding
 import com.example.data.security.EncryptedBackupCrypto
-import com.example.data.security.KeyProtectionLevel
-import com.example.data.security.SecurityPreferences
 import com.example.data.update.AppUpdateChecker
 import com.example.data.update.UpdateCheckStatus
 import com.example.domain.model.MainTab
@@ -133,22 +124,17 @@ import com.example.domain.model.ReportSection
 import com.example.ui.FinanceViewModel
 import com.example.ui.UiEvent
 import com.example.ui.components.AppUpdateDialog
-import com.example.ui.components.BackupFormatDialog
 import com.example.ui.components.DecryptBackupDialog
-import com.example.ui.components.EncryptBackupPasswordDialog
 import com.example.ui.components.GlassTextField
 import com.example.ui.components.LoanSetupDialog
 import com.example.ui.components.LocalScreenLayout
 import com.example.ui.components.OtSetupDialog
 import com.example.ui.components.SalarySetupDialog
 import com.example.ui.components.ScreenLayoutInfo
-import com.example.ui.components.SecurityCenterDialog
-import com.example.ui.components.SetPinDialog
 import com.example.ui.components.UpdateAvailablePromptDialog
 import com.example.ui.components.softGlassCardBrush
 import com.example.ui.components.softGlassRimBrush
 import com.example.ui.components.softRoundedShadow
-import com.example.ui.screens.AppLockScreen
 import com.example.ui.screens.LoansScreen
 import com.example.ui.screens.MonthDetailScreen
 import com.example.ui.screens.OnboardingScreen
@@ -169,8 +155,6 @@ import com.example.ui.theme.telemetryMonoStyle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.BufferedReader
-import java.io.InputStreamReader
 
 class MainActivity : FragmentActivity() {
 
@@ -191,53 +175,16 @@ class MainActivity : FragmentActivity() {
                 mutableStateOf(themePrefs.getBoolean("dark_mode", false))
             }
 
-            val securityPrefs = remember(context) { SecurityPreferences(context) }
-            var securitySettings by remember { mutableStateOf(securityPrefs.loadSettings()) }
-            val securityPosture = remember(context) { securityPrefs.inspectSecurityPosture() }
-            val biometricSupported = remember(context) { BiometricHelper.canAuthenticateStrong(context) }
-            var isAppLocked by remember { mutableStateOf(securitySettings.appLockEnabled) }
-            var lastBackgroundElapsedMs by remember { mutableStateOf(0L) }
-            var biometricPromptedForLock by remember { mutableStateOf(false) }
-
             val view = LocalView.current
-            DisposableEffect(isDarkTheme, securitySettings.privacyScreenEnabled, view) {
+            DisposableEffect(isDarkTheme, view) {
                 val window = (view.context as? Activity)?.window
                 if (window != null) {
                     WindowCompat.getInsetsController(window, view).apply {
                         isAppearanceLightStatusBars = !isDarkTheme
                         isAppearanceLightNavigationBars = !isDarkTheme
                     }
-                    if (securitySettings.privacyScreenEnabled) {
-                        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                    } else {
-                        window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                    }
                 }
                 onDispose {}
-            }
-
-            val lifecycleOwner = LocalLifecycleOwner.current
-            DisposableEffect(lifecycleOwner, securitySettings.appLockEnabled, securitySettings.autoLockSeconds) {
-                val observer = LifecycleEventObserver { _, event ->
-                    when (event) {
-                        Lifecycle.Event.ON_STOP -> {
-                            lastBackgroundElapsedMs = SystemClock.elapsedRealtime()
-                        }
-                        Lifecycle.Event.ON_START -> {
-                            if (securitySettings.appLockEnabled && lastBackgroundElapsedMs > 0L) {
-                                val elapsed = SystemClock.elapsedRealtime() - lastBackgroundElapsedMs
-                                if (elapsed >= securitySettings.autoLockSeconds * 1000L) {
-                                    isAppLocked = true
-                                    biometricPromptedForLock = false
-                                }
-                            }
-                            lastBackgroundElapsedMs = 0L
-                        }
-                        else -> Unit
-                    }
-                }
-                lifecycleOwner.lifecycle.addObserver(observer)
-                onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
             }
 
             val state by viewModel.dashboardState.collectAsStateWithLifecycle()
@@ -278,46 +225,8 @@ class MainActivity : FragmentActivity() {
                 var showLoanSetupDialog by remember { mutableStateOf(false) }
                 var showAppUpdateDialog by remember { mutableStateOf(false) }
                 var showUpdatePromptDialog by remember { mutableStateOf(false) }
-                var showSecurityCenter by remember { mutableStateOf(false) }
-                var showSetPinDialog by remember { mutableStateOf(false) }
-                var showBackupFormatDialog by remember { mutableStateOf(false) }
-                var showEncryptPasswordDialog by remember { mutableStateOf(false) }
-                var pendingEncryptedPassword by remember { mutableStateOf<CharArray?>(null) }
                 var pendingEncryptedRestorePayload by remember { mutableStateOf<String?>(null) }
                 var decryptErrorText by remember { mutableStateOf<String?>(null) }
-
-                val securityTierBadge = when {
-                    (securitySettings.hasPin || securitySettings.biometricEnabled) &&
-                        securitySettings.privacyScreenEnabled &&
-                        securityPosture.keyProtectionLevel != KeyProtectionLevel.SOFTWARE_KEYSTORE -> strings.securityStatusMax
-                    (securitySettings.hasPin || securitySettings.biometricEnabled) ||
-                        securitySettings.privacyScreenEnabled -> strings.securityStatusEnhanced
-                    else -> strings.securityStatusProtected
-                }
-
-                fun launchBiometricUnlock() {
-                    if (!biometricSupported) return
-                    BiometricHelper.showPrompt(
-                        activity = this@MainActivity,
-                        title = strings.unlockPromptTitle,
-                        subtitle = strings.unlockPromptSubtitle,
-                        cancelText = strings.cancel,
-                        allowDeviceCredential = !securitySettings.hasPin,
-                        onSuccess = {
-                            securitySettings = securityPrefs.clearFailedAttempts()
-                            isAppLocked = false
-                            biometricPromptedForLock = false
-                        },
-                        onError = { /* User cancelled or fell back to PIN */ }
-                    )
-                }
-
-                LaunchedEffect(isAppLocked, securitySettings.biometricEnabled, biometricSupported) {
-                    if (isAppLocked && securitySettings.biometricEnabled && biometricSupported && !biometricPromptedForLock) {
-                        biometricPromptedForLock = true
-                        launchBiometricUnlock()
-                    }
-                }
 
                 fun openReleaseLink(url: String) {
                     if (!AppUpdateChecker.isTrustedGitHubHttpsUrl(url)) {
@@ -366,23 +275,10 @@ class MainActivity : FragmentActivity() {
                 val backupJsonLauncher = rememberLauncherForActivityResult(
                     ActivityResultContracts.CreateDocument("application/json")
                 ) { uri: Uri? ->
-                    val encPass = pendingEncryptedPassword
-                    pendingEncryptedPassword = null
                     if (uri != null) {
                         scope.launch {
                             try {
-                                val rawJson = viewModel.exportBackupJson()
-                                val outputText = if (encPass != null) {
-                                    withContext(Dispatchers.Default) {
-                                        try {
-                                            EncryptedBackupCrypto.encryptJson(rawJson, encPass)
-                                        } finally {
-                                            CryptoEncoding.wipe(encPass)
-                                        }
-                                    }
-                                } else {
-                                    rawJson
-                                }
+                                val outputText = viewModel.exportBackupJson()
                                 withContext(Dispatchers.IO) {
                                     val stream = context.contentResolver.openOutputStream(uri)
                                         ?: throw IllegalStateException("Unable to open output stream")
@@ -390,16 +286,11 @@ class MainActivity : FragmentActivity() {
                                         out.write(outputText.toByteArray(Charsets.UTF_8))
                                     }
                                 }
-                                viewModel.emitMessage(
-                                    if (encPass != null) strings.encryptedBackupSavedMsg else strings.backupSavedMsg
-                                )
+                                viewModel.emitMessage(strings.backupSavedMsg)
                             } catch (_: Exception) {
-                                CryptoEncoding.wipe(encPass)
                                 viewModel.emitMessage(strings.invalidBackupMsg)
                             }
                         }
-                    } else {
-                        CryptoEncoding.wipe(encPass)
                     }
                 }
 
@@ -430,20 +321,24 @@ class MainActivity : FragmentActivity() {
                 ) { uri: Uri? ->
                     if (uri != null) {
                         scope.launch {
-                            val raw = withContext(Dispatchers.IO) {
-                                readBoundedTextFromUri(context, uri, maxBytes = 6 * 1024 * 1024)
-                            }
-                            if (raw == null) {
+                            try {
+                                val raw = withContext(Dispatchers.IO) {
+                                    readBoundedTextFromUri(context, uri, maxBytes = 6 * 1024 * 1024)
+                                }
+                                if (raw == null) {
+                                    viewModel.emitMessage(strings.invalidBackupMsg)
+                                } else if (EncryptedBackupCrypto.isEncryptedEnvelope(raw)) {
+                                    decryptErrorText = null
+                                    pendingEncryptedRestorePayload = raw
+                                } else {
+                                    viewModel.restoreFromBackup(
+                                        rawJson = raw,
+                                        invalidMessage = strings.invalidBackupMsg,
+                                        successMessage = strings.restoreSuccessMsg
+                                    )
+                                }
+                            } catch (_: Exception) {
                                 viewModel.emitMessage(strings.invalidBackupMsg)
-                            } else if (EncryptedBackupCrypto.isEncryptedEnvelope(raw)) {
-                                decryptErrorText = null
-                                pendingEncryptedRestorePayload = raw
-                            } else {
-                                viewModel.restoreFromBackup(
-                                    rawJson = raw,
-                                    invalidMessage = strings.invalidBackupMsg,
-                                    successMessage = strings.restoreSuccessMsg
-                                )
                             }
                         }
                     }
@@ -503,7 +398,6 @@ class MainActivity : FragmentActivity() {
                                             if (targetId.isNotEmpty()) viewModel.openMonth(targetId)
                                         },
                                         onOpenAppUpdates = { showAppUpdateDialog = true },
-                                        onOpenSecurity = { showSecurityCenter = true },
                                         onToggleTheme = {
                                             val next = !isDarkTheme
                                             isDarkTheme = next
@@ -546,7 +440,7 @@ class MainActivity : FragmentActivity() {
                                     initialConfig = state.config,
                                     strings = strings,
                                     onComplete = { viewModel.completeOnboarding(it) },
-                                    onBackupClick = { showBackupFormatDialog = true },
+                                    onBackupClick = { backupJsonLauncher.launch("salarix-backup.json") },
                                     onRestoreFileClick = { restoreJsonLauncher.launch(arrayOf("application/json", "*/*")) },
                                     onRestoreText = { txt ->
                                         if (EncryptedBackupCrypto.isEncryptedEnvelope(txt)) {
@@ -610,7 +504,7 @@ class MainActivity : FragmentActivity() {
                                                     onOpenLoans = { viewModel.selectTab(MainTab.LOANS) },
                                                     onOpenReports = { section -> viewModel.openReports(section) },
                                                     onAddMonth = { mId -> viewModel.addOrOpenMonth(mId) },
-                                                    onBackupClick = { showBackupFormatDialog = true },
+                                                    onBackupClick = { backupJsonLauncher.launch("salarix-backup.json") },
                                                     onRestoreFileClick = { restoreJsonLauncher.launch(arrayOf("application/json", "*/*")) },
                                                     onRestoreText = { txt ->
                                                         if (EncryptedBackupCrypto.isEncryptedEnvelope(txt)) {
@@ -626,8 +520,6 @@ class MainActivity : FragmentActivity() {
                                                     },
                                                     onExportCsvClick = { exportCsvLauncher.launch("salarix.csv") },
                                                     onCheckUpdatesClick = { showAppUpdateDialog = true },
-                                                    securityBadgeText = securityTierBadge,
-                                                    onOpenSecurityClick = { showSecurityCenter = true },
                                                     onResetData = { viewModel.resetAllData() }
                                                 )
 
@@ -804,85 +696,6 @@ class MainActivity : FragmentActivity() {
                     )
                 }
 
-                if (showSecurityCenter) {
-                    SecurityCenterDialog(
-                        settings = securitySettings,
-                        posture = securityPosture,
-                        biometricSupported = biometricSupported,
-                        strings = strings,
-                        onToggleBiometric = { enabled ->
-                            securitySettings = securityPrefs.setBiometricEnabled(enabled)
-                            viewModel.emitMessage(strings.savedMsg)
-                        },
-                        onRequestSetPin = { showSetPinDialog = true },
-                        onRemovePin = {
-                            securitySettings = securityPrefs.removePin()
-                            isAppLocked = false
-                            viewModel.emitMessage(strings.pinRemovedMsg)
-                        },
-                        onChangeAutoLock = { sec ->
-                            securitySettings = securityPrefs.setAutoLockSeconds(sec)
-                        },
-                        onTogglePrivacyScreen = { enabled ->
-                            securitySettings = securityPrefs.setPrivacyScreenEnabled(enabled)
-                        },
-                        onCreateEncryptedBackup = {
-                            showSecurityCenter = false
-                            showEncryptPasswordDialog = true
-                        },
-                        onDismiss = { showSecurityCenter = false }
-                    )
-                }
-
-                if (showSetPinDialog) {
-                    SetPinDialog(
-                        strings = strings,
-                        onPinConfirmed = { pinChars ->
-                            showSetPinDialog = false
-                            scope.launch {
-                                val updated = withContext(Dispatchers.Default) {
-                                    try {
-                                        securityPrefs.savePin(pinChars)
-                                    } finally {
-                                        CryptoEncoding.wipe(pinChars)
-                                    }
-                                }
-                                securitySettings = updated
-                                viewModel.emitMessage(strings.pinSavedMsg)
-                            }
-                        },
-                        onDismiss = { showSetPinDialog = false }
-                    )
-                }
-
-                if (showBackupFormatDialog) {
-                    BackupFormatDialog(
-                        strings = strings,
-                        onSelectEncrypted = {
-                            showBackupFormatDialog = false
-                            showEncryptPasswordDialog = true
-                        },
-                        onSelectPlainJson = {
-                            showBackupFormatDialog = false
-                            pendingEncryptedPassword = null
-                            backupJsonLauncher.launch("salarix-backup.json")
-                        },
-                        onDismiss = { showBackupFormatDialog = false }
-                    )
-                }
-
-                if (showEncryptPasswordDialog) {
-                    EncryptBackupPasswordDialog(
-                        strings = strings,
-                        onConfirmPassword = { passChars ->
-                            showEncryptPasswordDialog = false
-                            pendingEncryptedPassword = passChars
-                            backupJsonLauncher.launch("salarix-encrypted-backup.json")
-                        },
-                        onDismiss = { showEncryptPasswordDialog = false }
-                    )
-                }
-
                 val encRestorePayload = pendingEncryptedRestorePayload
                 if (encRestorePayload != null) {
                     DecryptBackupDialog(
@@ -919,35 +732,6 @@ class MainActivity : FragmentActivity() {
                         }
                     )
                 }
-
-                val canUnlockApp = securitySettings.hasPin ||
-                    (securitySettings.biometricEnabled && biometricSupported)
-                if (isAppLocked && securitySettings.appLockEnabled && canUnlockApp) {
-                    AppLockScreen(
-                        strings = strings,
-                        hasPin = securitySettings.hasPin,
-                        biometricAvailable = securitySettings.biometricEnabled && biometricSupported,
-                        lockoutUntilEpochMs = securitySettings.lockoutUntilEpochMs,
-                        onVerifyPin = { pinChars ->
-                            val (ok, updated) = withContext(Dispatchers.Default) {
-                                val verified = securityPrefs.verifyPin(pinChars)
-                                val nextSettings = if (verified) {
-                                    securityPrefs.clearFailedAttempts()
-                                } else {
-                                    securityPrefs.recordFailedAttempt()
-                                }
-                                verified to nextSettings
-                            }
-                            securitySettings = updated
-                            ok
-                        },
-                        onTriggerBiometric = { launchBiometricUnlock() },
-                        onUnlocked = {
-                            isAppLocked = false
-                            biometricPromptedForLock = false
-                        }
-                    )
-                }
             }
         }
     }
@@ -966,7 +750,6 @@ private fun ScaffoldTopHeader(
     onOpenOtSetup: () -> Unit,
     onOpenExpenses: () -> Unit,
     onOpenAppUpdates: () -> Unit,
-    onOpenSecurity: () -> Unit,
     onToggleTheme: () -> Unit,
     onToggleLanguage: () -> Unit
 ) {
@@ -1171,20 +954,6 @@ private fun ScaffoldTopHeader(
                             onClick = {
                                 menuExpanded = false
                                 onOpenAppUpdates()
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text(strings.securityTitle, fontWeight = FontWeight.Medium) },
-                            leadingIcon = {
-                                Icon(
-                                    Icons.Rounded.Security,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                            },
-                            onClick = {
-                                menuExpanded = false
-                                onOpenSecurity()
                             }
                         )
                     }
@@ -1498,18 +1267,34 @@ private fun readBoundedTextFromUri(
 ): String? {
     return try {
         context.contentResolver.openInputStream(uri)?.use { stream ->
-            val sb = StringBuilder()
-            val reader = BufferedReader(InputStreamReader(stream, Charsets.UTF_8))
-            val buf = CharArray(4096)
+            val out = java.io.ByteArrayOutputStream()
+            val buf = ByteArray(8192)
             var total = 0
             while (true) {
-                val read = reader.read(buf)
+                val read = stream.read(buf)
                 if (read == -1) break
                 total += read
                 if (total > maxBytes) return null
-                sb.append(buf, 0, read)
+                out.write(buf, 0, read)
             }
-            sb.toString()
+            val bytes = out.toByteArray()
+            val decoded = when {
+                bytes.size >= 3 &&
+                    bytes[0] == 0xEF.toByte() &&
+                    bytes[1] == 0xBB.toByte() &&
+                    bytes[2] == 0xBF.toByte() ->
+                    String(bytes, 3, bytes.size - 3, Charsets.UTF_8)
+                bytes.size >= 2 &&
+                    bytes[0] == 0xFF.toByte() &&
+                    bytes[1] == 0xFE.toByte() ->
+                    String(bytes, 2, bytes.size - 2, Charsets.UTF_16LE)
+                bytes.size >= 2 &&
+                    bytes[0] == 0xFE.toByte() &&
+                    bytes[1] == 0xFF.toByte() ->
+                    String(bytes, 2, bytes.size - 2, Charsets.UTF_16BE)
+                else -> String(bytes, Charsets.UTF_8)
+            }
+            decoded.trimStart('\uFEFF')
         }
     } catch (_: Exception) {
         null

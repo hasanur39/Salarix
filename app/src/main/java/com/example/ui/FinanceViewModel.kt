@@ -336,18 +336,27 @@ class FinanceViewModel(private val repository: FinanceRepository) : ViewModel() 
             val result = BackupManager.parseAndValidateBackup(rawJson)
             result.fold(
                 onSuccess = { payload ->
-                    withContext(Dispatchers.IO) {
-                        repository.replaceAllData(
-                            config = payload.config.copy(onboardingCompleted = true),
-                            months = payload.months,
-                            otEntries = payload.otEntries,
-                            loans = payload.loans
-                        )
+                    try {
+                        withContext(Dispatchers.IO) {
+                            repository.replaceAllData(
+                                config = payload.config.copy(onboardingCompleted = true),
+                                months = payload.months,
+                                otEntries = payload.otEntries,
+                                loans = payload.loans
+                            )
+                        }
+                        withContext(Dispatchers.Main) {
+                            _editingOtRequest.value = null
+                            _editingLoanRequest.value = null
+                            _selectedMonthId.value = payload.months.maxByOrNull { it.month.monthId }?.month?.monthId
+                                ?: FinanceCalculator.currentMonthId()
+                            _activeTab.value = MainTab.OVERVIEW
+                        }
+                        _events.emit(UiEvent.ShowMessage(successMessage))
+                    } catch (e: Exception) {
+                        val detail = e.localizedMessage?.take(80)?.let { " ($it)" } ?: ""
+                        _events.emit(UiEvent.ShowMessage(invalidMessage + detail))
                     }
-                    _selectedMonthId.value = payload.months.maxByOrNull { it.month.monthId }?.month?.monthId
-                        ?: FinanceCalculator.currentMonthId()
-                    _activeTab.value = MainTab.OVERVIEW
-                    _events.emit(UiEvent.ShowMessage(successMessage))
                 },
                 onFailure = {
                     _events.emit(UiEvent.ShowMessage(invalidMessage))

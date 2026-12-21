@@ -39,7 +39,6 @@ import androidx.compose.material.icons.rounded.Receipt
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.SystemUpdateAlt
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
@@ -114,8 +113,6 @@ fun OverviewScreen(
     onRestoreText: (String) -> Unit,
     onExportCsvClick: () -> Unit,
     onCheckUpdatesClick: () -> Unit = {},
-    securityBadgeText: String? = null,
-    onOpenSecurityClick: () -> Unit = {},
     onResetData: () -> Unit,
     modifier: Modifier = Modifier,
     onSelectMonth: (String) -> Unit = onAddMonth
@@ -735,67 +732,6 @@ fun OverviewScreen(
                     val available = updateStatus as? UpdateCheckStatus.UpdateAvailable
                     HorizontalDivider(color = ext.border.copy(alpha = 0.4f))
                     Spacer(modifier = Modifier.height(6.dp))
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
-                            .clickable(onClick = onOpenSecurityClick)
-                            .padding(vertical = 8.dp, horizontal = 4.dp)
-                            .testTag("overview_security_button"),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Security,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = strings.securityTitle,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    fontWeight = FontWeight.Medium,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    text = strings.securitySummaryRow,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = ext.mutedText,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-                        if (!securityBadgeText.isNullOrBlank()) {
-                            Surface(
-                                color = ext.positiveContainer,
-                                shape = RoundedCornerShape(999.dp)
-                            ) {
-                                Text(
-                                    text = securityBadgeText,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = ext.positive,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(6.dp))
-                        }
-                        Text(
-                            text = "›",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = ext.mutedText
-                        )
-                    }
-                    HorizontalDivider(color = ext.border.copy(alpha = 0.35f))
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()

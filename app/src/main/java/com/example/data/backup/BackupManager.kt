@@ -13,7 +13,8 @@ import com.example.domain.FinanceCalculator
 import com.example.domain.model.MonthComputed
 import com.squareup.moshi.JsonClass
 import com.squareup.moshi.Moshi
-import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
+import org.json.JSONArray
+import org.json.JSONObject
 import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
@@ -224,12 +225,10 @@ object BackupManager {
     private val DATE_REGEX = Regex("^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$")
     private val TIME_REGEX = Regex("^([01]\\d|2[0-3]):[0-5]\\d$")
 
-    private val moshi = Moshi.Builder()
-        .addLast(KotlinJsonAdapterFactory())
-        .build()
+    private val moshi: Moshi by lazy { Moshi.Builder().build() }
 
-    private val backupAdapter = moshi.adapter(NativeBackupDto::class.java).indent("  ")
-    private val legacyAdapter = moshi.adapter(LegacyWebBackupDto::class.java)
+    private val backupAdapter by lazy { moshi.adapter(NativeBackupDto::class.java).indent("  ") }
+    private val legacyAdapter by lazy { moshi.adapter(LegacyWebBackupDto::class.java) }
 
     fun exportToJson(snapshot: DatabaseSnapshot): String {
         val c = snapshot.config
@@ -315,29 +314,450 @@ object BackupManager {
     }
 
     /**
-     * Parses and strictly validates either native v2 backup JSON or legacy HTML web-app JSON.
+     * Parses and validates native v1/v2 backup JSON or legacy HTML web-app JSON,
+     * with a tolerant JSONObject fallback for older exports containing null fields,
+     * missing keys, UTF-8 BOM, numeric strings, or boolean/integer flags.
      */
     fun parseAndValidateBackup(rawJson: String): Result<ValidatedBackupPayload> {
         return runCatching {
-            val trimmed = rawJson.trim()
+            val trimmed = rawJson.trimStart('\uFEFF').trim()
             require(trimmed.isNotEmpty() && trimmed.length <= MAX_BACKUP_CHARS) {
                 "Backup payload is empty or exceeds maximum allowed size."
             }
+            require(trimmed.startsWith("{")) {
+                "Backup payload must be a JSON object."
+            }
 
-            if (trimmed.contains("\"formatVersion\"") && trimmed.contains("\"salary\"")) {
-                val dto = backupAdapter.fromJson(trimmed)
-                    ?: throw IllegalArgumentException("Malformed backup JSON.")
-                validateNativeDto(dto)
-            } else {
-                val legacy = legacyAdapter.fromJson(trimmed)
-                    ?: throw IllegalArgumentException("Malformed backup JSON.")
-                if (legacy.months != null && legacy.s != null) {
-                    validateLegacyDto(legacy)
+            // Fast strict path via generated Moshi adapters.
+            val strictAttempt = runCatching {
+                if (trimmed.contains("\"formatVersion\"") && trimmed.contains("\"salary\"")) {
+                    val dto = backupAdapter.fromJson(trimmed)
+                        ?: throw IllegalArgumentException("Malformed backup JSON.")
+                    validateNativeDto(dto)
                 } else {
-                    throw IllegalArgumentException("Unrecognized backup schema.")
+                    val legacy = legacyAdapter.fromJson(trimmed)
+                        ?: throw IllegalArgumentException("Malformed backup JSON.")
+                    if (legacy.months != null && legacy.s != null) {
+                        validateLegacyDto(legacy)
+                    } else {
+                        throw IllegalArgumentException("Unrecognized backup schema.")
+                    }
+                }
+            }
+            if (strictAttempt.isSuccess) {
+                return@runCatching strictAttempt.getOrThrow()
+            }
+
+            // Tolerant fallback for older Salarix / web exports.
+            parseTolerantJsonObject(trimmed)
+        }
+    }
+
+    private fun parseTolerantJsonObject(trimmed: String): ValidatedBackupPayload {
+        val rootObj = JSONObject(trimmed)
+        // Unwrap optional envelope keys used by some older export/share helpers.
+        val root = when {
+            rootObj.has("months") || rootObj.has("salary") || rootObj.has("s") -> rootObj
+            rootObj.optJSONObject("data") != null -> rootObj.getJSONObject("data")
+            rootObj.optJSONObject("backup") != null -> rootObj.getJSONObject("backup")
+            else -> rootObj
+        }
+
+        val isNative = root.has("salary") || root.has("profile") || root.has("formatVersion") || root.has("otEntries")
+        val isLegacy = root.has("s") || root.has("p") || root.has("ot")
+
+        return when {
+            isNative -> parseTolerantNative(root)
+            isLegacy -> parseTolerantLegacy(root)
+            else -> throw IllegalArgumentException("Unrecognized backup schema.")
+        }
+    }
+
+    private fun parseTolerantNative(root: JSONObject): ValidatedBackupPayload {
+        val profile = root.optJSONObject("profile")
+        val salary = root.optJSONObject("salary")
+        val rawMonths = root.optJSONArray("months")
+        require(salary != null || (rawMonths != null && rawMonths.length() > 0)) {
+            "Unrecognized native backup schema."
+        }
+
+        val config = UserConfigEntity(
+            id = 1,
+            name = cleanText(profile.optCleanString("name"), MAX_TEXT_LEN),
+            employeeId = cleanText(profile.optCleanString("employeeId"), 64),
+            section = cleanText(profile.optCleanString("section"), MAX_TEXT_LEN),
+            company = cleanText(profile.optCleanString("company"), MAX_TEXT_LEN),
+            basicSalary = nonNeg(salary.optFlexibleDouble("basic")),
+            houseAllowance = nonNeg(salary.optFlexibleDouble("house")),
+            medicalAllowance = nonNeg(salary.optFlexibleDouble("medical")),
+            travelAllowance = nonNeg(salary.optFlexibleDouble("travel")),
+            foodAllowance = nonNeg(salary.optFlexibleDouble("food")),
+            otRate = nonNeg(salary.optFlexibleDouble("otRate")),
+            defaultTiffinBill = nonNeg(salary.optFlexibleDouble("defaultTiffin")),
+            tiffinAfterHours = nonNeg(salary.optFlexibleDouble("tiffinAfterHours")),
+            defaultNightBill = nonNeg(salary.optFlexibleDouble("defaultNight")),
+            dutyStartTime = validTimeOrDefault(salary.optCleanString("dutyStart"), ""),
+            dutyEndTime = validTimeOrDefault(salary.optCleanString("dutyEnd"), ""),
+            salaryLagMonths = if (salary.optFlexibleInt("salaryLagMonths", 1) == 0) 0 else 1,
+            countLoansInBalance = salary.optFlexibleBoolean("countLoansInBalance", true),
+            carryOverCash = salary.optFlexibleBoolean("carryOverCash", true),
+            languageCode = if (profile.optCleanString("languageCode") == "bn") "bn" else "en",
+            onboardingCompleted = true
+        )
+
+        val monthList = ArrayList<MonthWithMisc>()
+        val seenMonths = HashSet<String>()
+        if (rawMonths != null) {
+            for (i in 0 until rawMonths.length()) {
+                val bm = rawMonths.optJSONObject(i) ?: continue
+                val mId = normalizeMonthId(bm.optCleanString("monthId").ifEmpty { bm.optCleanString("id") })
+                    ?: continue
+                if (!seenMonths.add(mId)) continue
+                val monthEntity = MonthRecordEntity(
+                    monthId = mId,
+                    manualOtHours = nonNeg(bm.optFlexibleDouble("manualOtHours")),
+                    attendanceBonus = nonNeg(bm.optFlexibleDouble("attendanceBonus")),
+                    tiffinBonus = nonNeg(bm.optFlexibleDouble("tiffinBonus")),
+                    absentDays = nonNeg(bm.optFlexibleDouble("absentDays")),
+                    receivedOverride = bm.optNullableDouble("receivedOverride"),
+                    openingBalanceOverride = bm.optNullableDouble("openingOverride"),
+                    rentExpense = nonNeg(bm.optFlexibleDouble("rent")),
+                    wifeExpense = nonNeg(bm.optFlexibleDouble("wife")),
+                    electricityExpense = nonNeg(bm.optFlexibleDouble("electricity")),
+                    gasExpense = nonNeg(bm.optFlexibleDouble("gas")),
+                    internetExpense = nonNeg(bm.optFlexibleDouble("internet")),
+                    foodExpense = nonNeg(bm.optFlexibleDouble("food")),
+                    medicalExpense = nonNeg(bm.optFlexibleDouble("medical")),
+                    shoppingExpense = nonNeg(bm.optFlexibleDouble("shopping")),
+                    note = cleanText(bm.optCleanString("note"), MAX_NOTE_LEN)
+                )
+                val miscArr = bm.optJSONArray("misc")
+                val miscList = parseTolerantMiscList(mId, miscArr)
+                monthList.add(MonthWithMisc(monthEntity, miscList))
+            }
+        }
+        require(monthList.isNotEmpty()) { "Backup must contain at least one valid month." }
+
+        val ots = ArrayList<OtEntryEntity>()
+        val seenOtDates = HashSet<String>()
+        val rawOts = root.optJSONArray("otEntries")
+        if (rawOts != null) {
+            for (i in 0 until rawOts.length()) {
+                val bo = rawOts.optJSONObject(i) ?: continue
+                val date = normalizeIsoDate(bo.optCleanString("date")) ?: continue
+                if (!seenOtDates.add(date)) continue
+                val absent = bo.optFlexibleBoolean("isAbsent", false)
+                val night = bo.optFlexibleBoolean("hasNightOt", false) && !absent
+                ots.add(
+                    OtEntryEntity(
+                        date = date,
+                        isAbsent = absent,
+                        dayOtHours = if (absent) 0.0 else nonNeg(bo.optFlexibleDouble("dayOtHours")),
+                        hasNightOt = night,
+                        nightOtHours = if (night) nonNeg(bo.optFlexibleDouble("nightOtHours")) else 0.0,
+                        nightBill = nonNeg(bo.optFlexibleDouble("nightBill")),
+                        hasTiffin = bo.optFlexibleBoolean("hasTiffin", true),
+                        tiffinBill = nonNeg(bo.optFlexibleDouble("tiffinBill")),
+                        note = cleanText(bo.optCleanString("note"), MAX_NOTE_LEN)
+                    )
+                )
+            }
+        }
+
+        val loans = ArrayList<LoanWithPayments>()
+        val rawLoans = root.optJSONArray("loans")
+        if (rawLoans != null) {
+            for (i in 0 until rawLoans.length()) {
+                val bl = rawLoans.optJSONObject(i) ?: continue
+                val person = cleanText(bl.optCleanString("personName"), MAX_TEXT_LEN)
+                val amt = nonNeg(bl.optFlexibleDouble("amount"))
+                val date = normalizeIsoDate(bl.optCleanString("date")) ?: continue
+                if (person.isEmpty() || amt <= 0.0) continue
+                val dir = if (bl.optCleanString("direction").equals("GAVE", ignoreCase = true)) "GAVE" else "TOOK"
+                val due = normalizeIsoDate(bl.optCleanString("dueDate"))
+                val loanEntity = LoanEntity(
+                    direction = dir,
+                    personName = person,
+                    amount = amt,
+                    date = date,
+                    dueDate = due,
+                    monthlyInstallment = nonNeg(bl.optFlexibleDouble("monthlyInstallment")),
+                    note = cleanText(bl.optCleanString("note"), MAX_NOTE_LEN)
+                )
+                val pays = ArrayList<LoanPaymentEntity>()
+                val rawPays = bl.optJSONArray("payments")
+                if (rawPays != null) {
+                    for (j in 0 until rawPays.length()) {
+                        val bp = rawPays.optJSONObject(j) ?: continue
+                        val pAmt = nonNeg(bp.optFlexibleDouble("amount"))
+                        val pDate = normalizeIsoDate(bp.optCleanString("date")) ?: continue
+                        if (pAmt <= 0.0) continue
+                        pays.add(
+                            LoanPaymentEntity(
+                                loanId = 0,
+                                amount = pAmt,
+                                date = pDate,
+                                note = cleanText(bp.optCleanString("note"), MAX_NOTE_LEN)
+                            )
+                        )
+                    }
+                }
+                loans.add(LoanWithPayments(loanEntity, pays))
+            }
+        }
+
+        return ValidatedBackupPayload(config, monthList, ots, loans)
+    }
+
+    private fun parseTolerantLegacy(root: JSONObject): ValidatedBackupPayload {
+        val p = root.optJSONObject("p")
+        val s = root.optJSONObject("s")
+        val rawMonths = root.optJSONArray("months")
+        require(s != null && rawMonths != null) { "Unrecognized legacy backup schema." }
+
+        val config = UserConfigEntity(
+            id = 1,
+            name = cleanText(p.optCleanString("name"), MAX_TEXT_LEN),
+            employeeId = cleanText(p.optCleanString("id"), 64),
+            section = cleanText(p.optCleanString("section"), MAX_TEXT_LEN),
+            company = cleanText(p.optCleanString("company"), MAX_TEXT_LEN),
+            basicSalary = nonNeg(s.optFlexibleDouble("basic")),
+            houseAllowance = nonNeg(s.optFlexibleDouble("house")),
+            medicalAllowance = nonNeg(s.optFlexibleDouble("med")),
+            travelAllowance = nonNeg(s.optFlexibleDouble("travel")),
+            foodAllowance = nonNeg(s.optFlexibleDouble("food")),
+            otRate = nonNeg(s.optFlexibleDouble("rate")),
+            defaultTiffinBill = nonNeg(s.optFlexibleDouble("tiffin", 100.0)),
+            tiffinAfterHours = nonNeg(s.optFlexibleDouble("tfAfter", 10.0)).takeIf { it > 0.0 } ?: 10.0,
+            defaultNightBill = nonNeg(s.optFlexibleDouble("night", 100.0)),
+            dutyStartTime = validTimeOrDefault(s.optCleanString("ds"), "08:00"),
+            dutyEndTime = validTimeOrDefault(s.optCleanString("de"), "16:00"),
+            salaryLagMonths = if (s.optFlexibleInt("lag", 1) == 0) 0 else 1,
+            countLoansInBalance = s.optFlexibleBoolean("loanOn", true),
+            carryOverCash = s.optFlexibleBoolean("carry", true),
+            languageCode = if (root.optCleanString("lang") == "bn") "bn" else "en",
+            onboardingCompleted = true
+        )
+
+        val monthList = ArrayList<MonthWithMisc>()
+        val seenMonths = HashSet<String>()
+        for (i in 0 until rawMonths.length()) {
+            val bm = rawMonths.optJSONObject(i) ?: continue
+            val mId = normalizeMonthId(bm.optCleanString("id").ifEmpty { bm.optCleanString("monthId") })
+                ?: continue
+            if (!seenMonths.add(mId)) continue
+            val fixed = bm.optJSONObject("fixed")
+            val monthEntity = MonthRecordEntity(
+                monthId = mId,
+                manualOtHours = nonNeg(bm.optFlexibleDouble("ot")),
+                attendanceBonus = nonNeg(bm.optFlexibleDouble("att")),
+                tiffinBonus = nonNeg(bm.optFlexibleDouble("tifBonus")),
+                absentDays = nonNeg(bm.optFlexibleDouble("abs")),
+                receivedOverride = bm.optNullableDouble("recv"),
+                openingBalanceOverride = bm.optNullableDouble("open"),
+                rentExpense = nonNeg(fixed.optFlexibleDouble("rent")),
+                wifeExpense = nonNeg(fixed.optFlexibleDouble("wife")),
+                electricityExpense = nonNeg(fixed.optFlexibleDouble("elec")),
+                gasExpense = nonNeg(fixed.optFlexibleDouble("gas")),
+                internetExpense = nonNeg(fixed.optFlexibleDouble("net")),
+                foodExpense = nonNeg(fixed.optFlexibleDouble("food")),
+                medicalExpense = nonNeg(fixed.optFlexibleDouble("med")),
+                shoppingExpense = nonNeg(fixed.optFlexibleDouble("shop")),
+                note = cleanText(bm.optCleanString("note"), MAX_NOTE_LEN)
+            )
+            val miscList = parseTolerantMiscList(mId, bm.optJSONArray("misc"))
+            monthList.add(MonthWithMisc(monthEntity, miscList))
+        }
+        require(monthList.isNotEmpty()) { "Backup contains no valid months." }
+
+        val ots = ArrayList<OtEntryEntity>()
+        val seenOtDates = HashSet<String>()
+        val rawOts = root.optJSONArray("ot")
+        if (rawOts != null) {
+            for (i in 0 until rawOts.length()) {
+                val bo = rawOts.optJSONObject(i) ?: continue
+                val date = normalizeIsoDate(bo.optCleanString("date")) ?: continue
+                if (!seenOtDates.add(date)) continue
+                val absent = bo.optFlexibleBoolean("absent", false)
+                val night = bo.optFlexibleBoolean("night", false) && !absent
+                ots.add(
+                    OtEntryEntity(
+                        date = date,
+                        isAbsent = absent,
+                        dayOtHours = if (absent) 0.0 else nonNeg(bo.optFlexibleDouble("hrs")),
+                        hasNightOt = night,
+                        nightOtHours = if (night) nonNeg(bo.optFlexibleDouble("nHrs")) else 0.0,
+                        nightBill = nonNeg(bo.optFlexibleDouble("nightAmt")),
+                        hasTiffin = bo.optFlexibleBoolean("tif", true),
+                        tiffinBill = nonNeg(bo.optFlexibleDouble("tifAmt")),
+                        note = cleanText(bo.optCleanString("note"), MAX_NOTE_LEN)
+                    )
+                )
+            }
+        }
+
+        val loans = ArrayList<LoanWithPayments>()
+        val rawLoans = root.optJSONArray("loans")
+        if (rawLoans != null) {
+            for (i in 0 until rawLoans.length()) {
+                val bl = rawLoans.optJSONObject(i) ?: continue
+                val person = cleanText(bl.optCleanString("person"), MAX_TEXT_LEN)
+                val amt = nonNeg(bl.optFlexibleDouble("amt"))
+                val date = normalizeIsoDate(bl.optCleanString("date")) ?: continue
+                if (person.isEmpty() || amt <= 0.0) continue
+                val dir = if (bl.optCleanString("dir").equals("gave", ignoreCase = true)) "GAVE" else "TOOK"
+                val due = normalizeIsoDate(bl.optCleanString("due"))
+                val entity = LoanEntity(
+                    direction = dir,
+                    personName = person,
+                    amount = amt,
+                    date = date,
+                    dueDate = due,
+                    monthlyInstallment = nonNeg(bl.optFlexibleDouble("inst")),
+                    note = cleanText(bl.optCleanString("note"), MAX_NOTE_LEN)
+                )
+                val pays = ArrayList<LoanPaymentEntity>()
+                val rawPays = bl.optJSONArray("pays")
+                if (rawPays != null) {
+                    for (j in 0 until rawPays.length()) {
+                        val po = rawPays.optJSONObject(j) ?: continue
+                        val pAmt = nonNeg(po.optFlexibleDouble("amt"))
+                        val pDate = normalizeIsoDate(po.optCleanString("date")) ?: continue
+                        if (pAmt <= 0.0) continue
+                        pays.add(
+                            LoanPaymentEntity(
+                                loanId = 0,
+                                amount = pAmt,
+                                date = pDate,
+                                note = cleanText(po.optCleanString("note"), MAX_NOTE_LEN)
+                            )
+                        )
+                    }
+                }
+                loans.add(LoanWithPayments(entity, pays))
+            }
+        }
+
+        return ValidatedBackupPayload(config, monthList, ots, loans)
+    }
+
+    private fun parseTolerantMiscList(monthId: String, arr: JSONArray?): List<MiscExpenseEntity> {
+        if (arr == null) return emptyList()
+        val out = ArrayList<MiscExpenseEntity>()
+        for (i in 0 until arr.length()) {
+            when (val elem = arr.opt(i)) {
+                is JSONArray -> {
+                    if (elem.length() == 0) continue
+                    val rawLabel = elem.opt(0)
+                    val label = if (rawLabel == null || rawLabel == JSONObject.NULL) "" else rawLabel.toString()
+                    val amt = anyToDouble(elem.opt(1))
+                    out.add(
+                        MiscExpenseEntity(
+                            monthId = monthId,
+                            label = cleanText(label, MAX_TEXT_LEN),
+                            amount = nonNeg(amt),
+                            sortOrder = out.size
+                        )
+                    )
+                }
+                is JSONObject -> {
+                    val label = elem.optCleanString("label")
+                    val amt = elem.optFlexibleDouble("amount")
+                    out.add(
+                        MiscExpenseEntity(
+                            monthId = monthId,
+                            label = cleanText(label, MAX_TEXT_LEN),
+                            amount = nonNeg(amt),
+                            sortOrder = out.size
+                        )
+                    )
                 }
             }
         }
+        return out
+    }
+
+    private fun JSONObject?.optCleanString(key: String): String {
+        if (this == null || !has(key) || isNull(key)) return ""
+        val v = opt(key) ?: return ""
+        return if (v == JSONObject.NULL) "" else v.toString()
+    }
+
+    private fun JSONObject?.optFlexibleDouble(key: String, default: Double = 0.0): Double {
+        if (this == null || !has(key) || isNull(key)) return default
+        return anyToDouble(opt(key), default)
+    }
+
+    private fun JSONObject?.optNullableDouble(key: String): Double? {
+        if (this == null || !has(key) || isNull(key)) return null
+        val v = opt(key) ?: return null
+        if (v == JSONObject.NULL) return null
+        val parsed = when (v) {
+            is Number -> v.toDouble()
+            is String -> v.trim().takeIf { it.isNotEmpty() }?.toDoubleOrNull()
+            else -> null
+        }
+        return parsed?.takeIf { it.isFinite() }
+    }
+
+    private fun JSONObject?.optFlexibleInt(key: String, default: Int = 0): Int {
+        if (this == null || !has(key) || isNull(key)) return default
+        return when (val v = opt(key)) {
+            is Number -> v.toInt()
+            is Boolean -> if (v) 1 else 0
+            is String -> v.trim().toIntOrNull() ?: default
+            else -> default
+        }
+    }
+
+    private fun JSONObject?.optFlexibleBoolean(key: String, default: Boolean): Boolean {
+        if (this == null || !has(key) || isNull(key)) return default
+        return when (val v = opt(key)) {
+            is Boolean -> v
+            is Number -> v.toInt() != 0
+            is String -> when (v.trim().lowercase(Locale.US)) {
+                "true", "1", "yes" -> true
+                "false", "0", "no" -> false
+                else -> default
+            }
+            else -> default
+        }
+    }
+
+    private fun anyToDouble(v: Any?, default: Double = 0.0): Double {
+        if (v == null || v == JSONObject.NULL) return default
+        val parsed = when (v) {
+            is Number -> v.toDouble()
+            is String -> v.trim().toDoubleOrNull()
+            else -> null
+        }
+        return if (parsed != null && parsed.isFinite()) parsed else default
+    }
+
+    private fun normalizeMonthId(raw: String): String? {
+        val t = raw.trim()
+        if (MONTH_ID_REGEX.matches(t)) return t
+        val parts = t.split("-")
+        if (parts.size != 2) return null
+        val y = parts[0].toIntOrNull() ?: return null
+        val m = parts[1].toIntOrNull() ?: return null
+        if (y !in 1900..2200 || m !in 1..12) return null
+        val formatted = String.format(Locale.US, "%04d-%02d", y, m)
+        return formatted.takeIf { MONTH_ID_REGEX.matches(it) }
+    }
+
+    private fun normalizeIsoDate(raw: String): String? {
+        val t = raw.trim()
+        if (t.isEmpty()) return null
+        if (isValidIsoDate(t)) return t
+        val parts = t.split("-")
+        if (parts.size != 3) return null
+        val y = parts[0].toIntOrNull() ?: return null
+        val m = parts[1].toIntOrNull() ?: return null
+        val d = parts[2].toIntOrNull() ?: return null
+        if (y !in 1900..2200 || m !in 1..12 || d !in 1..31) return null
+        val formatted = String.format(Locale.US, "%04d-%02d-%02d", y, m, d)
+        return formatted.takeIf { isValidIsoDate(it) }
     }
 
     private fun validateNativeDto(dto: NativeBackupDto): ValidatedBackupPayload {
