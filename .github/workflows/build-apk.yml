@@ -90,16 +90,17 @@ jobs:
           NEXT_CODE=$((VER_CODE + 1))
           VER_NAME="1.0.${VER_CODE}"
           if command -v gradle >/dev/null 2>&1; then
-            gradle :app:testDebugUnitTest --tests "com.example.FinanceUnitTest" --tests "com.example.ExampleUnitTest"
+            gradle :app:testDebugUnitTest --tests "com.example.FinanceUnitTest" --tests "com.example.ExampleUnitTest" --tests "com.example.SecurityCryptoUnitTest"
             gradle :app:assembleDebug -PversionCode="$NEXT_CODE" -PversionName="$VER_NAME"
           elif [ -f ./gradlew ] && [ -f ./gradle/wrapper/gradle-wrapper.jar ]; then
             chmod +x ./gradlew
-            ./gradlew :app:testDebugUnitTest --tests "com.example.FinanceUnitTest" --tests "com.example.ExampleUnitTest"
+            ./gradlew :app:testDebugUnitTest --tests "com.example.FinanceUnitTest" --tests "com.example.ExampleUnitTest" --tests "com.example.SecurityCryptoUnitTest"
             ./gradlew :app:assembleDebug -PversionCode="$NEXT_CODE" -PversionName="$VER_NAME"
           else
             echo "Gradle binary not found." >&2
             exit 1
           fi
+          cp app/build/outputs/apk/debug/app-debug.apk "Salarix-v${VER_NAME}.apk"
 
       - name: Save persistent keystore artifact
         if: ${{ env.KEYSTORE_FROM_SECRET != 'true' }}
@@ -109,11 +110,11 @@ jobs:
           path: debug.keystore
           retention-days: 90
 
-      - name: Upload APK artifact
+      - name: Upload APK artifact (direct APK, no ZIP)
         uses: actions/upload-artifact@v7
         with:
-          name: Salarix-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: Salarix-v1.0.${{ github.run_number }}.apk
+          archive: false
           if-no-files-found: error
 
       - name: Publish GitHub Release
@@ -123,7 +124,9 @@ jobs:
           COMMIT_MSG: ${{ github.event.head_commit.message }}
         run: |
           APK_ASSET="Salarix-${TAG}.apk"
-          cp app/build/outputs/apk/debug/app-debug.apk "$APK_ASSET"
+          if [ ! -f "$APK_ASSET" ]; then
+            cp app/build/outputs/apk/debug/app-debug.apk "$APK_ASSET"
+          fi
           NOTES="${COMMIT_MSG:-Updated Salarix build ${TAG}}"$'\n\n'"Signing SHA-256: ${SIGNING_SHA256:-unknown}"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK_ASSET" --clobber
