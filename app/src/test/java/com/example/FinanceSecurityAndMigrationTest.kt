@@ -183,6 +183,13 @@ class FinanceSecurityAndMigrationTest {
             .allowMainThreadQueries()
             .build()
         try {
+            val writable = db.openHelper.writableDatabase
+            writable.query("PRAGMA secure_delete=ON;").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(1, cursor.getInt(0))
+            }
+            writable.query("PRAGMA temp_store=MEMORY;").use { it.moveToFirst() }
+
             val loanId = db.loanDao().upsertLoan(
                 LoanEntity(direction = "TOOK", personName = "Karim", amount = 5000.0, date = "2026-11-05")
             )

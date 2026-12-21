@@ -42,9 +42,11 @@ object DatabaseProvider {
                 override fun onOpen(db: SupportSQLiteDatabase) {
                     super.onOpen(db)
                     db.execSQL("PRAGMA foreign_keys=ON;")
-                    db.execSQL("PRAGMA secure_delete=ON;")
-                    db.execSQL("PRAGMA temp_store=MEMORY;")
-                    db.execSQL("PRAGMA cipher_memory_security=ON;")
+                    // In SQLCipher, PRAGMAs such as secure_delete return a result row;
+                    // execSQL() throws SQLiteException on result-returning statements.
+                    db.query("PRAGMA secure_delete=ON;").use { it.moveToFirst() }
+                    db.query("PRAGMA temp_store=MEMORY;").use { it.moveToFirst() }
+                    db.query("PRAGMA cipher_memory_security=ON;").use { it.moveToFirst() }
                 }
             })
             .build()
