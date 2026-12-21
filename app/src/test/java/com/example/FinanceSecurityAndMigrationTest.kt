@@ -234,7 +234,7 @@ class FinanceSecurityAndMigrationTest {
         val safe2 = BackupManager.csvSafeField("+SUM(1,2)")
         assertFalse(safe1.startsWith("="))
         assertTrue(safe1.startsWith("'="))
-        assertTrue(safe2.startsWith("'+"))
+        assertTrue(safe2 == "\"'+SUM(1,2)\"")
     }
 
     @Test

@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.example.data.security.CryptoEncoding
 import com.example.data.security.DatabaseKeyManager
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 
@@ -24,7 +25,11 @@ object DatabaseProvider {
         System.loadLibrary("sqlcipher")
         val keyManager = DatabaseKeyManager(appContext)
         val passphrase = keyManager.getOrCreatePassphrase()
-        val factory = SupportOpenHelperFactory(passphrase)
+        val factory = try {
+            SupportOpenHelperFactory(passphrase.copyOf())
+        } finally {
+            CryptoEncoding.wipe(passphrase)
+        }
 
         return Room.databaseBuilder(
             appContext,
@@ -37,6 +42,9 @@ object DatabaseProvider {
                 override fun onOpen(db: SupportSQLiteDatabase) {
                     super.onOpen(db)
                     db.execSQL("PRAGMA foreign_keys=ON;")
+                    db.execSQL("PRAGMA secure_delete=ON;")
+                    db.execSQL("PRAGMA temp_store=MEMORY;")
+                    db.execSQL("PRAGMA cipher_memory_security=ON;")
                 }
             })
             .build()

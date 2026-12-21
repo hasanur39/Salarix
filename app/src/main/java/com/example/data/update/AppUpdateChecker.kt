@@ -142,13 +142,13 @@ object AppUpdateChecker {
             val title = dto.name.orEmpty().trim().ifEmpty { tag }
             val notes = dto.body.orEmpty().trim()
             val htmlUrl = dto.htmlUrl.trim()
-                .takeIf { it.startsWith("https://") }
+                .takeIf { isTrustedGitHubHttpsUrl(it) }
                 ?: "https://github.com/$repoSlug/releases/latest"
             val publishedAt = dto.publishedAt.orEmpty().trim().take(10)
 
             val apkDownloadUrl = dto.assets.firstOrNull { asset ->
                 asset.name.endsWith(".apk", ignoreCase = true) &&
-                    asset.browserDownloadUrl.trim().startsWith("https://")
+                    isTrustedGitHubHttpsUrl(asset.browserDownloadUrl)
             }?.browserDownloadUrl?.trim()
 
             GitHubReleaseInfo(
@@ -180,6 +180,7 @@ object AppUpdateChecker {
             val url = URI("https://api.github.com/repos/$slug/releases/latest").toURL()
             conn = (url.openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
+                instanceFollowRedirects = false
                 connectTimeout = 8000
                 readTimeout = 8000
                 setRequestProperty("Accept", "application/vnd.github+json")
@@ -187,10 +188,31 @@ object AppUpdateChecker {
                 setRequestProperty("User-Agent", "Salarix-Android/$currentVersion")
             }
 
-            val code = conn.responseCode
+            var code = conn.responseCode
+            var hops = 0
+            while (code in listOf(301, 302, 303, 307, 308) && hops < 3) {
+                val location = conn?.getHeaderField("Location").orEmpty().trim()
+                conn?.disconnect()
+                if (!isTrustedGitHubHttpsUrl(location)) {
+                    return@withContext UpdateCheckStatus.Error(UpdateErrorReason.NETWORK)
+                }
+                val redirectUrl = URI(location).toURL()
+                conn = (redirectUrl.openConnection() as HttpURLConnection).apply {
+                    requestMethod = "GET"
+                    instanceFollowRedirects = false
+                    connectTimeout = 8000
+                    readTimeout = 8000
+                    setRequestProperty("Accept", "application/vnd.github+json")
+                    setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
+                    setRequestProperty("User-Agent", "Salarix-Android/$currentVersion")
+                }
+                code = conn.responseCode
+                hops++
+            }
+
             when (code) {
                 HttpURLConnection.HTTP_OK -> {
-                    val body = conn.inputStream.use { stream ->
+                    val body = conn.inputStream?.use { stream ->
                         val reader = BufferedReader(InputStreamReader(stream, Charsets.UTF_8))
                         val sb = StringBuilder()
                         val buf = CharArray(4096)
@@ -203,7 +225,7 @@ object AppUpdateChecker {
                             sb.append(buf, 0, read)
                         }
                         sb.toString()
-                    }
+                    } ?: return@withContext UpdateCheckStatus.Error(UpdateErrorReason.NETWORK)
                     val release = parseLatestReleaseJson(body, slug)
                         ?: return@withContext UpdateCheckStatus.Error(UpdateErrorReason.NOT_FOUND)
                     if (isRemoteVersionNewer(currentVersion, release.tagName)) {
@@ -222,6 +244,24 @@ object AppUpdateChecker {
             UpdateCheckStatus.Error(UpdateErrorReason.UNKNOWN)
         } finally {
             conn?.disconnect()
+        }
+    }
+
+    private val ALLOWED_GITHUB_HOSTS = setOf(
+        "api.github.com",
+        "github.com",
+        "objects.githubusercontent.com",
+        "release-assets.githubusercontent.com"
+    )
+
+    fun isTrustedGitHubHttpsUrl(rawUrl: String): Boolean {
+        return try {
+            val uri = URI(rawUrl.trim())
+            val scheme = uri.scheme?.lowercase() ?: return false
+            val host = uri.host?.lowercase() ?: return false
+            scheme == "https" && host in ALLOWED_GITHUB_HOSTS
+        } catch (_: Exception) {
+            false
         }
     }
 }
