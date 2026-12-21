@@ -19,7 +19,7 @@ data class SecuritySettings(
     val appLockEnabled: Boolean = false,
     val hasPin: Boolean = false,
     val biometricEnabled: Boolean = false,
-    val privacyScreenEnabled: Boolean = true,
+    val privacyScreenEnabled: Boolean = false,
     val autoLockSeconds: Int = 60,
     val failedAttempts: Int = 0,
     val lockoutUntilEpochMs: Long = 0L
@@ -52,7 +52,7 @@ class SecurityPreferences(context: Context) {
         val hasPin = !pinHash.isNullOrBlank() && !pinSalt.isNullOrBlank()
         val rawAutoLock = getEncryptedString(KEY_AUTO_LOCK_SECONDS)?.toIntOrNull() ?: 60
         val safeAutoLock = if (rawAutoLock in ALLOWED_LOCK_TIMEOUTS) rawAutoLock else 60
-        val privacyDefault = true
+        val privacyDefault = false
         val privacyEnabled = getEncryptedString(KEY_PRIVACY_SCREEN)?.toBooleanStrictOrNull() ?: privacyDefault
         val bioEnabled = getEncryptedString(KEY_BIOMETRIC_ENABLED)?.toBooleanStrictOrNull() ?: false
         val appLockEnabled = (getEncryptedString(KEY_APP_LOCK_ENABLED)?.toBooleanStrictOrNull() ?: false) &&
