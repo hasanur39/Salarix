@@ -239,9 +239,13 @@ class FinanceSecurityAndMigrationTest {
     fun `csv exporter neutralizes formula injection prefixes`() {
         val safe1 = BackupManager.csvSafeField("=CMD|'/C calc'!A0")
         val safe2 = BackupManager.csvSafeField("+SUM(1,2)")
+        val safe3 = BackupManager.csvSafeField("  =HYPERLINK(\"http://evil\")")
+        val safe4 = BackupManager.csvSafeField("line1\rline2")
         assertFalse(safe1.startsWith("="))
         assertTrue(safe1.startsWith("'="))
         assertTrue(safe2 == "\"'+SUM(1,2)\"")
+        assertTrue(safe3.startsWith("\"'  ="))
+        assertEquals("\"line1\rline2\"", safe4)
     }
 
     @Test

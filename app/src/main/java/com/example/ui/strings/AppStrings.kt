@@ -622,13 +622,13 @@ class AppStrings(val isBengali: Boolean) {
     val strengthStrong get() = if (isBengali) "শক্তিশালী" else "Strong"
     val strengthExcellent get() = if (isBengali) "চমৎকার" else "Excellent"
 
-    // Stealth Ninja Companion
-    val ninjaExpenseQuestion get() = if (isBengali) "আজকের খরচ কি যোগ করেছেন?" else "Did you update your today's expenses?"
-    val ninjaQuestionBn get() = "আজকের খরচ কি যোগ করেছেন?"
-    val ninjaQuestionEn get() = "Did you update your today's expenses?"
-    val ninjaSkipFight get() = if (isBengali) "বাদ দিন" else "Skip"
-    val ninjaAddExpenseAction get() = if (isBengali) "খরচ যোগ করুন" else "Add expense"
-    val ninjaDismissDesc get() = if (isBengali) "বন্ধ করুন" else "Dismiss"
+    // Hero Camp Expense Reminder Overlay
+    val campReminderBn get() = "আজকের খরচ কি যোগ করেছেন?"
+    val campReminderEn get() = "Did you add today's expenses?"
+    val campGoodbyeBn get() = "খরচ আপডেট করতে ভুলবেন না!"
+    val campGoodbyeEn get() = "Don't forget to update expenses."
+    val campAddExpense get() = if (isBengali) "খরচ যোগ করুন" else "Add expense"
+    val campDismissDesc get() = if (isBengali) "বন্ধ করুন" else "Dismiss"
 
     val copyrightNotice get() = "All Rights Reserved by Hasanur Rahman"
 }

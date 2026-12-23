@@ -22,8 +22,6 @@
 
 -keep class net.zetetic.** { *; }
 -dontwarn net.zetetic.**
--keep class androidx.biometric.** { *; }
--dontwarn androidx.biometric.**
 -keep class com.example.data.security.EncryptedBackupEnvelope { *; }
 -keepclassmembers class * {
     @com.squareup.moshi.Json <fields>;

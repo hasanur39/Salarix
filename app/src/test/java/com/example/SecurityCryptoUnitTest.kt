@@ -109,6 +109,12 @@ class SecurityCryptoUnitTest {
         val mutatedChar = if (encrypted[lastQuote - 2] == 'A') 'B' else 'A'
         val tamperedBody = encrypted.substring(0, lastQuote - 2) + mutatedChar + encrypted.substring(lastQuote - 1)
         assertTrue(EncryptedBackupCrypto.decryptJson(tamperedBody, password).isFailure)
+
+        // Leading UTF-8 BOM should still decrypt cleanly; empty envelope must fail
+        val withBom = EncryptedBackupCrypto.decryptJson("\uFEFF$encrypted", password)
+        assertTrue(withBom.isSuccess)
+        assertEquals(sampleJson, withBom.getOrThrow())
+        assertTrue(EncryptedBackupCrypto.decryptJson("", password).isFailure)
     }
 
     @Test
@@ -118,6 +124,16 @@ class SecurityCryptoUnitTest {
         assertTrue(AppUpdateChecker.isTrustedGitHubHttpsUrl("https://objects.githubusercontent.com/file.apk"))
         assertFalse(AppUpdateChecker.isTrustedGitHubHttpsUrl("http://github.com/hasanur39/Salarix/releases/latest"))
         assertFalse(AppUpdateChecker.isTrustedGitHubHttpsUrl("https://github.com.evil.example/app.apk"))
+        assertFalse(AppUpdateChecker.isTrustedGitHubHttpsUrl("https://user@github.com/hasanur39/Salarix"))
+        assertFalse(AppUpdateChecker.isTrustedGitHubHttpsUrl("https://github.com:8443/hasanur39/Salarix"))
+        assertFalse(AppUpdateChecker.isTrustedGitHubHttpsUrl("https://github.com/hasanur39/\nSalarix"))
         assertFalse(AppUpdateChecker.isTrustedGitHubHttpsUrl("javascript:alert(1)"))
+
+        assertEquals("hasanur39/Salarix", AppUpdateChecker.normalizeGitHubRepo("hasanur39/Salarix"))
+        assertEquals("hasanur39/my.repo-1", AppUpdateChecker.normalizeGitHubRepo("https://github.com/hasanur39/my.repo-1.git"))
+        assertEquals(null, AppUpdateChecker.normalizeGitHubRepo("../admin"))
+        assertEquals(null, AppUpdateChecker.normalizeGitHubRepo("owner/.."))
+        assertEquals(null, AppUpdateChecker.normalizeGitHubRepo("owner/.hidden"))
+        assertEquals(null, AppUpdateChecker.normalizeGitHubRepo("-owner/repo"))
     }
 }

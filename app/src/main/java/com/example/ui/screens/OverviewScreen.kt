@@ -79,6 +79,7 @@ import com.example.ui.components.CardSectionHeader
 import com.example.ui.components.ConfirmActionDialog
 import com.example.ui.components.EspressoHeroCard
 import com.example.ui.components.GlassTextField
+import com.example.ui.components.HeroCampOverlay
 import com.example.ui.components.HeroChip
 import com.example.ui.components.HiFiCashflowChart
 import com.example.ui.components.LoanEquilibriumBar
@@ -115,7 +116,11 @@ fun OverviewScreen(
     onCheckUpdatesClick: () -> Unit = {},
     onResetData: () -> Unit,
     modifier: Modifier = Modifier,
-    onSelectMonth: (String) -> Unit = onAddMonth
+    onSelectMonth: (String) -> Unit = onAddMonth,
+    showHeroCampOverlay: Boolean = false,
+    heroCampPlayKey: Int = 0,
+    onHeroCampAddExpense: () -> Unit = onOpenSalaryTab,
+    onHeroCampFinished: () -> Unit = {}
 ) {
     val ext = LocalFinanceColors.current
     val ov = state.overview
@@ -147,54 +152,66 @@ fun OverviewScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item(key = "ov_hero", contentType = "hero") {
-                if (focusMonth != null) {
-                    val mId = focusMonth.record.monthId
-                    val otAndBills = focusMonth.otPay + focusMonth.tiffinTotal + focusMonth.nightTotal + focusMonth.record.attendanceBonus
-                    val earned = focusMonth.earnedThisMonth
-                    val savedRatioFloat = if (earned > 0.0) (focusMonth.netSurplus / earned).toFloat().coerceIn(0f, 1f) else null
-                    val savedPctInt = if (earned > 0.0) ((focusMonth.netSurplus / earned) * 100.0).roundToInt().coerceIn(-999, 100) else null
-                    EspressoHeroCard(
-                        kicker = "${strings.monthLabel(mId)} · ${strings.remainingBalance}",
-                        amountText = FinanceCalculator.formatTaka(focusMonth.netSurplus, isBn),
-                        isNegative = focusMonth.netSurplus < 0,
-                        pillText = "${strings.monthlySalary}: ${FinanceCalculator.formatTaka(focusMonth.earnedThisMonth, isBn)}",
-                        runwayFraction = savedRatioFloat,
-                        runwayCaption = savedPctInt?.let { strings.savedOfIncomePct(it) },
-                        trailingContent = {
-                            SavingsRingGauge(ratio = focusMonth.savingsRatio, isBengali = isBn)
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    if (focusMonth != null) {
+                        val mId = focusMonth.record.monthId
+                        val otAndBills = focusMonth.otPay + focusMonth.tiffinTotal + focusMonth.nightTotal + focusMonth.record.attendanceBonus
+                        val earned = focusMonth.earnedThisMonth
+                        val savedRatioFloat = if (earned > 0.0) (focusMonth.netSurplus / earned).toFloat().coerceIn(0f, 1f) else null
+                        val savedPctInt = if (earned > 0.0) ((focusMonth.netSurplus / earned) * 100.0).roundToInt().coerceIn(-999, 100) else null
+                        EspressoHeroCard(
+                            kicker = "${strings.monthLabel(mId)} · ${strings.remainingBalance}",
+                            amountText = FinanceCalculator.formatTaka(focusMonth.netSurplus, isBn),
+                            isNegative = focusMonth.netSurplus < 0,
+                            pillText = "${strings.monthlySalary}: ${FinanceCalculator.formatTaka(focusMonth.earnedThisMonth, isBn)}",
+                            runwayFraction = savedRatioFloat,
+                            runwayCaption = savedPctInt?.let { strings.savedOfIncomePct(it) },
+                            trailingContent = {
+                                SavingsRingGauge(ratio = focusMonth.savingsRatio, isBengali = isBn)
+                            }
+                        ) {
+                            HeroChip(
+                                label = strings.monthlySalary,
+                                value = FinanceCalculator.formatTaka(focusMonth.earnedThisMonth, isBn)
+                            )
+                            HeroChip(
+                                label = strings.expenses,
+                                value = FinanceCalculator.formatTaka(focusMonth.totalExpenses, isBn)
+                            )
+                            HeroChip(
+                                label = strings.otAndBonus,
+                                value = FinanceCalculator.formatTaka(otAndBills, isBn)
+                            )
                         }
-                    ) {
-                        HeroChip(
-                            label = strings.monthlySalary,
-                            value = FinanceCalculator.formatTaka(focusMonth.earnedThisMonth, isBn)
-                        )
-                        HeroChip(
-                            label = strings.expenses,
-                            value = FinanceCalculator.formatTaka(focusMonth.totalExpenses, isBn)
-                        )
-                        HeroChip(
-                            label = strings.otAndBonus,
-                            value = FinanceCalculator.formatTaka(otAndBills, isBn)
-                        )
+                    } else {
+                        val earnedAll = ov.totalIncome
+                        val savedRatioFloat = if (earnedAll > 0.0) (ov.totalSavedTracked / earnedAll).toFloat().coerceIn(0f, 1f) else null
+                        val savedPctInt = if (earnedAll > 0.0) ((ov.totalSavedTracked / earnedAll) * 100.0).roundToInt().coerceIn(-999, 100) else null
+                        EspressoHeroCard(
+                            kicker = strings.totalSavedTracked,
+                            amountText = FinanceCalculator.formatTaka(ov.totalSavedTracked, isBn),
+                            isNegative = ov.totalSavedTracked < 0,
+                            pillText = strings.monthsTrackedPill(ov.trackedCount, ov.totalMonthsCount),
+                            runwayFraction = savedRatioFloat,
+                            runwayCaption = savedPctInt?.let { strings.savedOfIncomePct(it) },
+                            trailingContent = {
+                                SavingsRingGauge(ratio = ov.smartMetrics.overallSavingsRatePct?.div(100.0), isBengali = isBn)
+                            }
+                        ) {
+                            HeroChip(strings.monthlySalary, FinanceCalculator.formatTaka(ov.totalIncome, isBn))
+                            HeroChip(strings.expenses, FinanceCalculator.formatTaka(ov.totalExpensesTracked, isBn))
+                            HeroChip(strings.otTotal, FinanceCalculator.formatTaka(ov.totalOtPayAll, isBn))
+                        }
                     }
-                } else {
-                    val earnedAll = ov.totalIncome
-                    val savedRatioFloat = if (earnedAll > 0.0) (ov.totalSavedTracked / earnedAll).toFloat().coerceIn(0f, 1f) else null
-                    val savedPctInt = if (earnedAll > 0.0) ((ov.totalSavedTracked / earnedAll) * 100.0).roundToInt().coerceIn(-999, 100) else null
-                    EspressoHeroCard(
-                        kicker = strings.totalSavedTracked,
-                        amountText = FinanceCalculator.formatTaka(ov.totalSavedTracked, isBn),
-                        isNegative = ov.totalSavedTracked < 0,
-                        pillText = strings.monthsTrackedPill(ov.trackedCount, ov.totalMonthsCount),
-                        runwayFraction = savedRatioFloat,
-                        runwayCaption = savedPctInt?.let { strings.savedOfIncomePct(it) },
-                        trailingContent = {
-                            SavingsRingGauge(ratio = ov.smartMetrics.overallSavingsRatePct?.div(100.0), isBengali = isBn)
-                        }
-                    ) {
-                        HeroChip(strings.monthlySalary, FinanceCalculator.formatTaka(ov.totalIncome, isBn))
-                        HeroChip(strings.expenses, FinanceCalculator.formatTaka(ov.totalExpensesTracked, isBn))
-                        HeroChip(strings.otTotal, FinanceCalculator.formatTaka(ov.totalOtPayAll, isBn))
+
+                    if (showHeroCampOverlay) {
+                        HeroCampOverlay(
+                            strings = strings,
+                            playKey = heroCampPlayKey,
+                            onAddExpenseClick = onHeroCampAddExpense,
+                            onFinished = onHeroCampFinished,
+                            modifier = Modifier.matchParentSize()
+                        )
                     }
                 }
             }

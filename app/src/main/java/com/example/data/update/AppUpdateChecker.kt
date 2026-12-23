@@ -96,10 +96,18 @@ object AppUpdateChecker {
 
         val owner = parts[0]
         val repo = parts[1].removeSuffix(".git")
-        if (!repoSegmentRegex.matches(owner) || !repoSegmentRegex.matches(repo)) {
+        if (!isValidGitHubSegment(owner, allowDots = false) || !isValidGitHubSegment(repo, allowDots = true)) {
             return null
         }
         return "$owner/$repo"
+    }
+
+    private fun isValidGitHubSegment(segment: String, allowDots: Boolean): Boolean {
+        if (segment.isEmpty() || segment == "." || segment == "..") return false
+        if (segment.contains("..") || segment.startsWith(".") || segment.endsWith(".")) return false
+        if (segment.startsWith("-") || segment.endsWith("-")) return false
+        if (!allowDots && segment.contains(".")) return false
+        return repoSegmentRegex.matches(segment)
     }
 
     fun normalizeVersionTag(raw: String): String {
@@ -221,7 +229,9 @@ object AppUpdateChecker {
                             val read = reader.read(buf)
                             if (read == -1) break
                             total += read
-                            if (total > MAX_RESPONSE_BYTES) break
+                            if (total > MAX_RESPONSE_BYTES) {
+                                return@withContext UpdateCheckStatus.Error(UpdateErrorReason.NETWORK)
+                            }
                             sb.append(buf, 0, read)
                         }
                         sb.toString()
@@ -255,11 +265,19 @@ object AppUpdateChecker {
     )
 
     fun isTrustedGitHubHttpsUrl(rawUrl: String): Boolean {
+        val trimmed = rawUrl.trim()
+        if (trimmed.isEmpty() || trimmed.any { it.isWhitespace() || it.code < 0x20 || it.code == 0x7F }) {
+            return false
+        }
         return try {
-            val uri = URI(rawUrl.trim())
+            val uri = URI(trimmed)
             val scheme = uri.scheme?.lowercase() ?: return false
             val host = uri.host?.lowercase() ?: return false
-            scheme == "https" && host in ALLOWED_GITHUB_HOSTS
+            val port = uri.port
+            scheme == "https" &&
+                uri.rawUserInfo == null &&
+                (port == -1 || port == 443) &&
+                host in ALLOWED_GITHUB_HOSTS
         } catch (_: Exception) {
             false
         }

@@ -999,12 +999,16 @@ object BackupManager {
     }
 
     fun csvSafeField(value: String): String {
-        val neutralized = if (value.isNotEmpty() && value[0] in charArrayOf('=', '+', '-', '@', '\t', '\r')) {
-            "'$value"
-        } else {
-            value
-        }
-        return if (neutralized.contains(',') || neutralized.contains('"') || neutralized.contains('\n')) {
+        val leadingTrimmed = value.trimStart(' ', '\t', '\r', '\n')
+        val needsPrefix = (value.isNotEmpty() && value[0] in charArrayOf('=', '+', '-', '@', '\t', '\r')) ||
+            (leadingTrimmed.isNotEmpty() && leadingTrimmed[0] in charArrayOf('=', '+', '-', '@'))
+        val neutralized = if (needsPrefix) "'$value" else value
+        return if (
+            neutralized.contains(',') ||
+            neutralized.contains('"') ||
+            neutralized.contains('\n') ||
+            neutralized.contains('\r')
+        ) {
             "\"${neutralized.replace("\"", "\"\"")}\""
         } else {
             neutralized

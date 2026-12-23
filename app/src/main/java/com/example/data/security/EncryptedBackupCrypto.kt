@@ -31,6 +31,7 @@ object EncryptedBackupCrypto {
     const val DEFAULT_ITERATIONS = 210_000
     const val MIN_PASSWORD_LENGTH = 8
 
+    private const val MAX_ENVELOPE_CHARS = 8 * 1024 * 1024
     private const val MIN_ALLOWED_ITERATIONS = 50_000
     private const val MAX_ALLOWED_ITERATIONS = 1_000_000
     private const val TRANSFORMATION = "AES/GCM/NoPadding"
@@ -100,7 +101,11 @@ object EncryptedBackupCrypto {
 
     fun decryptJson(rawEnvelopeJson: String, password: CharArray): Result<String> {
         return runCatching {
-            val env = adapter.fromJson(rawEnvelopeJson.trim())
+            val cleaned = rawEnvelopeJson.trimStart('\uFEFF').trim()
+            require(cleaned.isNotEmpty() && cleaned.length <= MAX_ENVELOPE_CHARS) {
+                "Encrypted backup is empty or exceeds maximum allowed size."
+            }
+            val env = adapter.fromJson(cleaned)
                 ?: throw IllegalArgumentException("Malformed encrypted backup.")
             require(env.salarixBackupFormat == FORMAT_ID) { "Unsupported encryption format." }
             require(env.version == ENVELOPE_VERSION) { "Unsupported backup envelope version." }

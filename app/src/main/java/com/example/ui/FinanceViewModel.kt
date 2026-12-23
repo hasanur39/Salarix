@@ -359,9 +359,8 @@ class FinanceViewModel(private val repository: FinanceRepository) : ViewModel() 
                             _activeTab.value = MainTab.OVERVIEW
                         }
                         _events.emit(UiEvent.ShowMessage(successMessage))
-                    } catch (e: Exception) {
-                        val detail = e.localizedMessage?.take(80)?.let { " ($it)" } ?: ""
-                        _events.emit(UiEvent.ShowMessage(invalidMessage + detail))
+                    } catch (_: Exception) {
+                        _events.emit(UiEvent.ShowMessage(invalidMessage))
                     }
                 },
                 onFailure = {
