@@ -128,9 +128,11 @@ import com.example.ui.components.DecryptBackupDialog
 import com.example.ui.components.GlassTextField
 import com.example.ui.components.LoanSetupDialog
 import com.example.ui.components.LocalScreenLayout
+import com.example.ui.components.NinjaSide
 import com.example.ui.components.OtSetupDialog
 import com.example.ui.components.SalarySetupDialog
 import com.example.ui.components.ScreenLayoutInfo
+import com.example.ui.components.StealthNinjaOverlay
 import com.example.ui.components.UpdateAvailablePromptDialog
 import com.example.ui.components.softGlassCardBrush
 import com.example.ui.components.softGlassRimBrush
@@ -174,6 +176,20 @@ class MainActivity : ComponentActivity() {
             var isDarkTheme by remember {
                 mutableStateOf(themePrefs.getBoolean("dark_mode", false))
             }
+            val ninjaPrefs = remember(context) {
+                context.getSharedPreferences("ninja_companion_prefs", Context.MODE_PRIVATE)
+            }
+            val (ninjaEntrySide, ninjaExitSide) = remember(context) {
+                val allSides = NinjaSide.entries
+                val lastName = ninjaPrefs.getString("last_entry_side", null)
+                val entryCandidates = allSides.filter { it.name != lastName }.ifEmpty { allSides }
+                val pickedEntry = entryCandidates.random()
+                val exitCandidates = allSides.filter { it != pickedEntry }
+                val pickedExit = exitCandidates.random()
+                ninjaPrefs.edit().putString("last_entry_side", pickedEntry.name).apply()
+                pickedEntry to pickedExit
+            }
+            var ninjaFinishedForSession by remember { mutableStateOf(false) }
 
             val view = LocalView.current
             DisposableEffect(isDarkTheme, view) {
@@ -538,6 +554,15 @@ class MainActivity : ComponentActivity() {
                                                     editingRequest = editingLoanRequest,
                                                     strings = strings,
                                                     onSaveLoan = { viewModel.saveLoan(it) },
+                                                    onAddLoanPayment = { lId, amt, dt, nt ->
+                                                        viewModel.addLoanPayment(lId, amt, dt, nt)
+                                                    },
+                                                    onUpdateLoanPayment = { payment ->
+                                                        viewModel.updateLoanPayment(payment)
+                                                    },
+                                                    onDeleteLoanPayment = { pId ->
+                                                        viewModel.deleteLoanPayment(pId)
+                                                    },
                                                     onClearEditing = { viewModel.clearEditingLoan() },
                                                     onOpenLoansReport = { viewModel.openReports(ReportSection.LOANS) },
                                                     onShowMessage = { viewModel.emitMessage(it) }
@@ -589,11 +614,36 @@ class MainActivity : ComponentActivity() {
                                                     onAddLoanPayment = { lId, amt, dt, nt ->
                                                         viewModel.addLoanPayment(lId, amt, dt, nt)
                                                     },
+                                                    onUpdateLoanPayment = { payment ->
+                                                        viewModel.updateLoanPayment(payment)
+                                                    },
                                                     onDeleteLoanPayment = { pId -> viewModel.deleteLoanPayment(pId) },
                                                     onExportCsvClick = { exportCsvLauncher.launch("salarix.csv") },
                                                     onShowMessage = { viewModel.emitMessage(it) }
                                                 )
                                             }
+                                        }
+
+                                        if (
+                                            state.isLoaded &&
+                                            state.config.onboardingCompleted &&
+                                            activeTab == MainTab.OVERVIEW &&
+                                            !ninjaFinishedForSession
+                                        ) {
+                                            StealthNinjaOverlay(
+                                                sessionKey = 1,
+                                                entrySide = ninjaEntrySide,
+                                                exitSide = ninjaExitSide,
+                                                strings = strings,
+                                                onAddExpenseClick = {
+                                                    ninjaFinishedForSession = true
+                                                    val targetId = selectedMonthId.ifEmpty {
+                                                        state.months.lastOrNull()?.record?.monthId ?: ""
+                                                    }
+                                                    if (targetId.isNotEmpty()) viewModel.openMonth(targetId)
+                                                },
+                                                onFinished = { ninjaFinishedForSession = true }
+                                            )
                                         }
                                     }
                                 }

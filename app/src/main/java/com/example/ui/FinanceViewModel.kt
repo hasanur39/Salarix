@@ -316,6 +316,12 @@ class FinanceViewModel(private val repository: FinanceRepository) : ViewModel() 
         }
     }
 
+    fun updateLoanPayment(payment: LoanPaymentEntity) {
+        viewModelScope.launch(Dispatchers.IO) {
+            repository.updateLoanPayment(payment)
+        }
+    }
+
     fun deleteLoanPayment(paymentId: Long) {
         viewModelScope.launch(Dispatchers.IO) {
             repository.deleteLoanPayment(paymentId)

@@ -81,6 +81,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.local.entity.LoanEntity
+import com.example.data.local.entity.LoanPaymentEntity
 import com.example.data.local.entity.MiscExpenseEntity
 import com.example.data.local.entity.OtEntryEntity
 import com.example.domain.ExpenseCategoryFilter
@@ -108,6 +109,8 @@ import com.example.ui.components.EspressoHeroCard
 import com.example.ui.components.GlassTextField
 import com.example.ui.components.HeroChip
 import com.example.ui.components.IncomeExpenseBarChart
+import com.example.ui.components.LoanPaymentDialog
+import com.example.ui.components.LoanPaymentHistoryDropdown
 import com.example.ui.components.MiniStatBox
 import com.example.ui.components.NumericInputRow
 import com.example.ui.components.SavingsRingGauge
@@ -147,6 +150,7 @@ fun ReportsScreen(
     onEditLoan: (LoanEntity) -> Unit,
     onDeleteLoan: (Long) -> Unit,
     onAddLoanPayment: (Long, Double, String, String) -> Unit,
+    onUpdateLoanPayment: (LoanPaymentEntity) -> Unit,
     onDeleteLoanPayment: (Long) -> Unit,
     onExportCsvClick: () -> Unit,
     onShowMessage: (String) -> Unit,
@@ -193,6 +197,8 @@ fun ReportsScreen(
     var addExpenseForMonthId by remember { mutableStateOf<String?>(null) }
     var pendingDeleteOtId by remember { mutableStateOf<Long?>(null) }
     var paymentDialogLoan by remember { mutableStateOf<LoanComputed?>(null) }
+    var editingPaymentTarget by remember { mutableStateOf<Pair<LoanComputed, LoanPaymentEntity>?>(null) }
+    var confirmClearLoan by remember { mutableStateOf<LoanComputed?>(null) }
     var pendingDeleteLoanId by remember { mutableStateOf<Long?>(null) }
     var pendingDeletePaymentId by remember { mutableStateOf<Long?>(null) }
 
@@ -419,7 +425,9 @@ fun ReportsScreen(
                         },
                         onToggleGuide = { loanGuideExpanded = !loanGuideExpanded },
                         onAddPayment = { paymentDialogLoan = it },
+                        onQuickClearLoan = { confirmClearLoan = it },
                         onEditLoan = onEditLoan,
+                        onEditPayment = { loanItem, payment -> editingPaymentTarget = loanItem to payment },
                         onDeleteLoanClick = { pendingDeleteLoanId = it },
                         onDeletePaymentClick = { pendingDeletePaymentId = it }
                     )
@@ -511,7 +519,8 @@ fun ReportsScreen(
     }
 
     paymentDialogLoan?.let { target ->
-        ReportAddLoanPaymentDialog(
+        val isBorrowed = target.data.loan.direction == "TOOK"
+        LoanPaymentDialog(
             loan = target,
             strings = strings,
             onSave = { amt, date, note ->
@@ -519,10 +528,64 @@ fun ReportsScreen(
                 val clamped = if (wasClamped) target.remainingAmount else amt
                 onAddLoanPayment(target.data.loan.id, clamped, date, note)
                 paymentDialogLoan = null
-                onShowMessage(if (wasClamped) strings.clampedPaymentMsg else strings.savedMsg)
+                val msg = when {
+                    wasClamped -> strings.clampedPaymentMsg
+                    isBorrowed -> strings.repaymentSavedMsg
+                    else -> strings.receivedSavedMsg
+                }
+                onShowMessage(msg)
             },
             onInvalid = { onShowMessage(strings.enterPaymentAmount) },
             onDismiss = { paymentDialogLoan = null }
+        )
+    }
+
+    editingPaymentTarget?.let { (loanTarget, payment) ->
+        val maxAllowed = (loanTarget.remainingAmount + payment.amount).coerceAtLeast(0.0)
+        LoanPaymentDialog(
+            loan = loanTarget,
+            strings = strings,
+            editingPayment = payment,
+            onSave = { amt, date, note ->
+                val wasClamped = amt > maxAllowed
+                val clamped = if (wasClamped) maxAllowed else amt
+                onUpdateLoanPayment(
+                    payment.copy(
+                        amount = clamped,
+                        date = date,
+                        note = note
+                    )
+                )
+                editingPaymentTarget = null
+                onShowMessage(if (wasClamped) strings.clampedPaymentMsg else strings.paymentUpdatedMsg)
+            },
+            onInvalid = { onShowMessage(strings.enterPaymentAmount) },
+            onDismiss = { editingPaymentTarget = null }
+        )
+    }
+
+    confirmClearLoan?.let { target ->
+        val isBorrowed = target.data.loan.direction == "TOOK"
+        val remText = FinanceCalculator.formatTaka(target.remainingAmount, isBn)
+        val confirmBody = if (isBorrowed) {
+            strings.confirmMarkRepaidMsg(target.data.loan.personName, remText)
+        } else {
+            strings.confirmMarkPaidBackMsg(target.data.loan.personName, remText)
+        }
+        ConfirmActionDialog(
+            message = confirmBody,
+            confirmLabel = if (isBorrowed) strings.markRepaidAction else strings.markClearedAction,
+            cancelLabel = strings.cancel,
+            onConfirm = {
+                onAddLoanPayment(
+                    target.data.loan.id,
+                    target.remainingAmount,
+                    FinanceCalculator.currentDateString(),
+                    strings.paidInFullNote
+                )
+                onShowMessage(strings.loanClearedMsg)
+            },
+            onDismiss = { confirmClearLoan = null }
         )
     }
 
@@ -1719,7 +1782,9 @@ private fun LazyListScope.loansReportItems(
     onClearFilters: () -> Unit,
     onToggleGuide: () -> Unit,
     onAddPayment: (LoanComputed) -> Unit,
+    onQuickClearLoan: (LoanComputed) -> Unit,
     onEditLoan: (LoanEntity) -> Unit,
+    onEditPayment: (LoanComputed, LoanPaymentEntity) -> Unit,
     onDeleteLoanClick: (Long) -> Unit,
     onDeletePaymentClick: (Long) -> Unit
 ) {
@@ -1826,7 +1891,9 @@ private fun LazyListScope.loansReportItems(
                 strings = strings,
                 isBn = isBn,
                 onAddPayment = onAddPayment,
+                onQuickClearLoan = onQuickClearLoan,
                 onEditLoan = onEditLoan,
+                onEditPayment = onEditPayment,
                 onDeleteLoan = onDeleteLoanClick,
                 onDeletePayment = onDeletePaymentClick
             )
@@ -1919,13 +1986,16 @@ private fun MonthLoansTableCard(
     strings: AppStrings,
     isBn: Boolean,
     onAddPayment: (LoanComputed) -> Unit,
+    onQuickClearLoan: (LoanComputed) -> Unit,
     onEditLoan: (LoanEntity) -> Unit,
+    onEditPayment: (LoanComputed, LoanPaymentEntity) -> Unit,
     onDeleteLoan: (Long) -> Unit,
     onDeletePayment: (Long) -> Unit
 ) {
     val ext = LocalFinanceColors.current
     var expandedCard by remember(monthId, loans.size) { mutableStateOf(initiallyExpanded) }
     var expandedLoanId by remember { mutableStateOf<Long?>(null) }
+    var expandedPaymentLoanId by remember { mutableStateOf<Long?>(null) }
     val countStr = if (isBn) FinanceCalculator.toBanglaDigits(loans.size.toString()) else loans.size.toString()
     val remSum = remember(loans) {
         loans.sumOf { if (it.data.loan.direction == "GAVE") it.remainingAmount else -it.remainingAmount }
@@ -2069,7 +2139,6 @@ private fun MonthLoansTableCard(
                     }
 
                     AnimatedVisibility(visible = isRowExpanded) {
-                        val pays = remember(item.data.payments) { item.data.payments.sortedByDescending { it.date } }
                         val detailShape = RoundedCornerShape(14.dp)
                         Column(
                             modifier = Modifier
@@ -2096,43 +2165,47 @@ private fun MonthLoansTableCard(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = ext.mutedText
                             )
-                            if (pays.isNotEmpty()) {
-                                pays.forEach { p ->
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text(
-                                            text = strings.formatShortDate(p.date) + if (p.note.isNotBlank()) " · ${p.note}" else "",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = ext.mutedText,
-                                            modifier = Modifier.weight(1f)
-                                        )
-                                        Text(
-                                            text = FinanceCalculator.formatTaka(p.amount, isBn),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                        IconButton(
-                                            onClick = { onDeletePayment(p.id) },
-                                            modifier = Modifier.size(48.dp)
-                                        ) {
-                                            Icon(Icons.Rounded.Delete, contentDescription = if (isBn) "পেমেন্ট মুছুন" else "Delete payment", tint = ext.negative, modifier = Modifier.size(14.dp))
-                                        }
-                                    }
-                                }
+                            if (item.data.payments.isNotEmpty()) {
+                                val isBorrowed = loan.direction == "TOOK"
+                                LoanPaymentHistoryDropdown(
+                                    loanId = loan.id,
+                                    payments = item.data.payments,
+                                    isBorrowed = isBorrowed,
+                                    isSettled = item.isSettled,
+                                    accent = remColor,
+                                    expanded = expandedPaymentLoanId == loan.id,
+                                    strings = strings,
+                                    onToggleExpanded = {
+                                        expandedPaymentLoanId = if (expandedPaymentLoanId == loan.id) null else loan.id
+                                    },
+                                    onAddPayment = if (!item.isSettled) { { onAddPayment(item) } } else null,
+                                    onEditPayment = { payment -> onEditPayment(item, payment) },
+                                    onDeletePayment = onDeletePayment
+                                )
                             }
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 if (!item.isSettled) {
+                                    val isBorrowed = loan.direction == "TOOK"
+                                    val actionAccent = if (isBorrowed) ext.negative else ext.positive
                                     Button(
                                         onClick = { onAddPayment(item) },
                                         colors = ButtonDefaults.buttonColors(
-                                            containerColor = MaterialTheme.colorScheme.primary,
-                                            contentColor = MaterialTheme.colorScheme.onPrimary
+                                            containerColor = if (isBorrowed) MaterialTheme.colorScheme.primary else ext.positive,
+                                            contentColor = Color.White
                                         ),
                                         shape = RoundedCornerShape(999.dp)
                                     ) {
-                                        Text("+ ${strings.addPayment}")
+                                        Text(if (isBorrowed) strings.repayAction else strings.gotPaidAction)
+                                    }
+                                    OutlinedButton(
+                                        onClick = { onQuickClearLoan(item) },
+                                        shape = RoundedCornerShape(999.dp),
+                                        border = BorderStroke(0.9.dp, actionAccent.copy(alpha = 0.45f))
+                                    ) {
+                                        Text(
+                                            text = if (isBorrowed) strings.markRepaidAction else strings.markClearedAction,
+                                            color = actionAccent
+                                        )
                                     }
                                 }
                                 OutlinedButton(onClick = { onEditLoan(loan) }, shape = RoundedCornerShape(12.dp)) {
@@ -2150,80 +2223,6 @@ private fun MonthLoansTableCard(
             }
         }
     }
-}
-
-@Composable
-private fun ReportAddLoanPaymentDialog(
-    loan: LoanComputed,
-    strings: AppStrings,
-    onSave: (Double, String, String) -> Unit,
-    onInvalid: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    val ext = LocalFinanceColors.current
-    var payAmt by remember { mutableDoubleStateOf(0.0) }
-    var payDate by remember { mutableStateOf(FinanceCalculator.currentDateString()) }
-    var payNote by remember { mutableStateOf("") }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(26.dp),
-        containerColor = ext.glassDialogBg,
-        tonalElevation = 0.dp,
-        title = { Text(strings.addPayment) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    text = "${loan.data.loan.personName} · ${strings.remaining} ${FinanceCalculator.formatTaka(loan.remainingAmount, strings.isBengali)}",
-                    style = MaterialTheme.typography.bodySmall
-                )
-                NumericInputRow(
-                    icon = Icons.Rounded.Payments,
-                    label = strings.amount,
-                    value = payAmt,
-                    onValueChange = { payAmt = it }
-                )
-                DatePickerFieldRow(
-                    icon = Icons.Rounded.CalendarMonth,
-                    label = strings.date,
-                    dateValue = payDate,
-                    displayText = strings.formatShortDate(payDate),
-                    onDateSelected = { payDate = it }
-                )
-                GlassTextField(
-                    value = payNote,
-                    onValueChange = { payNote = it },
-                    placeholder = strings.noteOptional,
-                    singleLine = true,
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedButton(
-                    onClick = { payAmt = loan.remainingAmount },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("✓ ${strings.fullRemaining}")
-                }
-            }
-        },
-        confirmButton = {
-            Button(
-                onClick = {
-                    if (payAmt <= 0.0) onInvalid() else onSave(payAmt, payDate, payNote.trim())
-                },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
-                ),
-                shape = RoundedCornerShape(999.dp)
-            ) {
-                Text(strings.savePayment)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(strings.cancel) }
-        }
-    )
 }
 
 @Composable

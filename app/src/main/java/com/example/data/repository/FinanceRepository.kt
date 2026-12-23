@@ -132,6 +132,10 @@ class FinanceRepository(private val db: AppDatabase) {
         loanDao.insertPayment(payment)
     }
 
+    suspend fun updateLoanPayment(payment: LoanPaymentEntity) {
+        loanDao.insertPayment(payment)
+    }
+
     suspend fun deleteLoanPayment(paymentId: Long) {
         loanDao.deletePaymentById(paymentId)
     }

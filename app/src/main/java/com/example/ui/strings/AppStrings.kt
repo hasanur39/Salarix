@@ -318,6 +318,49 @@ class AppStrings(val isBengali: Boolean) {
     val addPayment get() = if (isBengali) "পেমেন্ট যোগ" else "Add payment"
     val fullRemaining get() = if (isBengali) "পুরো বাকি" else "Full remaining"
     val savePayment get() = if (isBengali) "পেমেন্ট সেভ" else "Save payment"
+    val activeLoansTitle get() = if (isBengali) "চলমান ঋণসমূহ" else "Active loans"
+    val noOpenLoansTitle get() = if (isBengali) "কোনো বাকি ঋণ নেই" else "No open loans"
+    val noOpenLoansDesc get() = if (isBengali) "সব ঋণ পরিশোধিত হয়েছে। নিচে নতুন ঋণ যোগ করতে পারেন।" else "All settled! Add a new loan below anytime."
+    val youOweBadge get() = if (isBengali) "আপনার দেনা" else "You owe"
+    val owesYouBadge get() = if (isBengali) "আপনি পাবেন" else "Owes you"
+    val repayAction get() = if (isBengali) "পরিশোধ" else "Repay"
+    val gotPaidAction get() = if (isBengali) "ফেরত পেয়েছি" else "Got paid"
+    val markRepaidAction get() = if (isBengali) "পুরো শোধ" else "Mark repaid"
+    val markClearedAction get() = if (isBengali) "ক্লিয়ার" else "Clear"
+    val repayLoanTitle get() = if (isBengali) "ঋণ পরিশোধ করুন" else "Repay loan"
+    val recordReceivedTitle get() = if (isBengali) "ফেরত পাওয়া টাকা যোগ করুন" else "Record paid back"
+    val saveRepayment get() = if (isBengali) "পরিশোধ সেভ করুন" else "Save repayment"
+    val saveReceived get() = if (isBengali) "প্রাপ্তি সেভ করুন" else "Save received"
+    val fillFullRemaining get() = if (isBengali) "পুরো বাকি বসান" else "Fill full remaining"
+    val repaymentSavedMsg get() = if (isBengali) "পরিশোধের হিসাব সেভ হয়েছে।" else "Repayment saved."
+    val receivedSavedMsg get() = if (isBengali) "ফেরত পাওয়া টাকা সেভ হয়েছে।" else "Payment received saved."
+    val loanClearedMsg get() = if (isBengali) "ঋণ পরিশোধিত হিসেবে ক্লিয়ার করা হয়েছে।" else "Loan marked as cleared."
+    val paidInFullNote get() = if (isBengali) "পুরো পরিশোধ" else "Cleared in full"
+    val paymentNoteHint get() = if (isBengali) "নোট (যেমন: ক্যাশ, বিকাশ, ব্যাংক)" else "Note (e.g. Cash, bKash, Bank)"
+    val editPaymentTitle get() = if (isBengali) "পেমেন্ট সম্পাদনা করুন" else "Edit payment"
+    val updatePayment get() = if (isBengali) "আপডেট সেভ করুন" else "Save changes"
+    val paymentUpdatedMsg get() = if (isBengali) "পেমেন্ট আপডেট হয়েছে।" else "Payment updated."
+    val paymentHistoryTitle get() = if (isBengali) "ভাঙা পেমেন্টের হিসাব" else "Payment breakdown"
+    val settledLoansTitle get() = if (isBengali) "পরিশোধিত ঋণসমূহ" else "Settled loans"
+    val noPaymentsYet get() = if (isBengali) "এখনো কোনো পেমেন্ট যোগ হয়নি" else "No payments recorded yet"
+    val showPaymentsHint get() = if (isBengali) "দেখুন" else "Show"
+    val hidePaymentsHint get() = if (isBengali) "লুকান" else "Hide"
+    val takenOnLabel get() = if (isBengali) "নেওয়ার তারিখ" else "Taken on"
+    val lentOnLabel get() = if (isBengali) "দেওয়ার তারিখ" else "Lent on"
+    fun paymentCountLabel(count: Int, isBorrowed: Boolean): String =
+        if (isBengali) {
+            val d = com.example.domain.FinanceCalculator.toBanglaDigits(count.toString())
+            if (isBorrowed) "${d}টি পরিশোধ" else "${d}টি প্রাপ্তি"
+        } else {
+            val word = if (count == 1) "payment" else "payments"
+            "$count $word"
+        }
+    fun confirmMarkRepaidMsg(person: String, amount: String): String =
+        if (isBengali) "$person-এর বাকি $amount পুরো পরিশোধ হিসেবে ক্লিয়ার করবেন?"
+        else "Mark the remaining $amount to $person as fully repaid?"
+    fun confirmMarkPaidBackMsg(person: String, amount: String): String =
+        if (isBengali) "$person বাকি $amount ফেরত দিয়েছেন হিসেবে ক্লিয়ার করবেন?"
+        else "Mark the remaining $amount from $person as paid back & clear?"
     val edit get() = if (isBengali) "সম্পাদনা" else "Edit"
     val loanCashByMonth get() = if (isBengali) "মাস অনুযায়ী ঋণের নগদ" else "Loan cash by month"
     val cashIn get() = if (isBengali) "আসা" else "In"
@@ -415,7 +458,7 @@ class AppStrings(val isBengali: Boolean) {
     val viewLoansReport get() = if (isBengali) "সব ঋণের তালিকা ও ফিল্টার দেখুন" else "View loan list & filters"
     val viewMonthlyReport get() = if (isBengali) "সব বেতন রিপোর্ট দেখুন" else "View salary reports"
     val otEntryGuide get() = if (isBengali) "তারিখ ও ঘণ্টা লিখে সেভ করুন—সব তালিকা ও চার্ট রিপোর্ট পেজে পাবেন।" else "Log today's hours here. View, filter & edit past entries in Reports."
-    val loanEntryGuide get() = if (isBengali) "নতুন ঋণ এখানে যোগ করুন—সব তালিকা, পেমেন্ট ও ফিল্টার রিপোর্ট পেজে পাবেন।" else "Add a loan here. Track repayments & filter records in Reports."
+    val loanEntryGuide get() = if (isBengali) "নতুন ঋণ এখানে যোগ করুন—উপরে থেকে সরাসরি পরিশোধ বা ক্লিয়ার করুন।" else "Add a loan below. Repay or clear open loans right above."
     val howCalculatedToggle get() = if (isBengali) "কীভাবে হিসাব হয়েছে দেখুন" else "How this is calculated"
     val otSavedMsg get() = if (isBengali) "ওটি এন্ট্রি সেভ হয়েছে।" else "OT entry saved."
     val loanSavedMsg get() = if (isBengali) "ঋণ সেভ হয়েছে।" else "Loan saved."
@@ -578,6 +621,14 @@ class AppStrings(val isBengali: Boolean) {
     val strengthFair get() = if (isBengali) "মোটামুটি" else "Fair"
     val strengthStrong get() = if (isBengali) "শক্তিশালী" else "Strong"
     val strengthExcellent get() = if (isBengali) "চমৎকার" else "Excellent"
+
+    // Stealth Ninja Companion
+    val ninjaExpenseQuestion get() = if (isBengali) "আজকের খরচ কি যোগ করেছেন?" else "Did you update your today's expenses?"
+    val ninjaQuestionBn get() = "আজকের খরচ কি যোগ করেছেন?"
+    val ninjaQuestionEn get() = "Did you update your today's expenses?"
+    val ninjaSkipFight get() = if (isBengali) "বাদ দিন" else "Skip"
+    val ninjaAddExpenseAction get() = if (isBengali) "খরচ যোগ করুন" else "Add expense"
+    val ninjaDismissDesc get() = if (isBengali) "বন্ধ করুন" else "Dismiss"
 
     val copyrightNotice get() = "All Rights Reserved by Hasanur Rahman"
 }
