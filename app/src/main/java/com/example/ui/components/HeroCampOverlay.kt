@@ -1,8 +1,6 @@
 package com.example.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -42,6 +40,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -84,28 +83,33 @@ fun HeroCampOverlay(
     playKey: Int = 0
 ) {
     val ext = LocalFinanceColors.current
-    val progressAnim = remember(playKey) { Animatable(0f) }
+    val currentOnFinished by rememberUpdatedState(onFinished)
+    var progress by remember(playKey) { mutableFloatStateOf(0f) }
     var timeSec by remember(playKey) { mutableFloatStateOf(0f) }
 
+    // Drive timeline from monotonic frame clock so Battery Saver / 0x animator scale
+    // on other devices never skips the animation in a single frame.
     LaunchedEffect(playKey) {
+        val durationSec = 16.5f
         val startNanos = withFrameNanos { it }
-        while (isActive && progressAnim.value < 1f) {
+        var finished = false
+        while (isActive && !finished) {
             withFrameNanos { frameNanos ->
-                timeSec = ((frameNanos - startNanos) / 1_000_000_000f).coerceAtLeast(0f)
+                val elapsed = ((frameNanos - startNanos) / 1_000_000_000f).coerceAtLeast(0f)
+                timeSec = elapsed
+                val nextProgress = (elapsed / durationSec).coerceIn(0f, 1f)
+                progress = nextProgress
+                if (nextProgress >= 1f) {
+                    finished = true
+                }
             }
+        }
+        if (finished) {
+            currentOnFinished()
         }
     }
 
-    LaunchedEffect(playKey) {
-        progressAnim.snapTo(0f)
-        progressAnim.animateTo(
-            targetValue = 1f,
-            animationSpec = tween(durationMillis = 16_500, easing = LinearEasing)
-        )
-        onFinished()
-    }
-
-    val p = progressAnim.value
+    val p = progress
     val palette = resolveCampPalette(isDark = ext.isDark, progress = p)
 
     val overlayAlpha = when {
@@ -129,23 +133,23 @@ fun HeroCampOverlay(
         p < 0.07f -> Triple(-0.10f, CamperPose.WALK_CARRY, true)
         p < 0.21f -> {
             val t = ((p - 0.07f) / 0.14f).coerceIn(0f, 1f)
-            Triple(-0.10f + t * 0.28f, CamperPose.WALK_CARRY, true)
+            Triple(-0.10f + t * 0.31f, CamperPose.WALK_CARRY, true)
         }
-        p < 0.32f -> Triple(0.18f, CamperPose.SET_CAMP, true)
+        p < 0.32f -> Triple(0.21f, CamperPose.SET_CAMP, true)
         p < 0.40f -> {
             val t = ((p - 0.32f) / 0.08f).coerceIn(0f, 1f)
-            Triple(0.18f + t * 0.14f, CamperPose.WALK_EMPTY, true)
+            Triple(0.21f + t * 0.14f, CamperPose.WALK_EMPTY, true)
         }
-        p < 0.42f -> Triple(0.32f, CamperPose.SET_CAMP, true)
-        p < 0.70f -> Triple(0.32f, CamperPose.LOOK_UP_TALK, true)
-        p < 0.85f -> Triple(0.32f, CamperPose.WAVE_GOODBYE, true)
+        p < 0.42f -> Triple(0.35f, CamperPose.SET_CAMP, true)
+        p < 0.70f -> Triple(0.35f, CamperPose.LOOK_UP_TALK, true)
+        p < 0.85f -> Triple(0.35f, CamperPose.WAVE_GOODBYE, true)
         p < 0.88f -> {
             val t = ((p - 0.85f) / 0.03f).coerceIn(0f, 1f)
-            Triple(0.32f - t * 0.14f, CamperPose.WALK_EMPTY, false)
+            Triple(0.35f - t * 0.14f, CamperPose.WALK_EMPTY, false)
         }
         p < 0.94f -> {
             val t = ((p - 0.88f) / 0.06f).coerceIn(0f, 1f)
-            Triple(0.18f - t * 0.30f, CamperPose.WALK_CARRY, false)
+            Triple(0.21f - t * 0.33f, CamperPose.WALK_CARRY, false)
         }
         else -> Triple(-0.12f, CamperPose.WALK_CARRY, false)
     }
@@ -193,27 +197,27 @@ fun HeroCampOverlay(
 
             // Tiny supply crate on far left behind the tent
             drawSupplyCrate(
-                centerX = size.width * 0.065f,
+                centerX = size.width * 0.058f,
                 groundY = groundY + px * 0.4f,
-                px = px,
+                px = px * 1.15f,
                 scale = tentScale,
                 alpha = overlayAlpha
             )
 
-            // Cozy white glowing pixel tent
+            // Cozy white glowing pixel tent (scaled taller than the camper)
             drawPixelTent(
-                centerX = size.width * 0.165f,
-                groundY = groundY,
-                px = px,
+                centerX = size.width * 0.185f,
+                groundY = groundY + px * 0.1f,
+                px = px * 1.15f,
                 scale = tentScale,
                 alpha = overlayAlpha,
                 timeSec = timeSec
             )
             if (p in 0.22f..0.30f) {
                 drawCampBurst(
-                    centerX = size.width * 0.165f,
-                    centerY = groundY - px * 4f,
-                    radius = px * 11f,
+                    centerX = size.width * 0.185f,
+                    centerY = groundY - px * 6.5f,
+                    radius = px * 13f,
                     progress = tentBurstProgress,
                     color = palette.sparkleColor
                 )
@@ -221,9 +225,9 @@ fun HeroCampOverlay(
 
             // Glowing spirit campfire ring
             drawSpiritCampfire(
-                centerX = size.width * 0.435f,
+                centerX = size.width * 0.465f,
                 groundY = groundY + px * 0.5f,
-                px = px,
+                px = px * 1.08f,
                 scale = fireScale,
                 palette = palette,
                 timeSec = timeSec,
@@ -231,9 +235,9 @@ fun HeroCampOverlay(
             )
             if (p in 0.40f..0.46f) {
                 drawCampBurst(
-                    centerX = size.width * 0.435f,
+                    centerX = size.width * 0.465f,
                     centerY = groundY - px * 2f,
-                    radius = px * 9f,
+                    radius = px * 9.5f,
                     progress = fireBurstProgress,
                     color = palette.flameMid
                 )

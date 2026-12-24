@@ -269,8 +269,8 @@ internal fun DrawScope.drawPixelTent(
 ) {
     if (scale <= 0.02f || alpha <= 0.02f) return
     val p = px * scale
-    val wCols = 14
-    val hRows = 10
+    val wCols = 18
+    val hRows = 15
     val ox = centerX - (wCols * p) / 2f
     val oy = groundY - hRows * p
 
@@ -279,57 +279,79 @@ internal fun DrawScope.drawPixelTent(
     drawCircle(
         brush = Brush.radialGradient(
             colors = listOf(
-                Color(0xFFFFD97D).copy(alpha = (0.42f + flicker) * alpha),
-                Color(0xFFFFA94D).copy(alpha = 0.16f * alpha),
+                Color(0xFFFFD97D).copy(alpha = (0.46f + flicker) * alpha),
+                Color(0xFFFFA94D).copy(alpha = 0.18f * alpha),
                 Color.Transparent
             ),
-            center = Offset(centerX + p * 2f, groundY - p * 2.5f),
-            radius = p * 12f
+            center = Offset(centerX + p * 2.5f, groundY - p * 4.5f),
+            radius = p * 15f
         ),
-        center = Offset(centerX + p * 2f, groundY - p * 2.5f),
-        radius = p * 12f
+        center = Offset(centerX + p * 2.5f, groundY - p * 4.5f),
+        radius = p * 15f
     )
 
     // Soft ground shadow
     drawOval(
-        color = Color.Black.copy(alpha = 0.32f * alpha),
-        topLeft = Offset(ox - p * 1.2f, groundY - p * 1.0f),
-        size = Size(p * (wCols + 2.4f), p * 2.2f)
+        color = Color.Black.copy(alpha = 0.34f * alpha),
+        topLeft = Offset(ox - p * 1.4f, groundY - p * 1.1f),
+        size = Size(p * (wCols + 2.8f), p * 2.5f)
     )
 
     val roofLight = Color(0xFFFFFAF2).copy(alpha = alpha)
     val roofMid = Color(0xFFECE2D6).copy(alpha = alpha)
     val roofShade = Color(0xFFCBBBA8).copy(alpha = alpha)
     val trim = Color(0xFF6B4E3D).copy(alpha = alpha)
+    val ropeColor = Color(0xFFD9C5AC).copy(alpha = alpha * 0.85f)
     val doorDark = Color(0xFF5A3724).copy(alpha = alpha)
     val lampGlow = Color(0xFFFFD469).copy(alpha = alpha)
     val lampCore = Color(0xFFFFF8DC).copy(alpha = alpha)
 
-    // Back ridge / body
-    drawPixelRect(ox, oy, p, 3, 1, 8, 2, roofLight)
-    drawPixelRect(ox, oy, p, 2, 2, 10, 2, roofLight)
-    drawPixelRect(ox, oy, p, 1, 4, 12, 3, roofMid)
-    drawPixelRect(ox, oy, p, 0, 7, 14, 3, roofShade)
+    // Subtle guy-line ropes + tiny ground pegs on both sides
+    drawLine(
+        color = ropeColor,
+        start = Offset(ox + p * 2.5f, oy + p * 6.5f),
+        end = Offset(ox - p * 1.2f, groundY - p * 0.3f),
+        strokeWidth = (p * 0.35f).coerceAtLeast(1f)
+    )
+    drawLine(
+        color = ropeColor,
+        start = Offset(ox + p * 15.5f, oy + p * 6.5f),
+        end = Offset(ox + p * 19.2f, groundY - p * 0.3f),
+        strokeWidth = (p * 0.35f).coerceAtLeast(1f)
+    )
+    drawPixelRect(ox, oy, p, -1, 14, 1, 1, trim)
+    drawPixelRect(ox, oy, p, 18, 14, 1, 1, trim)
 
-    // Shading stripes & canvas folds
-    drawPixelRect(ox, oy, p, 3, 1, 3, 1, Color.White.copy(alpha = alpha))
-    drawPixelRect(ox, oy, p, 1, 4, 2, 6, roofShade)
-    drawPixelRect(ox, oy, p, 4, 3, 1, 7, roofMid)
-    drawPixelRect(ox, oy, p, 7, 3, 1, 7, roofLight)
+    // Peaked A-frame ridge & sloped canvas body (15 rows tall — taller than the camper!)
+    drawPixelRect(ox, oy, p, 7, 1, 4, 1, roofLight)
+    drawPixelRect(ox, oy, p, 5, 2, 8, 2, roofLight)
+    drawPixelRect(ox, oy, p, 4, 4, 10, 2, roofLight)
+    drawPixelRect(ox, oy, p, 3, 6, 12, 2, roofMid)
+    drawPixelRect(ox, oy, p, 2, 8, 14, 2, roofMid)
+    drawPixelRect(ox, oy, p, 1, 10, 16, 2, roofShade)
+    drawPixelRect(ox, oy, p, 0, 12, 18, 3, roofShade)
 
-    // Dark brown trim & poles
-    drawPixelRect(ox, oy, p, 0, 9, 14, 1, trim)
-    drawPixelRect(ox, oy, p, 6, 0, 2, 1, trim)
+    // Bright canvas ridge highlights & folded seams
+    drawPixelRect(ox, oy, p, 6, 2, 5, 1, Color.White.copy(alpha = alpha))
+    drawPixelRect(ox, oy, p, 5, 3, 2, 1, Color.White.copy(alpha = alpha))
+    drawPixelRect(ox, oy, p, 1, 10, 2, 5, roofShade)
+    drawPixelRect(ox, oy, p, 5, 4, 1, 11, roofMid)
+    drawPixelRect(ox, oy, p, 9, 2, 1, 13, roofLight)
 
-    // Open right-side warm doorway facing the campfire
-    drawPixelRect(ox, oy, p, 8, 4, 4, 6, doorDark)
-    drawPixelRect(ox, oy, p, 9, 5, 2, 5, lampGlow)
-    drawPixelRect(ox, oy, p, 9, 6, 1, 2, lampCore)
-    drawPixelRect(ox, oy, p, 8, 3, 4, 1, trim)
+    // Wooden center ridge cap & bottom base trim
+    drawPixelRect(ox, oy, p, 8, 0, 2, 1, trim)
+    drawPixelRect(ox, oy, p, 0, 14, 18, 1, trim)
 
-    // Little cozy bedroll peeking inside left flap
-    drawPixelRect(ox, oy, p, 3, 7, 3, 2, Color(0xFFD98A6C).copy(alpha = alpha))
-    drawPixelRect(ox, oy, p, 3, 7, 2, 1, Color(0xFFFFD7BA).copy(alpha = alpha))
+    // Tall warm glowing open doorway facing the campfire
+    drawPixelRect(ox, oy, p, 10, 6, 5, 9, doorDark)
+    drawPixelRect(ox, oy, p, 11, 7, 3, 8, lampGlow)
+    drawPixelRect(ox, oy, p, 12, 8, 1, 3, lampCore)
+    drawPixelRect(ox, oy, p, 10, 5, 5, 1, trim)
+
+    // Rolled cozy bedroll peeking inside left side of tent
+    drawPixelRect(ox, oy, p, 3, 11, 4, 3, Color(0xFFD98A6C).copy(alpha = alpha))
+    drawPixelRect(ox, oy, p, 3, 11, 3, 1, Color(0xFFFFD7BA).copy(alpha = alpha))
+    drawPixelRect(ox, oy, p, 4, 12, 2, 1, Color(0xFF9E4E3D).copy(alpha = alpha))
 }
 
 /**
