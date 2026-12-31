@@ -526,6 +526,7 @@ class AppStrings(val isBengali: Boolean) {
     val monthlySalary get() = if (isBengali) "মাসিক বেতন" else "Monthly salary"
     val totalMonthlySalary get() = if (isBengali) "মোট মাসিক বেতন" else "Total monthly salary"
     val grossAndAllowances get() = if (isBengali) "মূল বেতন ও ভাতা" else "Basic + allowances"
+    val grossAndAllowancesShort get() = if (isBengali) "মূল ও ভাতা" else "Basic + allow."
     val otAndBonus get() = if (isBengali) "ওটি ও বোনাস" else "OT & bonus"
     val tiffinAndNight get() = if (isBengali) "টিফিন ও নাইট বিল" else "Tiffin & night bill"
     val absentDeduction get() = if (isBengali) "অনুপস্থিতি কর্তন" else "Absent deduction"
@@ -629,6 +630,47 @@ class AppStrings(val isBengali: Boolean) {
     val campGoodbyeEn get() = "Don't forget to update expenses."
     val campAddExpense get() = if (isBengali) "খরচ যোগ করুন" else "Add expense"
     val campDismissDesc get() = if (isBengali) "বন্ধ করুন" else "Dismiss"
+
+    // Offline Notifications & Reminders
+    val remindersTitle get() = if (isBengali) "রিমাইন্ডার ও নোটিফিকেশন" else "Reminders & notifications"
+    val remindersSubtitle get() = if (isBengali) "দৈনিক ও মাসিক অফলাইন রিমাইন্ডার" else "Daily & monthly offline alerts"
+    val remindersOfflineBadge get() = if (isBengali) "সম্পূর্ণ অফলাইন · ইন্টারনেট লাগে না" else "100% offline · no internet needed"
+    val remindersPermissionNeeded get() = if (isBengali) "মোবাইলের নোটিফিকেশন বারে রিমাইন্ডার পেতে অনুমতি দিন।" else "Allow notifications to receive alerts in your notification bar."
+    val remindersAllowBtn get() = if (isBengali) "অনুমতি দিন" else "Allow"
+    val remindersOpenSettingsBtn get() = if (isBengali) "সেটিংস খুলুন" else "Settings"
+    val remindersPermissionGranted get() = if (isBengali) "নোটিফিকেশন চালু আছে" else "Notifications enabled"
+    val remindersPermissionDeniedMsg get() = if (isBengali) "ফোন সেটিংস থেকে নোটিফিকেশন চালু করুন।" else "Enable notifications from phone settings."
+    val reminderDailyExpensesTitle get() = if (isBengali) "দৈনিক খরচ রিমাইন্ডার" else "Daily expenses reminder"
+    val reminderDailyExpensesDesc get() = if (isBengali) "প্রতিদিন একবার আজকের খরচ লেখার কথা মনে করাবে" else "Reminds you once a day to log today's expenses"
+    val reminderDailyOtTitle get() = if (isBengali) "দৈনিক ওটি রিমাইন্ডার" else "Daily OT reminder"
+    val reminderDailyOtDesc get() = if (isBengali) "প্রতিদিন একবার আজকের ওভারটাইম লেখার কথা মনে করাবে" else "Reminds you once a day to log today's overtime"
+    val reminderMonthlySalaryTitle get() = if (isBengali) "মাসিক বেতন রিভিউ" else "Monthly salary review"
+    val reminderMonthlySalaryDesc get() = if (isBengali) "মাসে একবার বেতন, ওটি ও খরচের হিসাব মিলিয়ে দেখতে বলবে" else "Reminds you once a month to review salary, OT & expenses"
+    val reminderTimeLabel get() = if (isBengali) "সময়" else "Time"
+    val reminderDayOfMonthLabel get() = if (isBengali) "প্রতি মাসের তারিখ" else "Day of month"
+    fun reminderDayBadge(day: Int): String {
+        val d = if (isBengali) FinanceCalculator.toBanglaDigits(day.toString()) else day.toString()
+        return if (isBengali) "${d} তারিখ" else "Day $d"
+    }
+    val reminderSendTestBtn get() = if (isBengali) "টেস্ট নোটিফিকেশন পাঠান" else "Send test notification"
+    val reminderTestSentMsg get() = if (isBengali) "নোটিফিকেশন বারে টেস্ট রিমাইন্ডার পাঠানো হয়েছে।" else "Test notification sent to your notification bar."
+    val remindersSavedMsg get() = if (isBengali) "রিমাইন্ডার সেটিংস সেভ হয়েছে।" else "Reminder settings saved."
+    val remindersActiveShort get() = if (isBengali) "চালু" else "On"
+    val remindersOffShort get() = if (isBengali) "বন্ধ" else "Off"
+
+    // System notification channels & texts
+    val notifChannelDailyName get() = if (isBengali) "দৈনিক রিমাইন্ডার" else "Daily reminders"
+    val notifChannelDailyDesc get() = if (isBengali) "দৈনিক খরচ ও ওটি লেখার নোটিফিকেশন" else "Daily alerts for logging expenses and OT"
+    val notifChannelMonthlyName get() = if (isBengali) "মাসিক বেতন রিভিউ" else "Monthly salary review"
+    val notifChannelMonthlyDesc get() = if (isBengali) "মাসে একবার বেতন ও হিসাব যাচাইয়ের নোটিফিকেশন" else "Monthly reminder to review salary and bills"
+    val notifDailyExpenseTitle get() = if (isBengali) "আজকের খরচ যোগ করেছেন?" else "Daily Expense Reminder"
+    val notifDailyExpenseBody get() = if (isBengali) "খরচ আপডেট করতে ভুলবেন না! ট্যাপ করে আজকের খরচ লিখে রাখুন।" else "Don't forget to update today's expenses. Tap to log them now."
+    val notifDailyOtTitle get() = if (isBengali) "আজকের ওটি (OT) লিখে রাখুন" else "Daily OT Reminder"
+    val notifDailyOtBody get() = if (isBengali) "আজ ওভারটাইম করে থাকলে এখনই ওটি ঘণ্টা ও বিল এন্ট্রি করে দিন।" else "Worked overtime today? Tap to record your OT hours and bill."
+    val notifMonthlySalaryTitle get() = if (isBengali) "মাসিক বেতন রিভিউ" else "Monthly Salary Review"
+    val notifMonthlySalaryBody get() = if (isBengali) "নতুন মাস শুরু হয়েছে—আপনার বেতন, ওটি, বোনাস ও খরচ মিলিয়ে দেখুন।" else "Time for your monthly check-in! Review salary, OT, bonuses & expenses."
+    val notifTestTitle get() = if (isBengali) "স্যালারিক্স টেস্ট নোটিফিকেশন" else "Salarix Test Reminder"
+    val notifTestBody get() = if (isBengali) "অফলাইন নোটিফিকেশন সঠিকভাবে কাজ করছে! ইন্টারনেট ছাড়াই রিমাইন্ডার পাবেন।" else "Offline reminders are working! You'll get alerts even without internet."
 
     val copyrightNotice get() = "All Rights Reserved by Hasanur Rahman"
 }

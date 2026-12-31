@@ -27,7 +27,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Backspace
 import androidx.compose.material.icons.rounded.Fingerprint
-import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -188,26 +187,27 @@ fun AppLockScreen(
                 .clip(cardShape)
                 .background(softGlassCardBrush(ext.isDark))
                 .border(0.9.dp, softGlassRimBrush(ext.isDark), cardShape)
-                .padding(horizontal = 22.dp, vertical = 26.dp)
+                .padding(horizontal = 20.dp, vertical = 20.dp)
                 .testTag("app_lock_screen"),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Box(
+            Image(
+                painter = painterResource(id = R.drawable.salarix_icon_fg),
+                contentDescription = strings.unlockPromptTitle,
+                contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(56.dp)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(if (ext.isDark) ChampagnePeach.copy(alpha = 0.16f) else BurgundyDeep.copy(alpha = 0.10f))
-                    .border(0.85.dp, softGlassRimBrush(ext.isDark), RoundedCornerShape(18.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Lock,
-                    contentDescription = strings.unlockPromptTitle,
-                    tint = if (ext.isDark) ChampagnePeach else BurgundyDeep,
-                    modifier = Modifier.size(26.dp)
-                )
-            }
-            Spacer(modifier = Modifier.height(14.dp))
+                    .softRoundedShadow(
+                        cornerRadius = 16.dp,
+                        color = BurgundyDeep,
+                        elevation = 5.dp,
+                        maxAlpha = if (ext.isDark) 0.28f else 0.10f,
+                        offsetY = 2.dp
+                    )
+                    .clip(RoundedCornerShape(16.dp))
+                    .border(0.9.dp, softGlassRimBrush(ext.isDark), RoundedCornerShape(16.dp))
+            )
+            Spacer(modifier = Modifier.height(10.dp))
             Text(
                 text = strings.unlockPromptTitle,
                 style = MaterialTheme.typography.titleLarge,
@@ -215,7 +215,7 @@ fun AppLockScreen(
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center
             )
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(3.dp))
             Text(
                 text = strings.unlockPromptSubtitle,
                 style = MaterialTheme.typography.bodySmall,
@@ -224,7 +224,7 @@ fun AppLockScreen(
             )
 
             if (hasPin) {
-                Spacer(modifier = Modifier.height(22.dp))
+                Spacer(modifier = Modifier.height(16.dp))
                 Row(
                     modifier = Modifier.offset { IntOffset(shakeOffset.value.roundToInt(), 0) },
                     horizontalArrangement = Arrangement.spacedBy(12.dp),

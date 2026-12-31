@@ -94,8 +94,8 @@ fun OnboardingScreen(
             modifier = Modifier
                 .widthIn(max = 840.dp)
                 .fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            contentPadding = PaddingValues(horizontal = 11.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             item(key = "onb_brand") {
                 Row(
@@ -137,6 +137,7 @@ fun OnboardingScreen(
                     isNegative = false,
                     pillText = strings.localDataPill,
                     isHeadlineText = true,
+                    showBottomChips = false,
                     bottomChips = {}
                 )
             }

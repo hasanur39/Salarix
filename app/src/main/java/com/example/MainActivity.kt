@@ -57,6 +57,7 @@ import androidx.compose.material.icons.rounded.Handshake
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Receipt
 import androidx.compose.material.icons.rounded.Schedule
@@ -119,6 +120,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.local.entity.UserConfigEntity
+import com.example.data.notifications.ReminderPreferences
+import com.example.data.notifications.ReminderScheduler
 import com.example.data.security.CryptoEncoding
 import com.example.data.security.EncryptedBackupCrypto
 import com.example.data.update.AppUpdateChecker
@@ -133,6 +136,7 @@ import com.example.ui.components.GlassTextField
 import com.example.ui.components.LoanSetupDialog
 import com.example.ui.components.LocalScreenLayout
 import com.example.ui.components.OtSetupDialog
+import com.example.ui.components.ReminderSettingsDialog
 import com.example.ui.components.SalarySetupDialog
 import com.example.ui.components.ScreenLayoutInfo
 import com.example.ui.components.UpdateAvailablePromptDialog
@@ -170,6 +174,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         window.decorView.filterTouchesWhenObscured = true
+        handleNotificationIntent(intent)
         setContent {
             val context = LocalContext.current
             val themePrefs = remember(context) {
@@ -250,8 +255,18 @@ class MainActivity : ComponentActivity() {
                 var showLoanSetupDialog by remember { mutableStateOf(false) }
                 var showAppUpdateDialog by remember { mutableStateOf(false) }
                 var showUpdatePromptDialog by remember { mutableStateOf(false) }
+                var showReminderDialog by remember { mutableStateOf(false) }
+                var reminderSettings by remember {
+                    mutableStateOf(ReminderPreferences.load(context))
+                }
                 var pendingEncryptedRestorePayload by remember { mutableStateOf<String?>(null) }
                 var decryptErrorText by remember { mutableStateOf<String?>(null) }
+
+                LaunchedEffect(isBn) {
+                    ReminderPreferences.saveLanguage(context, isBn)
+                    reminderSettings = reminderSettings.copy(isBengali = isBn)
+                    ReminderScheduler.ensureChannels(context, isBn)
+                }
 
                 fun openReleaseLink(url: String) {
                     if (!AppUpdateChecker.isTrustedGitHubHttpsUrl(url)) {
@@ -404,7 +419,7 @@ class MainActivity : ComponentActivity() {
                                                 .union(WindowInsets.displayCutout)
                                                 .only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
                                         )
-                                        .padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 2.dp)
+                                        .padding(start = 10.dp, end = 10.dp, top = 2.dp, bottom = 2.dp)
                                 ) {
                                     ScaffoldTopHeader(
                                         config = state.config,
@@ -422,6 +437,7 @@ class MainActivity : ComponentActivity() {
                                             }
                                             if (targetId.isNotEmpty()) viewModel.openMonth(targetId)
                                         },
+                                        onOpenReminders = { showReminderDialog = true },
                                         onOpenAppUpdates = { showAppUpdateDialog = true },
                                         onToggleTheme = {
                                             val next = !isDarkTheme
@@ -544,6 +560,7 @@ class MainActivity : ComponentActivity() {
                                                         }
                                                     },
                                                     onExportCsvClick = { exportCsvLauncher.launch("salarix.csv") },
+                                                    onOpenRemindersClick = { showReminderDialog = true },
                                                     onCheckUpdatesClick = { showAppUpdateDialog = true },
                                                     onResetData = { viewModel.resetAllData() },
                                                     showHeroCampOverlay = !heroCampFinishedForSession,
@@ -704,6 +721,23 @@ class MainActivity : ComponentActivity() {
                     )
                 }
 
+                if (showReminderDialog) {
+                    ReminderSettingsDialog(
+                        initialSettings = reminderSettings,
+                        strings = strings,
+                        onSave = { updated ->
+                            val clean = updated.copy(isBengali = isBn)
+                            ReminderPreferences.save(context, clean)
+                            ReminderScheduler.scheduleAll(context, clean)
+                            reminderSettings = clean
+                            showReminderDialog = false
+                            viewModel.emitMessage(strings.remindersSavedMsg)
+                        },
+                        onTestSent = { msg -> viewModel.emitMessage(msg) },
+                        onDismiss = { showReminderDialog = false }
+                    )
+                }
+
                 if (showAppUpdateDialog) {
                     AppUpdateDialog(
                         savedRepo = savedGithubRepo,
@@ -782,6 +816,20 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleNotificationIntent(intent)
+    }
+
+    private fun handleNotificationIntent(intent: Intent?) {
+        val target = intent?.getStringExtra(ReminderScheduler.EXTRA_TARGET_TAB) ?: return
+        intent.removeExtra(ReminderScheduler.EXTRA_TARGET_TAB)
+        when (target) {
+            "OT" -> viewModel.selectTab(MainTab.OT)
+            "MONTH" -> viewModel.openMonth(com.example.domain.FinanceCalculator.currentMonthId())
+        }
+    }
 }
 
 @Composable
@@ -796,6 +844,7 @@ private fun ScaffoldTopHeader(
     onOpenLoanSetup: () -> Unit,
     onOpenOtSetup: () -> Unit,
     onOpenExpenses: () -> Unit,
+    onOpenReminders: () -> Unit,
     onOpenAppUpdates: () -> Unit,
     onToggleTheme: () -> Unit,
     onToggleLanguage: () -> Unit
@@ -823,13 +872,13 @@ private fun ScaffoldTopHeader(
             .clip(headerShape)
             .background(softGlassCardBrush(ext.isDark))
             .border(0.85.dp, softGlassRimBrush(ext.isDark), headerShape)
-            .padding(horizontal = 10.dp, vertical = 6.dp),
+            .padding(horizontal = 8.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
             Box(modifier = Modifier.weight(1f)) {
                 Row(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(14.dp))
                         .let { m ->
                             if (canOpenSetupMenu) {
                                 m.clickable { menuExpanded = true }
@@ -840,21 +889,21 @@ private fun ScaffoldTopHeader(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
-                        modifier = Modifier.size(48.dp),
+                        modifier = Modifier.size(44.dp),
                         contentAlignment = Alignment.CenterStart
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(44.dp)
+                                .size(40.dp)
                                 .softRoundedShadow(
-                                    cornerRadius = 15.dp,
+                                    cornerRadius = 13.dp,
                                     color = BurgundyDeep,
                                     elevation = 4.dp,
                                     maxAlpha = if (ext.isDark) 0.28f else 0.11f,
-                                    offsetY = 2.dp
+                                    offsetY = 1.5.dp
                                 )
-                                .clip(RoundedCornerShape(15.dp))
-                                .border(0.9.dp, ChampagneBright.copy(alpha = 0.45f), RoundedCornerShape(15.dp)),
+                                .clip(RoundedCornerShape(13.dp))
+                                .border(0.9.dp, ChampagneBright.copy(alpha = 0.45f), RoundedCornerShape(13.dp)),
                             contentAlignment = Alignment.Center
                         ) {
                             Image(
@@ -867,7 +916,7 @@ private fun ScaffoldTopHeader(
                         if (canOpenSetupMenu) {
                             Box(
                                 modifier = Modifier
-                                    .size(19.dp)
+                                    .size(17.dp)
                                     .align(Alignment.BottomEnd)
                                     .clip(CircleShape)
                                     .background(ChampagnePeach)
@@ -878,12 +927,12 @@ private fun ScaffoldTopHeader(
                                     imageVector = Icons.Rounded.KeyboardArrowDown,
                                     contentDescription = strings.profileSetup,
                                     tint = BurgundyDeep,
-                                    modifier = Modifier.size(14.dp)
+                                    modifier = Modifier.size(13.dp)
                                 )
                             }
                         }
                     }
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
@@ -896,18 +945,18 @@ private fun ScaffoldTopHeader(
                                 modifier = Modifier.weight(1f, fill = false)
                             )
                             if (canOpenSetupMenu) {
-                                Spacer(modifier = Modifier.width(3.dp))
+                                Spacer(modifier = Modifier.width(2.dp))
                                 Icon(
                                     imageVector = Icons.Rounded.KeyboardArrowDown,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(18.dp)
+                                    modifier = Modifier.size(17.dp)
                                 )
                             }
                         }
                         Text(
                             text = subtitle,
-                            style = if (config.employeeId.isNotBlank()) telemetryMonoStyle(strings.isBengali, 11.5f) else MaterialTheme.typography.bodySmall,
+                            style = if (config.employeeId.isNotBlank()) telemetryMonoStyle(strings.isBengali, 10.5f) else MaterialTheme.typography.bodySmall,
                             color = ext.mutedText,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -977,6 +1026,20 @@ private fun ScaffoldTopHeader(
                         )
                         HorizontalDivider(color = ext.border.copy(alpha = 0.55f))
                         DropdownMenuItem(
+                            text = { Text(strings.remindersTitle, fontWeight = FontWeight.Medium) },
+                            leadingIcon = {
+                                Icon(
+                                    Icons.Rounded.NotificationsActive,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            },
+                            onClick = {
+                                menuExpanded = false
+                                onOpenReminders()
+                            }
+                        )
+                        DropdownMenuItem(
                             text = {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(strings.appUpdates, fontWeight = FontWeight.Medium)
@@ -1006,7 +1069,7 @@ private fun ScaffoldTopHeader(
                     }
                 }
             }
-            Spacer(modifier = Modifier.width(4.dp))
+            Spacer(modifier = Modifier.width(2.dp))
             IconButton(
                 onClick = onToggleTheme,
                 modifier = Modifier
@@ -1015,7 +1078,7 @@ private fun ScaffoldTopHeader(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(42.dp)
+                        .size(38.dp)
                         .softRoundedShadow(
                             cornerRadius = 999.dp,
                             color = ext.glassShadowSpot,
@@ -1031,11 +1094,12 @@ private fun ScaffoldTopHeader(
                     Icon(
                         imageVector = if (isDarkTheme) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
                         contentDescription = if (isDarkTheme) "Light theme" else "Dark theme",
-                        tint = MaterialTheme.colorScheme.primary
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             }
-            Spacer(modifier = Modifier.width(6.dp))
+            Spacer(modifier = Modifier.width(2.dp))
             OutlinedButton(
                 onClick = onToggleLanguage,
                 shape = RoundedCornerShape(999.dp),
@@ -1043,7 +1107,7 @@ private fun ScaffoldTopHeader(
                 colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
                     containerColor = ext.glassInputBg
                 ),
-                contentPadding = PaddingValues(horizontal = 13.dp, vertical = 8.dp),
+                contentPadding = PaddingValues(horizontal = 11.dp, vertical = 6.dp),
                 modifier = Modifier
                     .softRoundedShadow(
                         cornerRadius = 999.dp,
@@ -1089,7 +1153,7 @@ private fun BottomNavBar(
         modifier = Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .padding(horizontal = 12.dp, vertical = 5.dp),
         contentAlignment = Alignment.Center
     ) {
         Row(

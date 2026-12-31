@@ -156,12 +156,12 @@ fun MonthDetailScreen(
             modifier = Modifier
                 .widthIn(max = 840.dp)
                 .fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            contentPadding = PaddingValues(horizontal = 11.dp, vertical = 5.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp)
         ) {
             item(key = "month_chips", contentType = "chips") {
                 LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     items(state.months, key = { it.record.monthId }) { item ->
@@ -169,7 +169,12 @@ fun MonthDetailScreen(
                         FilterChip(
                             selected = isSelected,
                             onClick = { onSelectMonth(item.record.monthId) },
-                            label = { Text(strings.monthLabel(item.record.monthId)) },
+                            label = {
+                                Text(
+                                    text = strings.monthLabel(item.record.monthId),
+                                    style = MaterialTheme.typography.labelLarge
+                                )
+                            },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = MaterialTheme.colorScheme.primary,
                                 selectedLabelColor = MaterialTheme.colorScheme.onPrimary
@@ -177,12 +182,27 @@ fun MonthDetailScreen(
                         )
                     }
                     item {
-                        OutlinedButton(
+                        IconButton(
                             onClick = onAddNextMonth,
-                            shape = RoundedCornerShape(999.dp),
-                            modifier = Modifier.testTag("add_next_month_button")
+                            modifier = Modifier
+                                .size(48.dp)
+                                .testTag("add_next_month_button")
                         ) {
-                            Icon(Icons.Rounded.Add, contentDescription = strings.addMonth)
+                            Box(
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(ext.glassInputBg)
+                                    .border(1.dp, softGlassRimBrush(ext.isDark), RoundedCornerShape(10.dp)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    Icons.Rounded.Add,
+                                    contentDescription = strings.addMonth,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
                         }
                     }
                 }
@@ -207,29 +227,32 @@ fun MonthDetailScreen(
                         SavingsRingGauge(ratio = m.savingsRatio, isBengali = isBn)
                     }
                 ) {
-                    HeroChip(strings.grossAndAllowances, FinanceCalculator.formatTaka(m.grossSalary, isBn))
+                    HeroChip(strings.grossAndAllowancesShort, FinanceCalculator.formatTaka(m.grossSalary, isBn))
                     HeroChip(strings.otAndBonus, FinanceCalculator.formatTaka(otAndBonus, isBn))
                     HeroChip(strings.expenses, FinanceCalculator.formatTaka(m.totalExpenses, isBn))
                 }
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(6.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(7.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     OutlinedButton(
                         onClick = onOpenMonthlyReport,
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(13.dp),
                         border = BorderStroke(1.dp, softGlassRimBrush(ext.isDark)),
                         colors = ButtonDefaults.outlinedButtonColors(containerColor = ext.glassInputBg),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                         modifier = Modifier
                             .weight(1f)
-                            .softRoundedShadow(14.dp, ext.glassShadowSpot, 3.dp, if (ext.isDark) 0.20f else 0.06f, 1.5.dp)
+                            .softRoundedShadow(13.dp, ext.glassShadowSpot, 3.dp, if (ext.isDark) 0.20f else 0.06f, 1.5.dp)
                             .testTag("open_month_report_button")
                     ) {
-                        Icon(Icons.Rounded.Assessment, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.Assessment, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = "${strings.viewMonthlyReport} ›",
+                            style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -237,14 +260,15 @@ fun MonthDetailScreen(
                     }
                     OutlinedButton(
                         onClick = { showDeleteMonthConfirm = true },
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(13.dp),
                         border = BorderStroke(1.dp, ext.negative.copy(alpha = 0.45f)),
                         colors = ButtonDefaults.outlinedButtonColors(
                             containerColor = ext.glassInputBg,
                             contentColor = ext.negative
                         ),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                         modifier = Modifier
-                            .softRoundedShadow(14.dp, ext.glassShadowSpot, 3.dp, if (ext.isDark) 0.20f else 0.06f, 1.5.dp)
+                            .softRoundedShadow(13.dp, ext.glassShadowSpot, 3.dp, if (ext.isDark) 0.20f else 0.06f, 1.5.dp)
                             .testTag("delete_month_button")
                     ) {
                         Icon(Icons.Rounded.Delete, contentDescription = strings.deleteMonth, modifier = Modifier.size(18.dp))
@@ -484,7 +508,7 @@ private fun MonthIncomeExpenseSideBySideCard(
         } else {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 ComparisonPanelBox(
                     label = strings.monthlySalary,
@@ -502,7 +526,7 @@ private fun MonthIncomeExpenseSideBySideCard(
                 )
             }
         }
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(6.dp))
         LinearProgressIndicator(
             progress = { ratio },
             color = if (expenses > income && income > 0.0) ext.negative else MaterialTheme.colorScheme.primary,
@@ -595,7 +619,10 @@ private fun MonthEarningsCard(
                         color = ext.mutedText
                     )
                 }
-                OutlinedButton(onClick = onOpenOtTab) {
+                OutlinedButton(
+                    onClick = onOpenOtTab,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                ) {
                     Text("${strings.open} ›")
                 }
             }
@@ -1072,7 +1099,7 @@ private fun MonthlySalarySheetCard(
         }
         HorizontalDivider(
             color = ext.border,
-            modifier = Modifier.padding(vertical = 4.dp)
+            modifier = Modifier.padding(vertical = 2.5.dp)
         )
         PayslipLineRow(
             label = strings.totalMonthlySalary,
@@ -1087,7 +1114,7 @@ private fun MonthlySalarySheetCard(
         )
         HorizontalDivider(
             color = ext.border,
-            modifier = Modifier.padding(vertical = 4.dp)
+            modifier = Modifier.padding(vertical = 2.5.dp)
         )
         PayslipLineRow(
             label = strings.remainingBalance,
@@ -1109,7 +1136,7 @@ private fun PayslipLineRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 3.dp),
+            .padding(vertical = 1.5.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {

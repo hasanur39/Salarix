@@ -34,6 +34,7 @@ import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Handshake
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material.icons.rounded.Receipt
 import androidx.compose.material.icons.rounded.Restore
@@ -113,6 +114,7 @@ fun OverviewScreen(
     onRestoreFileClick: () -> Unit,
     onRestoreText: (String) -> Unit,
     onExportCsvClick: () -> Unit,
+    onOpenRemindersClick: () -> Unit = {},
     onCheckUpdatesClick: () -> Unit = {},
     onResetData: () -> Unit,
     modifier: Modifier = Modifier,
@@ -148,8 +150,8 @@ fun OverviewScreen(
             modifier = Modifier
                 .widthIn(max = 840.dp)
                 .fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            contentPadding = PaddingValues(horizontal = 11.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             item(key = "ov_hero", contentType = "hero") {
                 Box(modifier = Modifier.fillMaxWidth()) {
@@ -748,7 +750,45 @@ fun OverviewScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                     val available = updateStatus as? UpdateCheckStatus.UpdateAvailable
                     HorizontalDivider(color = ext.border.copy(alpha = 0.4f))
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable(onClick = onOpenRemindersClick)
+                            .padding(vertical = 10.dp, horizontal = 4.dp)
+                            .testTag("overview_reminders_button"),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.NotificationsActive,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Text(
+                                text = strings.remindersTitle,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        Text(
+                            text = "›",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = ext.mutedText
+                        )
+                    }
+                    HorizontalDivider(color = ext.border.copy(alpha = 0.35f))
+                    Spacer(modifier = Modifier.height(4.dp))
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -855,12 +895,18 @@ private fun PickMonthDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    OutlinedButton(onClick = { year -= 1 }) { Text("−") }
+                    OutlinedButton(
+                        onClick = { year -= 1 },
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)
+                    ) { Text("−") }
                     Text(
                         text = if (strings.isBengali) FinanceCalculator.toBanglaDigits(year.toString()) else year.toString(),
                         style = MaterialTheme.typography.titleLarge
                     )
-                    OutlinedButton(onClick = { year += 1 }) { Text("+") }
+                    OutlinedButton(
+                        onClick = { year += 1 },
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)
+                    ) { Text("+") }
                 }
                 val chunked = (1..12).chunked(3)
                 chunked.forEach { rowMonths ->

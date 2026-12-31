@@ -316,6 +316,7 @@ fun EspressoHeroCard(
     isHeadlineText: Boolean = false,
     runwayFraction: Float? = null,
     runwayCaption: String? = null,
+    showBottomChips: Boolean = true,
     trailingContent: (@Composable () -> Unit)? = null,
     bottomChips: @Composable RowScope.() -> Unit
 ) {
@@ -356,7 +357,7 @@ fun EspressoHeroCard(
                     )
                 }
             }
-            .padding(horizontal = 18.dp, vertical = 16.dp)
+            .padding(horizontal = 15.dp, vertical = 12.dp)
     ) {
         CompositionLocalProvider(LocalContentColor provides ChampagneBright) {
             Column(modifier = Modifier.fillMaxWidth()) {
@@ -364,11 +365,11 @@ fun EspressoHeroCard(
                     text = kicker,
                     style = MaterialTheme.typography.labelSmall,
                     color = ChampagnePeach.copy(alpha = 0.92f),
-                    letterSpacing = if (hasBengaliKicker) 0.sp else 0.45.sp,
+                    letterSpacing = if (hasBengaliKicker) 0.sp else 0.35.sp,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(3.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -394,7 +395,7 @@ fun EspressoHeroCard(
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
-                        Spacer(modifier = Modifier.height(6.dp))
+                        Spacer(modifier = Modifier.height(5.dp))
                         val pillBg = if (isNegative) PillNegBg else PillPosBg
                         val pillBorder = if (isNegative) {
                             NegativeChampagneTint.copy(alpha = 0.65f)
@@ -413,17 +414,17 @@ fun EspressoHeroCard(
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp)
                             )
                         }
                     }
                     if (trailingContent != null) {
-                        Spacer(modifier = Modifier.width(if (compactHero) 8.dp else 10.dp))
+                        Spacer(modifier = Modifier.width(if (compactHero) 6.dp else 8.dp))
                         trailingContent()
                     }
                 }
                 if (runwayFraction != null) {
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
                     val animFrac by animateFloatAsState(
                         targetValue = runwayFraction.coerceIn(0f, 1f),
                         animationSpec = spring(stiffness = 220f),
@@ -433,7 +434,7 @@ fun EspressoHeroCard(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(6.dp)
+                                .height(5.5.dp)
                                 .clip(PillShape)
                                 .background(Color.Black.copy(alpha = 0.28f))
                         ) {
@@ -454,7 +455,7 @@ fun EspressoHeroCard(
                             )
                         }
                         if (!runwayCaption.isNullOrBlank()) {
-                            Spacer(modifier = Modifier.height(4.dp))
+                            Spacer(modifier = Modifier.height(3.dp))
                             Text(
                                 text = runwayCaption,
                                 style = telemetryMonoStyle(hasBengaliKicker, 10f),
@@ -465,12 +466,14 @@ fun EspressoHeroCard(
                         }
                     }
                 }
-                Spacer(modifier = Modifier.height(10.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    content = bottomChips
-                )
+                if (showBottomChips) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        content = bottomChips
+                    )
+                }
             }
         }
     }
@@ -488,16 +491,16 @@ fun RowScope.HeroChip(
             .clip(StatBoxShape)
             .background(HeroChipBg)
             .border(1.dp, HeroChipBorderBrush, StatBoxShape)
-            .padding(horizontal = 10.dp, vertical = 8.dp)
+            .padding(horizontal = 8.dp, vertical = 6.dp)
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = ChampagnePeach.copy(alpha = 0.85f),
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 13.sp),
+            color = ChampagnePeach.copy(alpha = 0.88f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
-        Spacer(modifier = Modifier.height(2.dp))
+        Spacer(modifier = Modifier.height(1.dp))
         AutoFitAmountText(
             text = value,
             style = MaterialTheme.typography.titleSmall,
@@ -551,7 +554,7 @@ fun WarmCard(
                 } else m
             }
             .let { m -> if (animateSize) m.animateContentSize(animationSpec = spring(stiffness = 380f)) else m }
-            .padding(horizontal = 16.dp, vertical = 14.dp)
+            .padding(horizontal = 13.dp, vertical = 10.dp)
     ) {
         CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
             content()
@@ -604,7 +607,7 @@ fun SilkGradientButton(
                     ),
                     shape = PillShape
                 )
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = 14.dp, vertical = 10.dp),
             contentAlignment = Alignment.Center
         ) {
             Row(
@@ -612,8 +615,8 @@ fun SilkGradientButton(
                 horizontalArrangement = Arrangement.Center
             ) {
                 if (icon != null) {
-                    Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Icon(icon, contentDescription = null, modifier = Modifier.size(17.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
                 }
                 Text(text = text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             }
@@ -637,12 +640,12 @@ fun CardSectionHeader(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(bottom = 8.dp),
+            .padding(bottom = 5.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
-                .size(30.dp)
+                .size(28.dp)
                 .clip(iconShape)
                 .background(resolvedContainer),
             contentAlignment = Alignment.Center
@@ -651,10 +654,10 @@ fun CardSectionHeader(
                 imageVector = icon,
                 contentDescription = null,
                 tint = resolvedTint,
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.size(15.dp)
             )
         }
-        Spacer(modifier = Modifier.width(10.dp))
+        Spacer(modifier = Modifier.width(8.dp))
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
@@ -685,7 +688,7 @@ fun MiniStatBox(
             .clip(StatBoxShape)
             .background(resolvedBg)
             .border(0.7.dp, ext.border.copy(alpha = 0.55f), StatBoxShape)
-            .padding(horizontal = 10.dp, vertical = 9.dp)
+            .padding(horizontal = 9.dp, vertical = 7.dp)
     ) {
         Text(
             text = label,
@@ -841,32 +844,32 @@ fun NumericInputRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
+            .padding(vertical = 2.5.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
-                .size(36.dp)
+                .size(34.dp)
                 .softRoundedShadow(
-                    cornerRadius = 12.dp,
+                    cornerRadius = 11.dp,
                     color = ext.glassShadowSpot,
                     elevation = 3.dp,
                     maxAlpha = if (ext.isDark) 0.20f else 0.06f,
                     offsetY = 1.5.dp
                 )
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(11.dp))
                 .background(softInnerGlassBrush(ext.isDark))
-                .border(0.8.dp, softGlassRimBrush(ext.isDark), RoundedCornerShape(12.dp)),
+                .border(0.8.dp, softGlassRimBrush(ext.isDark), RoundedCornerShape(11.dp)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(17.dp)
             )
         }
-        Spacer(modifier = Modifier.width(10.dp))
+        Spacer(modifier = Modifier.width(8.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = label,
@@ -955,7 +958,7 @@ fun SavingsRingGauge(
     }
 
     Box(
-        modifier = modifier.size(76.dp),
+        modifier = modifier.size(66.dp),
         contentAlignment = Alignment.Center
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {

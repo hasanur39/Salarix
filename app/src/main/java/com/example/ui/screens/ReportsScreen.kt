@@ -284,8 +284,8 @@ fun ReportsScreen(
             modifier = Modifier
                 .widthIn(max = 840.dp)
                 .fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            contentPadding = PaddingValues(horizontal = 11.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             item(key = "reports_section_switcher", contentType = "switcher") {
                 ReportSectionSwitcher(
@@ -830,7 +830,7 @@ private fun LazyListScope.monthsReportItems(
                 SavingsRingGauge(ratio = savingsRatio, isBengali = isBn)
             }
         ) {
-            HeroChip(strings.grossAndAllowances, FinanceCalculator.formatTaka(totalGross, isBn))
+            HeroChip(strings.grossAndAllowancesShort, FinanceCalculator.formatTaka(totalGross, isBn))
             HeroChip(strings.otAndBonus, FinanceCalculator.formatTaka(totalOtAndBonus, isBn))
             HeroChip(strings.expenses, FinanceCalculator.formatTaka(totalExp, isBn))
         }
@@ -1196,6 +1196,7 @@ private fun MonthlySummaryTableCard(
                     OutlinedButton(
                         onClick = { onOpenMonth(rec.monthId) },
                         shape = RoundedCornerShape(999.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                         modifier = Modifier.align(Alignment.End)
                     ) {
                         Text("${strings.edit} ›")
@@ -2183,7 +2184,10 @@ private fun MonthLoansTableCard(
                                     onDeletePayment = onDeletePayment
                                 )
                             }
-                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
                                 if (!item.isSettled) {
                                     val isBorrowed = loan.direction == "TOOK"
                                     val actionAccent = if (isBorrowed) ext.negative else ext.positive
@@ -2193,14 +2197,16 @@ private fun MonthLoansTableCard(
                                             containerColor = if (isBorrowed) MaterialTheme.colorScheme.primary else ext.positive,
                                             contentColor = Color.White
                                         ),
-                                        shape = RoundedCornerShape(999.dp)
+                                        shape = RoundedCornerShape(999.dp),
+                                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
                                     ) {
                                         Text(if (isBorrowed) strings.repayAction else strings.gotPaidAction)
                                     }
                                     OutlinedButton(
                                         onClick = { onQuickClearLoan(item) },
                                         shape = RoundedCornerShape(999.dp),
-                                        border = BorderStroke(0.9.dp, actionAccent.copy(alpha = 0.45f))
+                                        border = BorderStroke(0.9.dp, actionAccent.copy(alpha = 0.45f)),
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                                     ) {
                                         Text(
                                             text = if (isBorrowed) strings.markRepaidAction else strings.markClearedAction,
@@ -2208,10 +2214,18 @@ private fun MonthLoansTableCard(
                                         )
                                     }
                                 }
-                                OutlinedButton(onClick = { onEditLoan(loan) }, shape = RoundedCornerShape(12.dp)) {
+                                OutlinedButton(
+                                    onClick = { onEditLoan(loan) },
+                                    shape = RoundedCornerShape(12.dp),
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                ) {
                                     Text(strings.edit)
                                 }
-                                OutlinedButton(onClick = { onDeleteLoan(loan.id) }, shape = RoundedCornerShape(12.dp)) {
+                                OutlinedButton(
+                                    onClick = { onDeleteLoan(loan.id) },
+                                    shape = RoundedCornerShape(12.dp),
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                ) {
                                     Icon(Icons.Rounded.Delete, contentDescription = "Delete loan", tint = ext.negative, modifier = Modifier.size(18.dp))
                                 }
                             }

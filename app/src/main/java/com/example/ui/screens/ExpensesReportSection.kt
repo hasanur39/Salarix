@@ -259,7 +259,11 @@ internal fun LazyListScope.expensesReportItems(
                 Text(strings.noExpensesMatch, style = MaterialTheme.typography.bodyMedium, color = ext.mutedText)
                 if (hasActiveFilter) {
                     Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedButton(onClick = onClearFilters, shape = RoundedCornerShape(999.dp)) {
+                    OutlinedButton(
+                        onClick = onClearFilters,
+                        shape = RoundedCornerShape(999.dp),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
+                    ) {
                         Text(strings.showAll)
                     }
                 }
@@ -370,7 +374,7 @@ internal fun IncomeVsExpenseComparisonCard(
         } else {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 ExpenseComparisonTile(
                     label = strings.monthlySalary,
@@ -388,7 +392,7 @@ internal fun IncomeVsExpenseComparisonCard(
                 )
             }
         }
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(6.dp))
         LinearProgressIndicator(
             progress = { ratio },
             color = if (expenses > income && income > 0.0) ext.negative else MaterialTheme.colorScheme.primary,
@@ -423,7 +427,7 @@ private fun ExpenseComparisonTile(
             .clip(shape)
             .background(bg)
             .border(0.9.dp, softGlassRimBrush(ext.isDark), shape)
-            .padding(horizontal = 12.dp, vertical = 10.dp)
+            .padding(horizontal = 10.dp, vertical = 8.dp)
     ) {
         Text(
             text = label,
@@ -710,7 +714,7 @@ internal fun EditExpenseItemDialog(
         tonalElevation = 0.dp,
         title = { Text(strings.editExpenseTitle) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = strings.monthLabel(row.monthId),
                     style = MaterialTheme.typography.bodySmall,
@@ -790,7 +794,7 @@ internal fun AddMiscExpenseDialog(
         tonalElevation = 0.dp,
         title = { Text(strings.addExpenseItem) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = strings.monthLabel(monthId),
                     style = MaterialTheme.typography.bodySmall,

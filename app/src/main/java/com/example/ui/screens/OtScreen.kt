@@ -186,8 +186,8 @@ fun OtScreen(
             modifier = Modifier
                 .widthIn(max = 840.dp)
                 .fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            contentPadding = PaddingValues(horizontal = 11.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             item(key = "ot_hero", contentType = "hero") {
                 val countStr = if (isBn) FinanceCalculator.toBanglaDigits(summary.count.toString()) else summary.count.toString()
@@ -202,20 +202,21 @@ fun OtScreen(
                     HeroChip(strings.tiffinBill, FinanceCalculator.formatTaka(summary.totalTiffin, isBn))
                     HeroChip(strings.nightBill, FinanceCalculator.formatTaka(summary.totalNight, isBn))
                 }
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(6.dp))
                 OutlinedButton(
                     onClick = onOpenOtReport,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(13.dp),
                     border = BorderStroke(1.dp, softGlassRimBrush(ext.isDark)),
                     colors = ButtonDefaults.outlinedButtonColors(containerColor = ext.glassInputBg),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .softRoundedShadow(14.dp, ext.glassShadowSpot, 3.dp, if (ext.isDark) 0.20f else 0.06f, 1.5.dp)
+                        .softRoundedShadow(13.dp, ext.glassShadowSpot, 3.dp, if (ext.isDark) 0.20f else 0.06f, 1.5.dp)
                         .testTag("open_ot_report_button")
                 ) {
-                    Icon(Icons.Rounded.Assessment, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("${strings.viewOtReport} ($countStr) ›", fontWeight = FontWeight.SemiBold)
+                    Icon(Icons.Rounded.Assessment, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("${strings.viewOtReport} ($countStr) ›", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                 }
             }
 
@@ -310,21 +311,21 @@ fun OtScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 4.dp),
+                            .padding(vertical = 2.5.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(36.dp)
-                                .softRoundedShadow(12.dp, ext.glassShadowSpot, 3.dp, if (ext.isDark) 0.20f else 0.06f, 1.5.dp)
-                                .clip(RoundedCornerShape(12.dp))
+                                .size(34.dp)
+                                .softRoundedShadow(11.dp, ext.glassShadowSpot, 3.dp, if (ext.isDark) 0.20f else 0.06f, 1.5.dp)
+                                .clip(RoundedCornerShape(11.dp))
                                 .background(softInnerGlassBrush(ext.isDark))
-                                .border(0.8.dp, softGlassRimBrush(ext.isDark), RoundedCornerShape(12.dp)),
+                                .border(0.8.dp, softGlassRimBrush(ext.isDark), RoundedCornerShape(11.dp)),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Rounded.Block, contentDescription = null, tint = ext.negative, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Rounded.Block, contentDescription = null, tint = ext.negative, modifier = Modifier.size(17.dp))
                         }
-                        Spacer(modifier = Modifier.width(10.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = strings.absentThatDay,
@@ -381,21 +382,21 @@ fun OtScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = 4.dp),
+                                    .padding(vertical = 2.5.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Box(
                                     modifier = Modifier
-                                        .size(36.dp)
-                                        .softRoundedShadow(12.dp, ext.glassShadowSpot, 3.dp, if (ext.isDark) 0.20f else 0.06f, 1.5.dp)
-                                        .clip(RoundedCornerShape(12.dp))
+                                        .size(34.dp)
+                                        .softRoundedShadow(11.dp, ext.glassShadowSpot, 3.dp, if (ext.isDark) 0.20f else 0.06f, 1.5.dp)
+                                        .clip(RoundedCornerShape(11.dp))
                                         .background(softInnerGlassBrush(ext.isDark))
-                                        .border(0.8.dp, softGlassRimBrush(ext.isDark), RoundedCornerShape(12.dp)),
+                                        .border(0.8.dp, softGlassRimBrush(ext.isDark), RoundedCornerShape(11.dp)),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(Icons.Rounded.Nightlight, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Rounded.Nightlight, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(17.dp))
                                 }
-                                Spacer(modifier = Modifier.width(10.dp))
+                                Spacer(modifier = Modifier.width(8.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = strings.nightOtThatDay,
@@ -444,11 +445,11 @@ fun OtScreen(
                             AnimatedVisibility(visible = showTiffin) {
                                 Column {
                                     Row(
-                                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                                        modifier = Modifier.fillMaxWidth().padding(vertical = 2.5.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Icon(Icons.Rounded.Restaurant, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                                        Spacer(modifier = Modifier.width(10.dp))
+                                        Icon(Icons.Rounded.Restaurant, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                                        Spacer(modifier = Modifier.width(8.dp))
                                         Text(
                                             text = strings.tiffinBill,
                                             style = MaterialTheme.typography.bodyMedium,

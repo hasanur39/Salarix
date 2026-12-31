@@ -200,8 +200,8 @@ fun LoansScreen(
             modifier = Modifier
                 .widthIn(max = 840.dp)
                 .fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            contentPadding = PaddingValues(horizontal = 11.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             item(key = "loans_hero", contentType = "hero") {
                 val pill = when {
@@ -223,21 +223,22 @@ fun LoansScreen(
                         if (isBn) FinanceCalculator.toBanglaDigits(totals.openCount.toString()) else totals.openCount.toString()
                     )
                 }
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(6.dp))
                 val countStr = if (isBn) FinanceCalculator.toBanglaDigits(state.loans.size.toString()) else state.loans.size.toString()
                 OutlinedButton(
                     onClick = onOpenLoansReport,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(13.dp),
                     border = BorderStroke(1.dp, softGlassRimBrush(ext.isDark)),
                     colors = ButtonDefaults.outlinedButtonColors(containerColor = ext.glassInputBg),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .softRoundedShadow(14.dp, ext.glassShadowSpot, 3.dp, if (ext.isDark) 0.20f else 0.06f, 1.5.dp)
+                        .softRoundedShadow(13.dp, ext.glassShadowSpot, 3.dp, if (ext.isDark) 0.20f else 0.06f, 1.5.dp)
                         .testTag("open_loans_report_button")
                 ) {
-                    Icon(Icons.Rounded.Assessment, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("${strings.viewLoansReport} ($countStr) ›", fontWeight = FontWeight.SemiBold)
+                    Icon(Icons.Rounded.Assessment, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("${strings.viewLoansReport} ($countStr) ›", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                 }
             }
 
@@ -324,7 +325,7 @@ fun LoansScreen(
                             }
                         }
 
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             visibleOpenLoans.forEach { item ->
                                 val lid = item.data.loan.id
                                 LoanCardItem(
@@ -396,8 +397,8 @@ fun LoansScreen(
                             exit = shrinkVertically()
                         ) {
                             Column(
-                                verticalArrangement = Arrangement.spacedBy(10.dp),
-                                modifier = Modifier.padding(top = 8.dp)
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.padding(top = 6.dp)
                             ) {
                                 settledLoans.forEach { item ->
                                     val lid = item.data.loan.id
@@ -544,7 +545,11 @@ fun LoansScreen(
                                 .testTag("save_loan_button")
                         )
                         if (editingId != null) {
-                            OutlinedButton(onClick = { resetForm() }, shape = RoundedCornerShape(999.dp)) {
+                            OutlinedButton(
+                                onClick = { resetForm() },
+                                shape = RoundedCornerShape(999.dp),
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
+                            ) {
                                 Text(strings.cancel)
                             }
                         }
@@ -678,8 +683,8 @@ private fun LoanCardItem(
             .clip(cardShape)
             .background(softInnerGlassBrush(ext.isDark))
             .border(0.9.dp, softGlassRimBrush(ext.isDark), cardShape)
-            .padding(start = 12.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+            .padding(start = 11.dp, end = 5.dp, top = 8.dp, bottom = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -755,7 +760,7 @@ private fun LoanCardItem(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(end = 6.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             LinearProgressIndicator(
                 progress = { item.progressFraction },
@@ -811,7 +816,7 @@ private fun LoanCardItem(
                             containerColor = if (isBorrowed) MaterialTheme.colorScheme.primary else ext.positive,
                             contentColor = Color.White
                         ),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                         modifier = Modifier
                             .weight(1f)
                             .testTag("loan_repay_button_${loan.id}")
@@ -834,7 +839,7 @@ private fun LoanCardItem(
                         onClick = onQuickClear,
                         shape = RoundedCornerShape(12.dp),
                         border = BorderStroke(0.9.dp, accent.copy(alpha = 0.45f)),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                         modifier = Modifier
                             .weight(1f)
                             .testTag("loan_clear_button_${loan.id}")
