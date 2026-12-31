@@ -71,6 +71,7 @@ import com.example.domain.model.FinanceDashboardState
 import com.example.domain.model.FixedExpenseKey
 import com.example.ui.components.AutoFitAmountText
 import com.example.ui.components.CardSectionHeader
+import com.example.ui.components.CompactActionButton
 import com.example.ui.components.EspressoHeroCard
 import com.example.ui.components.GlassTextField
 import com.example.ui.components.HeroChip
@@ -259,13 +260,15 @@ internal fun LazyListScope.expensesReportItems(
                 Text(strings.noExpensesMatch, style = MaterialTheme.typography.bodyMedium, color = ext.mutedText)
                 if (hasActiveFilter) {
                     Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedButton(
+                    CompactActionButton(
+                        text = strings.showAll,
                         onClick = onClearFilters,
+                        containerColor = ext.glassInputBg,
+                        contentColor = MaterialTheme.colorScheme.primary,
+                        borderColor = ext.border.copy(alpha = 0.8f),
                         shape = RoundedCornerShape(999.dp),
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
-                    ) {
-                        Text(strings.showAll)
-                    }
+                        visualHeight = 30.dp
+                    )
                 }
             }
         }
@@ -677,18 +680,19 @@ private fun MonthExpensesTableCard(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(6.dp))
-                OutlinedButton(
+                Spacer(modifier = Modifier.height(2.dp))
+                CompactActionButton(
+                    text = strings.addExpenseItem,
+                    icon = Icons.Rounded.Add,
                     onClick = onAddExpense,
+                    containerColor = ext.glassInputBg,
+                    contentColor = MaterialTheme.colorScheme.primary,
+                    borderColor = ext.border.copy(alpha = 0.78f),
                     shape = RoundedCornerShape(999.dp),
-                    border = BorderStroke(1.dp, softGlassRimBrush(ext.isDark)),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                    visualHeight = 32.dp,
+                    fillWidth = true,
                     modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(strings.addExpenseItem, style = MaterialTheme.typography.labelLarge)
-                }
+                )
             }
         }
     }

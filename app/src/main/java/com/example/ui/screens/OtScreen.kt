@@ -66,6 +66,7 @@ import com.example.domain.model.FinanceDashboardState
 import com.example.ui.components.AppFooter
 import com.example.ui.components.AutoFitAmountText
 import com.example.ui.components.CardSectionHeader
+import com.example.ui.components.CompactActionButton
 import com.example.ui.components.DatePickerFieldRow
 import com.example.ui.components.EspressoHeroCard
 import com.example.ui.components.GlassTextField
@@ -202,22 +203,21 @@ fun OtScreen(
                     HeroChip(strings.tiffinBill, FinanceCalculator.formatTaka(summary.totalTiffin, isBn))
                     HeroChip(strings.nightBill, FinanceCalculator.formatTaka(summary.totalNight, isBn))
                 }
-                Spacer(modifier = Modifier.height(6.dp))
-                OutlinedButton(
+                Spacer(modifier = Modifier.height(2.dp))
+                CompactActionButton(
+                    text = "${strings.viewOtReport} ($countStr) ›",
+                    icon = Icons.Rounded.Assessment,
                     onClick = onOpenOtReport,
-                    shape = RoundedCornerShape(13.dp),
-                    border = BorderStroke(1.dp, softGlassRimBrush(ext.isDark)),
-                    colors = ButtonDefaults.outlinedButtonColors(containerColor = ext.glassInputBg),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                    containerColor = ext.glassInputBg,
+                    contentColor = MaterialTheme.colorScheme.primary,
+                    borderColor = ext.border.copy(alpha = 0.75f),
+                    shape = RoundedCornerShape(12.dp),
+                    visualHeight = 34.dp,
+                    fillWidth = true,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .softRoundedShadow(13.dp, ext.glassShadowSpot, 3.dp, if (ext.isDark) 0.20f else 0.06f, 1.5.dp)
                         .testTag("open_ot_report_button")
-                ) {
-                    Icon(Icons.Rounded.Assessment, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("${strings.viewOtReport} ($countStr) ›", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                }
+                )
             }
 
             item(key = "ot_form", contentType = "form") {
@@ -566,16 +566,18 @@ fun OtScreen(
                                     color = if (hasPendingReplacement) ext.negative else ext.mutedText,
                                     modifier = Modifier.weight(1f)
                                 )
-                                OutlinedButton(
+                                CompactActionButton(
+                                    text = strings.edit,
+                                    icon = Icons.Rounded.Edit,
                                     onClick = { loadEntry(duplicateEntry.entry) },
+                                    containerColor = ext.glassInputBg,
+                                    contentColor = MaterialTheme.colorScheme.primary,
+                                    borderColor = ext.border.copy(alpha = 0.8f),
                                     shape = RoundedCornerShape(999.dp),
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                                    visualHeight = 30.dp,
+                                    horizontalPadding = 10.dp,
                                     modifier = Modifier.testTag("edit_existing_ot_button")
-                                ) {
-                                    Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(14.dp))
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                    Text(strings.edit, style = MaterialTheme.typography.labelMedium)
-                                }
+                                )
                             }
                         }
                     }
@@ -611,12 +613,16 @@ fun OtScreen(
                                 .testTag("save_ot_button")
                         )
                         if (editingId != null) {
-                            OutlinedButton(
+                            CompactActionButton(
+                                text = strings.cancel,
                                 onClick = { resetForm() },
-                                shape = RoundedCornerShape(999.dp)
-                            ) {
-                                Text(strings.cancel)
-                            }
+                                containerColor = ext.glassInputBg,
+                                contentColor = MaterialTheme.colorScheme.primary,
+                                borderColor = ext.border.copy(alpha = 0.8f),
+                                shape = RoundedCornerShape(999.dp),
+                                visualHeight = 36.dp,
+                                horizontalPadding = 14.dp
+                            )
                         }
                     }
                 }

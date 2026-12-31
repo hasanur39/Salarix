@@ -77,6 +77,7 @@ import com.example.ui.components.AdaptiveTwoColumn
 import com.example.ui.components.AppFooter
 import com.example.ui.components.AutoFitAmountText
 import com.example.ui.components.CardSectionHeader
+import com.example.ui.components.CompactActionButton
 import com.example.ui.components.ConfirmActionDialog
 import com.example.ui.components.EspressoHeroCard
 import com.example.ui.components.GlassTextField
@@ -106,6 +107,7 @@ fun OverviewScreen(
     strings: AppStrings,
     updateStatus: UpdateCheckStatus = UpdateCheckStatus.Idle,
     onOpenSalaryTab: () -> Unit,
+    onOpenExpenses: () -> Unit,
     onOpenOt: () -> Unit,
     onOpenLoans: () -> Unit,
     onOpenReports: (ReportSection) -> Unit,
@@ -249,17 +251,17 @@ fun OverviewScreen(
                             )
                         }
                         item(key = "strip_add_month") {
-                            OutlinedButton(
+                            CompactActionButton(
+                                text = strings.addMonth,
+                                icon = Icons.Rounded.Add,
                                 onClick = { showAddMonthDialog = true },
+                                containerColor = ext.glassInputBg,
+                                contentColor = MaterialTheme.colorScheme.primary,
+                                borderColor = ext.border.copy(alpha = 0.72f),
                                 shape = RoundedCornerShape(999.dp),
-                                border = BorderStroke(0.85.dp, ext.border.copy(alpha = 0.7f)),
-                                colors = ButtonDefaults.outlinedButtonColors(containerColor = ext.glassInputBg),
-                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
-                            ) {
-                                Icon(Icons.Rounded.Add, contentDescription = strings.addMonth, modifier = Modifier.size(16.dp))
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(strings.addMonth, style = MaterialTheme.typography.labelMedium)
-                            }
+                                visualHeight = 31.dp,
+                                horizontalPadding = 12.dp
+                            )
                         }
                     }
                 } else {
@@ -380,7 +382,7 @@ fun OverviewScreen(
                 AdaptiveTwoColumn(
                     first = {
                         WarmCard(
-                            onClick = { onOpenReports(ReportSection.EXPENSES) },
+                            onClick = onOpenExpenses,
                             modifier = Modifier.testTag("overview_expenses_card")
                         ) {
                             val deltaPct = ov.smartMetrics.currentMonthExpenseDeltaPct
@@ -586,53 +588,49 @@ fun OverviewScreen(
                         }
                     )
                     FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(0.dp)
                     ) {
-                        OutlinedButton(
+                        CompactActionButton(
+                            text = "${strings.reportMonthsTab} ($monthsCountText)",
+                            icon = Icons.Rounded.Payments,
                             onClick = { onOpenReports(ReportSection.MONTHS) },
+                            containerColor = ext.glassInputBg,
+                            contentColor = MaterialTheme.colorScheme.primary,
+                            borderColor = ext.border.copy(alpha = 0.72f),
                             shape = RoundedCornerShape(999.dp),
-                            border = BorderStroke(0.8.dp, ext.border.copy(alpha = 0.7f)),
-                            colors = ButtonDefaults.outlinedButtonColors(containerColor = ext.glassInputBg),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                        ) {
-                            Icon(Icons.Rounded.Payments, contentDescription = null, modifier = Modifier.size(15.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("${strings.reportMonthsTab} ($monthsCountText)", style = MaterialTheme.typography.labelMedium)
-                        }
-                        OutlinedButton(
+                            visualHeight = 30.dp
+                        )
+                        CompactActionButton(
+                            text = strings.reportExpensesTab,
+                            icon = Icons.Rounded.Receipt,
                             onClick = { onOpenReports(ReportSection.EXPENSES) },
+                            containerColor = ext.glassInputBg,
+                            contentColor = MaterialTheme.colorScheme.primary,
+                            borderColor = ext.border.copy(alpha = 0.72f),
                             shape = RoundedCornerShape(999.dp),
-                            border = BorderStroke(0.8.dp, ext.border.copy(alpha = 0.7f)),
-                            colors = ButtonDefaults.outlinedButtonColors(containerColor = ext.glassInputBg),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                        ) {
-                            Icon(Icons.Rounded.Receipt, contentDescription = null, modifier = Modifier.size(15.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(strings.reportExpensesTab, style = MaterialTheme.typography.labelMedium)
-                        }
-                        OutlinedButton(
+                            visualHeight = 30.dp
+                        )
+                        CompactActionButton(
+                            text = "${strings.reportOtTab} ($otCountText)",
+                            icon = Icons.Rounded.Schedule,
                             onClick = { onOpenReports(ReportSection.OT) },
+                            containerColor = ext.glassInputBg,
+                            contentColor = MaterialTheme.colorScheme.primary,
+                            borderColor = ext.border.copy(alpha = 0.72f),
                             shape = RoundedCornerShape(999.dp),
-                            border = BorderStroke(0.8.dp, ext.border.copy(alpha = 0.7f)),
-                            colors = ButtonDefaults.outlinedButtonColors(containerColor = ext.glassInputBg),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                        ) {
-                            Icon(Icons.Rounded.Schedule, contentDescription = null, modifier = Modifier.size(15.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("${strings.reportOtTab} ($otCountText)", style = MaterialTheme.typography.labelMedium)
-                        }
-                        OutlinedButton(
+                            visualHeight = 30.dp
+                        )
+                        CompactActionButton(
+                            text = "${strings.reportLoansTab} ($loansCountText)",
+                            icon = Icons.Rounded.Handshake,
                             onClick = { onOpenReports(ReportSection.LOANS) },
+                            containerColor = ext.glassInputBg,
+                            contentColor = MaterialTheme.colorScheme.primary,
+                            borderColor = ext.border.copy(alpha = 0.72f),
                             shape = RoundedCornerShape(999.dp),
-                            border = BorderStroke(0.8.dp, ext.border.copy(alpha = 0.7f)),
-                            colors = ButtonDefaults.outlinedButtonColors(containerColor = ext.glassInputBg),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                        ) {
-                            Icon(Icons.Rounded.Handshake, contentDescription = null, modifier = Modifier.size(15.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("${strings.reportLoansTab} ($loansCountText)", style = MaterialTheme.typography.labelMedium)
-                        }
+                            visualHeight = 30.dp
+                        )
                     }
                 }
             }
@@ -659,40 +657,42 @@ fun OverviewScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = ext.mutedText
                     )
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        OutlinedButton(
+                        CompactActionButton(
+                            text = strings.backupJson,
+                            icon = Icons.Rounded.Save,
                             onClick = onBackupClick,
-                            shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(0.8.dp, ext.border.copy(alpha = 0.75f)),
-                            colors = ButtonDefaults.outlinedButtonColors(containerColor = ext.glassInputBg),
+                            containerColor = ext.glassInputBg,
+                            contentColor = MaterialTheme.colorScheme.primary,
+                            borderColor = ext.border.copy(alpha = 0.75f),
+                            shape = RoundedCornerShape(10.dp),
+                            visualHeight = 32.dp,
+                            fillWidth = true,
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("backup_button")
-                        ) {
-                            Icon(Icons.Rounded.Save, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(strings.backupJson, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                        OutlinedButton(
+                        )
+                        CompactActionButton(
+                            text = strings.restoreFile,
+                            icon = Icons.Rounded.Restore,
                             onClick = onRestoreFileClick,
-                            shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(0.8.dp, ext.border.copy(alpha = 0.75f)),
-                            colors = ButtonDefaults.outlinedButtonColors(containerColor = ext.glassInputBg),
+                            containerColor = ext.glassInputBg,
+                            contentColor = MaterialTheme.colorScheme.primary,
+                            borderColor = ext.border.copy(alpha = 0.75f),
+                            shape = RoundedCornerShape(10.dp),
+                            visualHeight = 32.dp,
+                            fillWidth = true,
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("restore_button")
-                        ) {
-                            Icon(Icons.Rounded.Restore, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(strings.restoreFile, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
+                        )
                     }
                     AnimatedVisibility(visible = pasteExpanded) {
-                        Column(modifier = Modifier.padding(top = 8.dp)) {
+                        Column(modifier = Modifier.padding(top = 6.dp)) {
                             GlassTextField(
                                 value = pasteText,
                                 onValueChange = { pasteText = it },
@@ -703,51 +703,52 @@ fun OverviewScreen(
                                 shape = RoundedCornerShape(14.dp),
                                 modifier = Modifier.fillMaxWidth()
                             )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Button(
+                            Spacer(modifier = Modifier.height(4.dp))
+                            CompactActionButton(
+                                text = strings.restore,
                                 onClick = { showPasteRestoreConfirm = true },
                                 enabled = pasteText.isNotBlank(),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MaterialTheme.colorScheme.primary,
-                                    contentColor = MaterialTheme.colorScheme.onPrimary
-                                ),
-                                shape = RoundedCornerShape(999.dp)
-                            ) {
-                                Text(strings.restore)
-                            }
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                                shape = RoundedCornerShape(999.dp),
+                                visualHeight = 32.dp,
+                                horizontalPadding = 16.dp
+                            )
                         }
                     }
-                    Spacer(modifier = Modifier.height(8.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        OutlinedButton(
+                        CompactActionButton(
+                            text = strings.exportCsv,
+                            icon = Icons.Rounded.Download,
                             onClick = onExportCsvClick,
-                            shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(0.8.dp, ext.border.copy(alpha = 0.75f)),
-                            colors = ButtonDefaults.outlinedButtonColors(containerColor = ext.glassInputBg),
+                            containerColor = ext.glassInputBg,
+                            contentColor = MaterialTheme.colorScheme.primary,
+                            borderColor = ext.border.copy(alpha = 0.75f),
+                            shape = RoundedCornerShape(10.dp),
+                            visualHeight = 32.dp,
+                            fillWidth = true,
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("export_csv_button")
-                        ) {
-                            Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(strings.exportCsv, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                        OutlinedButton(
+                        )
+                        CompactActionButton(
+                            text = strings.resetData,
                             onClick = { showResetConfirm = true },
-                            shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(0.8.dp, ext.negative.copy(alpha = 0.35f)),
-                            colors = ButtonDefaults.outlinedButtonColors(containerColor = ext.glassInputBg),
+                            containerColor = ext.glassInputBg,
+                            contentColor = ext.negative,
+                            borderColor = ext.negative.copy(alpha = 0.35f),
+                            shape = RoundedCornerShape(10.dp),
+                            visualHeight = 32.dp,
+                            fillWidth = true,
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("reset_data_button")
-                        ) {
-                            Text(strings.resetData, color = ext.negative, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
+                        )
                     }
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(2.dp))
                     val available = updateStatus as? UpdateCheckStatus.UpdateAvailable
                     HorizontalDivider(color = ext.border.copy(alpha = 0.4f))
                     Spacer(modifier = Modifier.height(4.dp))
@@ -895,18 +896,30 @@ private fun PickMonthDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    OutlinedButton(
+                    CompactActionButton(
+                        text = "−",
                         onClick = { year -= 1 },
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)
-                    ) { Text("−") }
+                        containerColor = ext.glassInputBg,
+                        contentColor = MaterialTheme.colorScheme.primary,
+                        borderColor = ext.border.copy(alpha = 0.8f),
+                        shape = RoundedCornerShape(10.dp),
+                        visualHeight = 32.dp,
+                        horizontalPadding = 16.dp
+                    )
                     Text(
                         text = if (strings.isBengali) FinanceCalculator.toBanglaDigits(year.toString()) else year.toString(),
                         style = MaterialTheme.typography.titleLarge
                     )
-                    OutlinedButton(
+                    CompactActionButton(
+                        text = "+",
                         onClick = { year += 1 },
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)
-                    ) { Text("+") }
+                        containerColor = ext.glassInputBg,
+                        contentColor = MaterialTheme.colorScheme.primary,
+                        borderColor = ext.border.copy(alpha = 0.8f),
+                        shape = RoundedCornerShape(10.dp),
+                        visualHeight = 32.dp,
+                        horizontalPadding = 16.dp
+                    )
                 }
                 val chunked = (1..12).chunked(3)
                 chunked.forEach { rowMonths ->

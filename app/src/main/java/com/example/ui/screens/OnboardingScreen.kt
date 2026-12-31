@@ -58,6 +58,7 @@ import com.example.R
 import com.example.data.local.entity.UserConfigEntity
 import com.example.ui.components.AppFooter
 import com.example.ui.components.CardSectionHeader
+import com.example.ui.components.CompactActionButton
 import com.example.ui.components.ConfirmActionDialog
 import com.example.ui.components.EspressoHeroCard
 import com.example.ui.components.GlassTextField
@@ -150,53 +151,41 @@ fun OnboardingScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = ext.mutedText
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        OutlinedButton(
+                        CompactActionButton(
+                            text = strings.backupJson,
+                            icon = Icons.Rounded.Save,
                             onClick = onBackupClick,
-                            shape = RoundedCornerShape(14.dp),
-                            border = BorderStroke(1.dp, softGlassRimBrush(ext.isDark)),
-                            colors = ButtonDefaults.outlinedButtonColors(containerColor = ext.glassInputBg),
+                            containerColor = ext.glassInputBg,
+                            contentColor = MaterialTheme.colorScheme.primary,
+                            borderColor = ext.border.copy(alpha = 0.78f),
+                            shape = RoundedCornerShape(11.dp),
+                            visualHeight = 33.dp,
+                            fillWidth = true,
                             modifier = Modifier
                                 .weight(1f)
-                                .softRoundedShadow(
-                                    14.dp,
-                                    ext.glassShadowSpot,
-                                    3.dp,
-                                    if (ext.isDark) 0.20f else 0.06f,
-                                    1.5.dp
-                                )
                                 .testTag("onboarding_backup_button")
-                        ) {
-                            Icon(Icons.Rounded.Save, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(strings.backupJson, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                        OutlinedButton(
+                        )
+                        CompactActionButton(
+                            text = strings.restoreFile,
+                            icon = Icons.Rounded.Restore,
                             onClick = onRestoreFileClick,
-                            shape = RoundedCornerShape(14.dp),
-                            border = BorderStroke(1.dp, softGlassRimBrush(ext.isDark)),
-                            colors = ButtonDefaults.outlinedButtonColors(containerColor = ext.glassInputBg),
+                            containerColor = ext.glassInputBg,
+                            contentColor = MaterialTheme.colorScheme.primary,
+                            borderColor = ext.border.copy(alpha = 0.78f),
+                            shape = RoundedCornerShape(11.dp),
+                            visualHeight = 33.dp,
+                            fillWidth = true,
                             modifier = Modifier
                                 .weight(1f)
-                                .softRoundedShadow(
-                                    14.dp,
-                                    ext.glassShadowSpot,
-                                    3.dp,
-                                    if (ext.isDark) 0.20f else 0.06f,
-                                    1.5.dp
-                                )
                                 .testTag("onboarding_restore_button")
-                        ) {
-                            Icon(Icons.Rounded.Restore, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(strings.restoreFile, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
+                        )
                     }
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = strings.restoreTextTitle,
                         style = MaterialTheme.typography.labelLarge,

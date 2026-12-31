@@ -90,7 +90,12 @@ class FinanceViewModel(private val repository: FinanceRepository) : ViewModel() 
         }
     }
 
+    private var previousTabBeforeExpenses: MainTab = MainTab.OVERVIEW
+
     fun selectTab(tab: MainTab) {
+        if (tab != MainTab.EXPENSES) {
+            previousTabBeforeExpenses = tab
+        }
         _activeTab.value = tab
     }
 
@@ -100,12 +105,33 @@ class FinanceViewModel(private val repository: FinanceRepository) : ViewModel() 
 
     fun openReports(section: ReportSection = ReportSection.MONTHS) {
         _activeReportSection.value = section
+        previousTabBeforeExpenses = MainTab.REPORTS
         _activeTab.value = MainTab.REPORTS
     }
 
     fun openMonth(monthId: String) {
         _selectedMonthId.value = monthId
+        previousTabBeforeExpenses = MainTab.MONTH
         _activeTab.value = MainTab.MONTH
+    }
+
+    fun openExpenses(monthId: String? = null) {
+        val current = _activeTab.value
+        if (current != MainTab.EXPENSES) {
+            previousTabBeforeExpenses = current
+        }
+        if (!monthId.isNullOrBlank()) {
+            _selectedMonthId.value = monthId
+        }
+        _activeTab.value = MainTab.EXPENSES
+    }
+
+    fun navigateBackFromExpenses() {
+        _activeTab.value = if (previousTabBeforeExpenses == MainTab.EXPENSES) {
+            MainTab.OVERVIEW
+        } else {
+            previousTabBeforeExpenses
+        }
     }
 
     fun startEditOt(entry: OtEntryEntity) {
@@ -127,7 +153,11 @@ class FinanceViewModel(private val repository: FinanceRepository) : ViewModel() 
     }
 
     fun navigateBackToOverview() {
-        _activeTab.value = MainTab.OVERVIEW
+        if (_activeTab.value == MainTab.EXPENSES) {
+            navigateBackFromExpenses()
+        } else {
+            _activeTab.value = MainTab.OVERVIEW
+        }
     }
 
     fun toggleLanguage() {
@@ -149,21 +179,21 @@ class FinanceViewModel(private val repository: FinanceRepository) : ViewModel() 
         }
     }
 
-    fun addOrOpenMonth(monthId: String) {
+    fun addOrOpenMonth(monthId: String, targetTab: MainTab = MainTab.MONTH) {
         viewModelScope.launch(Dispatchers.IO) {
             repository.ensureMonthExists(monthId)
             withContext(Dispatchers.Main) {
                 _selectedMonthId.value = monthId
-                _activeTab.value = MainTab.MONTH
+                _activeTab.value = targetTab
             }
         }
     }
 
-    fun addNextMonth() {
+    fun addNextMonth(targetTab: MainTab = MainTab.MONTH) {
         val months = dashboardState.value.months
         val lastId = months.lastOrNull()?.record?.monthId ?: FinanceCalculator.currentMonthId()
         val nextId = FinanceCalculator.nextMonthId(lastId)
-        addOrOpenMonth(nextId)
+        addOrOpenMonth(nextId, targetTab = targetTab)
     }
 
     fun saveMonthEarnings(

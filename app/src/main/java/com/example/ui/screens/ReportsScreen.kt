@@ -102,6 +102,7 @@ import com.example.ui.components.AdaptiveTwoColumn
 import com.example.ui.components.AppFooter
 import com.example.ui.components.AutoFitAmountText
 import com.example.ui.components.CardSectionHeader
+import com.example.ui.components.CompactActionButton
 import com.example.ui.components.ConfirmActionDialog
 import com.example.ui.components.DailyOtHoursChart
 import com.example.ui.components.DatePickerFieldRow
@@ -801,9 +802,15 @@ private fun LazyListScope.monthsReportItems(
                 Text(strings.noMonthsMatch, style = MaterialTheme.typography.bodyMedium, color = ext.mutedText)
                 if (hasActiveFilter) {
                     Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedButton(onClick = onClearFilters, shape = RoundedCornerShape(999.dp)) {
-                        Text(strings.showAll)
-                    }
+                    CompactActionButton(
+                        text = strings.showAll,
+                        onClick = onClearFilters,
+                        containerColor = ext.glassInputBg,
+                        contentColor = MaterialTheme.colorScheme.primary,
+                        borderColor = ext.border.copy(alpha = 0.8f),
+                        shape = RoundedCornerShape(999.dp),
+                        visualHeight = 30.dp
+                    )
                 }
             }
         }
@@ -1193,14 +1200,16 @@ private fun MonthlySummaryTableCard(
                         )
                     }
                     Spacer(modifier = Modifier.height(2.dp))
-                    OutlinedButton(
+                    CompactActionButton(
+                        text = "${strings.edit} ›",
                         onClick = { onOpenMonth(rec.monthId) },
+                        containerColor = ext.glassInputBg,
+                        contentColor = MaterialTheme.colorScheme.primary,
+                        borderColor = ext.border.copy(alpha = 0.8f),
                         shape = RoundedCornerShape(999.dp),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                        visualHeight = 30.dp,
                         modifier = Modifier.align(Alignment.End)
-                    ) {
-                        Text("${strings.edit} ›")
-                    }
+                    )
                 }
             }
             HorizontalDivider(color = ext.border.copy(alpha = 0.55f))
@@ -1414,9 +1423,15 @@ private fun LazyListScope.otReportItems(
                 )
                 if (hasActiveFilter) {
                     Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedButton(onClick = onClearFilters, shape = RoundedCornerShape(999.dp)) {
-                        Text(strings.showAll)
-                    }
+                    CompactActionButton(
+                        text = strings.showAll,
+                        onClick = onClearFilters,
+                        containerColor = ext.glassInputBg,
+                        contentColor = MaterialTheme.colorScheme.primary,
+                        borderColor = ext.border.copy(alpha = 0.8f),
+                        shape = RoundedCornerShape(999.dp),
+                        visualHeight = 30.dp
+                    )
                 }
             }
         }
@@ -1872,9 +1887,15 @@ private fun LazyListScope.loansReportItems(
                 )
                 if (hasActiveFilter) {
                     Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedButton(onClick = onClearFilters, shape = RoundedCornerShape(999.dp)) {
-                        Text(strings.showAll)
-                    }
+                    CompactActionButton(
+                        text = strings.showAll,
+                        onClick = onClearFilters,
+                        containerColor = ext.glassInputBg,
+                        contentColor = MaterialTheme.colorScheme.primary,
+                        borderColor = ext.border.copy(alpha = 0.8f),
+                        shape = RoundedCornerShape(999.dp),
+                        visualHeight = 30.dp
+                    )
                 }
             }
         }
@@ -2185,49 +2206,54 @@ private fun MonthLoansTableCard(
                                 )
                             }
                             FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalArrangement = Arrangement.spacedBy(0.dp)
                             ) {
                                 if (!item.isSettled) {
                                     val isBorrowed = loan.direction == "TOOK"
                                     val actionAccent = if (isBorrowed) ext.negative else ext.positive
-                                    Button(
+                                    CompactActionButton(
+                                        text = if (isBorrowed) strings.repayAction else strings.gotPaidAction,
                                         onClick = { onAddPayment(item) },
-                                        colors = ButtonDefaults.buttonColors(
-                                            containerColor = if (isBorrowed) MaterialTheme.colorScheme.primary else ext.positive,
-                                            contentColor = Color.White
-                                        ),
-                                        shape = RoundedCornerShape(999.dp),
-                                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
-                                    ) {
-                                        Text(if (isBorrowed) strings.repayAction else strings.gotPaidAction)
-                                    }
-                                    OutlinedButton(
+                                        containerColor = if (isBorrowed) MaterialTheme.colorScheme.primary else ext.positive,
+                                        contentColor = Color.White,
+                                        shape = RoundedCornerShape(9.dp),
+                                        visualHeight = 30.dp,
+                                        horizontalPadding = 12.dp
+                                    )
+                                    CompactActionButton(
+                                        text = if (isBorrowed) strings.markRepaidAction else strings.markClearedAction,
                                         onClick = { onQuickClearLoan(item) },
-                                        shape = RoundedCornerShape(999.dp),
-                                        border = BorderStroke(0.9.dp, actionAccent.copy(alpha = 0.45f)),
-                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                                    ) {
-                                        Text(
-                                            text = if (isBorrowed) strings.markRepaidAction else strings.markClearedAction,
-                                            color = actionAccent
-                                        )
-                                    }
+                                        containerColor = ext.glassInputBg,
+                                        contentColor = actionAccent,
+                                        borderColor = actionAccent.copy(alpha = 0.45f),
+                                        shape = RoundedCornerShape(9.dp),
+                                        visualHeight = 30.dp,
+                                        horizontalPadding = 12.dp
+                                    )
                                 }
-                                OutlinedButton(
+                                CompactActionButton(
+                                    text = strings.edit,
                                     onClick = { onEditLoan(loan) },
-                                    shape = RoundedCornerShape(12.dp),
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                                ) {
-                                    Text(strings.edit)
-                                }
-                                OutlinedButton(
+                                    containerColor = ext.glassInputBg,
+                                    contentColor = MaterialTheme.colorScheme.primary,
+                                    borderColor = ext.border.copy(alpha = 0.8f),
+                                    shape = RoundedCornerShape(9.dp),
+                                    visualHeight = 30.dp,
+                                    horizontalPadding = 12.dp
+                                )
+                                CompactActionButton(
+                                    text = "",
+                                    icon = Icons.Rounded.Delete,
+                                    iconContentDescription = "Delete loan",
                                     onClick = { onDeleteLoan(loan.id) },
-                                    shape = RoundedCornerShape(12.dp),
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                                ) {
-                                    Icon(Icons.Rounded.Delete, contentDescription = "Delete loan", tint = ext.negative, modifier = Modifier.size(18.dp))
-                                }
+                                    containerColor = ext.glassInputBg,
+                                    contentColor = ext.negative,
+                                    borderColor = ext.negative.copy(alpha = 0.40f),
+                                    shape = RoundedCornerShape(9.dp),
+                                    visualHeight = 30.dp,
+                                    horizontalPadding = 10.dp
+                                )
                             }
                         }
                     }

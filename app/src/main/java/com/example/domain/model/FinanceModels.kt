@@ -12,7 +12,7 @@ enum class FixedExpenseKey {
 }
 
 enum class MainTab {
-    OVERVIEW, OT, LOANS, MONTH, REPORTS
+    OVERVIEW, OT, LOANS, MONTH, EXPENSES, REPORTS
 }
 
 enum class ReportSection {

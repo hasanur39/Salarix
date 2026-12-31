@@ -104,6 +104,7 @@ class AppStrings(val isBengali: Boolean) {
     val navOt get() = if (isBengali) "ওটি" else "OT"
     val navLoans get() = if (isBengali) "ঋণ" else "Loans"
     val navMonths get() = if (isBengali) "বেতন" else "Salary"
+    val navExpenses get() = if (isBengali) "খরচ" else "Expenses"
     val navReports get() = if (isBengali) "রিপোর্ট" else "Reports"
 
     // Onboarding
@@ -484,6 +485,10 @@ class AppStrings(val isBengali: Boolean) {
     val reportExpensesTab get() = if (isBengali) "খরচ" else "Expenses"
     val incomeAndExpenses get() = if (isBengali) "বেতন ও খরচ" else "Salary & expenses"
     val monthlyExpensesTable get() = if (isBengali) "মাসিক খরচের তালিকা" else "Monthly expenses"
+    val totalExpensesLabel get() = if (isBengali) "মোট খরচ" else "Total expenses"
+    val manageExpenses get() = if (isBengali) "খরচ দেখুন" else "Manage expenses"
+    val viewExpensesReport get() = if (isBengali) "খরচের রিপোর্ট দেখুন" else "View expenses report"
+    val backLabel get() = if (isBengali) "ফিরে যান" else "Back"
     val colCategory get() = if (isBengali) "খাত / আইটেম" else "Category / item"
     val colAmount get() = if (isBengali) "পরিমাণ" else "Amount"
     val searchExpenseHint get() = if (isBengali) "খরচ, খাত, মাস বা নোট খুঁজুন" else "Search expense, category or note"

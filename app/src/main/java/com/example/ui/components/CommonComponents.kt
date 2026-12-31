@@ -13,6 +13,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -87,6 +88,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -357,7 +359,7 @@ fun EspressoHeroCard(
                     )
                 }
             }
-            .padding(horizontal = 15.dp, vertical = 12.dp)
+            .padding(horizontal = 12.dp, vertical = 10.dp)
     ) {
         CompositionLocalProvider(LocalContentColor provides ChampagneBright) {
             Column(modifier = Modifier.fillMaxWidth()) {
@@ -491,7 +493,7 @@ fun RowScope.HeroChip(
             .clip(StatBoxShape)
             .background(HeroChipBg)
             .border(1.dp, HeroChipBorderBrush, StatBoxShape)
-            .padding(horizontal = 8.dp, vertical = 6.dp)
+            .padding(horizontal = 7.dp, vertical = 4.5.dp)
     ) {
         Text(
             text = label,
@@ -517,6 +519,8 @@ fun WarmCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     animateSize: Boolean = false,
+    horizontalPadding: Dp = 10.dp,
+    verticalPadding: Dp = 8.dp,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val ext = LocalFinanceColors.current
@@ -554,7 +558,7 @@ fun WarmCard(
                 } else m
             }
             .let { m -> if (animateSize) m.animateContentSize(animationSpec = spring(stiffness = 380f)) else m }
-            .padding(horizontal = 13.dp, vertical = 10.dp)
+            .padding(horizontal = horizontalPadding, vertical = verticalPadding)
     ) {
         CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
             content()
@@ -607,7 +611,7 @@ fun SilkGradientButton(
                     ),
                     shape = PillShape
                 )
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+                .padding(horizontal = 14.dp, vertical = 7.dp),
             contentAlignment = Alignment.Center
         ) {
             Row(
@@ -615,10 +619,98 @@ fun SilkGradientButton(
                 horizontalArrangement = Arrangement.Center
             ) {
                 if (icon != null) {
-                    Icon(icon, contentDescription = null, modifier = Modifier.size(17.dp))
+                    Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
                 }
-                Text(text = text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text(
+                    text = text,
+                    style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Sleek compact action button with a small visual pill (default 31.dp high)
+ * wrapped in a 48.dp minimum interactive touch target.
+ */
+@Composable
+fun CompactActionButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+    containerColor: Color = MaterialTheme.colorScheme.primary,
+    contentColor: Color = MaterialTheme.colorScheme.onPrimary,
+    borderColor: Color? = null,
+    borderWidth: Dp = 0.9.dp,
+    shape: Shape = RoundedCornerShape(10.dp),
+    visualHeight: Dp = 31.dp,
+    horizontalPadding: Dp = 11.dp,
+    fillWidth: Boolean = false,
+    enabled: Boolean = true,
+    iconContentDescription: String? = null
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val alpha = if (enabled) 1f else 0.45f
+    Box(
+        modifier = modifier
+            .minimumInteractiveComponentSize()
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                enabled = enabled,
+                role = Role.Button,
+                onClick = onClick
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Row(
+            modifier = Modifier
+                .then(if (fillWidth) Modifier.fillMaxWidth() else Modifier)
+                .height(visualHeight)
+                .clip(shape)
+                .background(containerColor.copy(alpha = containerColor.alpha * alpha))
+                .then(
+                    if (borderColor != null) {
+                        Modifier.border(borderWidth, borderColor.copy(alpha = borderColor.alpha * alpha), shape)
+                    } else {
+                        Modifier
+                    }
+                )
+                .indication(
+                    interactionSource = interactionSource,
+                    indication = androidx.compose.material3.ripple(bounded = true, color = contentColor)
+                )
+                .padding(horizontal = horizontalPadding),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            if (icon != null) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = iconContentDescription,
+                    tint = contentColor.copy(alpha = contentColor.alpha * alpha),
+                    modifier = Modifier.size(14.dp)
+                )
+                if (text.isNotEmpty()) {
+                    Spacer(modifier = Modifier.width(5.dp))
+                }
+            }
+            if (text.isNotEmpty()) {
+                Text(
+                    text = text,
+                    style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.5.sp),
+                    fontWeight = FontWeight.SemiBold,
+                    color = contentColor.copy(alpha = contentColor.alpha * alpha),
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
     }

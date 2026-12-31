@@ -13,7 +13,7 @@ enum class ReminderType(
         id = "daily_expenses",
         notificationId = 4101,
         requestCode = 4101,
-        targetTabName = "MONTH"
+        targetTabName = "EXPENSES"
     ),
     DAILY_OT(
         id = "daily_ot",

@@ -131,6 +131,7 @@ import com.example.domain.model.ReportSection
 import com.example.ui.FinanceViewModel
 import com.example.ui.UiEvent
 import com.example.ui.components.AppUpdateDialog
+import com.example.ui.components.CompactActionButton
 import com.example.ui.components.DecryptBackupDialog
 import com.example.ui.components.GlassTextField
 import com.example.ui.components.LoanSetupDialog
@@ -143,6 +144,7 @@ import com.example.ui.components.UpdateAvailablePromptDialog
 import com.example.ui.components.softGlassCardBrush
 import com.example.ui.components.softGlassRimBrush
 import com.example.ui.components.softRoundedShadow
+import com.example.ui.screens.ExpensesScreen
 import com.example.ui.screens.LoansScreen
 import com.example.ui.screens.MonthDetailScreen
 import com.example.ui.screens.OnboardingScreen
@@ -431,12 +433,6 @@ class MainActivity : ComponentActivity() {
                                         onOpenSalarySetup = { showSalarySetupDialog = true },
                                         onOpenLoanSetup = { showLoanSetupDialog = true },
                                         onOpenOtSetup = { showOtSetupDialog = true },
-                                        onOpenExpenses = {
-                                            val targetId = selectedMonthId.ifEmpty {
-                                                state.months.lastOrNull()?.record?.monthId ?: ""
-                                            }
-                                            if (targetId.isNotEmpty()) viewModel.openMonth(targetId)
-                                        },
                                         onOpenReminders = { showReminderDialog = true },
                                         onOpenAppUpdates = { showAppUpdateDialog = true },
                                         onToggleTheme = {
@@ -454,13 +450,20 @@ class MainActivity : ComponentActivity() {
                                         activeTab = activeTab,
                                         strings = strings,
                                         onSelectTab = { tab ->
-                                            if (tab == MainTab.MONTH) {
-                                                val targetId = selectedMonthId.ifEmpty {
-                                                    state.months.lastOrNull()?.record?.monthId ?: ""
+                                            when (tab) {
+                                                MainTab.MONTH -> {
+                                                    val targetId = selectedMonthId.ifEmpty {
+                                                        state.months.lastOrNull()?.record?.monthId ?: ""
+                                                    }
+                                                    if (targetId.isNotEmpty()) viewModel.openMonth(targetId)
                                                 }
-                                                if (targetId.isNotEmpty()) viewModel.openMonth(targetId)
-                                            } else {
-                                                viewModel.selectTab(tab)
+                                                MainTab.EXPENSES -> {
+                                                    val targetId = selectedMonthId.ifEmpty {
+                                                        state.months.lastOrNull()?.record?.monthId ?: ""
+                                                    }
+                                                    viewModel.openExpenses(targetId.ifEmpty { null })
+                                                }
+                                                else -> viewModel.selectTab(tab)
                                             }
                                         }
                                     )
@@ -511,13 +514,20 @@ class MainActivity : ComponentActivity() {
                                             activeTab = activeTab,
                                             strings = strings,
                                             onSelectTab = { tab ->
-                                                if (tab == MainTab.MONTH) {
-                                                    val targetId = selectedMonthId.ifEmpty {
-                                                        state.months.lastOrNull()?.record?.monthId ?: ""
+                                                when (tab) {
+                                                    MainTab.MONTH -> {
+                                                        val targetId = selectedMonthId.ifEmpty {
+                                                            state.months.lastOrNull()?.record?.monthId ?: ""
+                                                        }
+                                                        if (targetId.isNotEmpty()) viewModel.openMonth(targetId)
                                                     }
-                                                    if (targetId.isNotEmpty()) viewModel.openMonth(targetId)
-                                                } else {
-                                                    viewModel.selectTab(tab)
+                                                    MainTab.EXPENSES -> {
+                                                        val targetId = selectedMonthId.ifEmpty {
+                                                            state.months.lastOrNull()?.record?.monthId ?: ""
+                                                        }
+                                                        viewModel.openExpenses(targetId.ifEmpty { null })
+                                                    }
+                                                    else -> viewModel.selectTab(tab)
                                                 }
                                             }
                                         )
@@ -539,6 +549,12 @@ class MainActivity : ComponentActivity() {
                                                             state.months.lastOrNull()?.record?.monthId ?: ""
                                                         }
                                                         if (targetId.isNotEmpty()) viewModel.openMonth(targetId)
+                                                    },
+                                                    onOpenExpenses = {
+                                                        val targetId = selectedMonthId.ifEmpty {
+                                                            state.months.lastOrNull()?.record?.monthId ?: ""
+                                                        }
+                                                        viewModel.openExpenses(targetId.ifEmpty { null })
                                                     },
                                                     onSelectMonth = { mId -> viewModel.openMonth(mId) },
                                                     onOpenOt = { viewModel.selectTab(MainTab.OT) },
@@ -570,7 +586,7 @@ class MainActivity : ComponentActivity() {
                                                         val targetId = selectedMonthId.ifEmpty {
                                                             state.months.lastOrNull()?.record?.monthId ?: ""
                                                         }
-                                                        if (targetId.isNotEmpty()) viewModel.openMonth(targetId)
+                                                        viewModel.openExpenses(targetId.ifEmpty { null })
                                                     },
                                                     onHeroCampFinished = { heroCampFinishedForSession = true }
                                                 )
@@ -609,22 +625,33 @@ class MainActivity : ComponentActivity() {
                                                     selectedMonthId = selectedMonthId,
                                                     strings = strings,
                                                     onSelectMonth = { mId -> viewModel.openMonth(mId) },
-                                                    onAddNextMonth = { viewModel.addNextMonth() },
+                                                    onAddNextMonth = { viewModel.addNextMonth(MainTab.MONTH) },
                                                     onDeleteMonth = { mId -> viewModel.deleteMonth(mId) },
                                                     onOpenOtTab = { viewModel.selectTab(MainTab.OT) },
                                                     onOpenSalarySetup = { showSalarySetupDialog = true },
                                                     onOpenMonthlyReport = { viewModel.openReports(ReportSection.MONTHS) },
-                                                    onOpenExpensesReport = { viewModel.openReports(ReportSection.EXPENSES) },
+                                                    onOpenExpenses = { viewModel.openExpenses(selectedMonthId.ifEmpty { null }) },
                                                     onSaveEarnings = { mId, ot, att, tif, absDays, recv, openBal ->
                                                         viewModel.saveMonthEarnings(mId, ot, att, tif, absDays, recv, openBal)
                                                     },
+                                                    onSaveNote = { mId, note -> viewModel.saveMonthNote(mId, note) },
+                                                    onShowMessage = { viewModel.emitMessage(it) }
+                                                )
+
+                                                MainTab.EXPENSES -> ExpensesScreen(
+                                                    state = state,
+                                                    selectedMonthId = selectedMonthId,
+                                                    strings = strings,
+                                                    onBack = { viewModel.navigateBackFromExpenses() },
+                                                    onSelectMonth = { mId -> viewModel.openExpenses(mId) },
+                                                    onAddNextMonth = { viewModel.addNextMonth(MainTab.EXPENSES) },
+                                                    onOpenExpensesReport = { viewModel.openReports(ReportSection.EXPENSES) },
                                                     onSaveFixedExpenses = { mId, r, w, e, g, i, f, med, sh ->
                                                         viewModel.saveMonthFixedExpenses(mId, r, w, e, g, i, f, med, sh)
                                                     },
                                                     onAddMisc = { mId, lbl, amt -> viewModel.addMiscExpense(mId, lbl, amt) },
                                                     onUpdateMisc = { item -> viewModel.updateMiscExpense(item) },
                                                     onDeleteMisc = { id -> viewModel.deleteMiscExpense(id) },
-                                                    onSaveNote = { mId, note -> viewModel.saveMonthNote(mId, note) },
                                                     onShowMessage = { viewModel.emitMessage(it) }
                                                 )
 
@@ -827,6 +854,7 @@ class MainActivity : ComponentActivity() {
         intent.removeExtra(ReminderScheduler.EXTRA_TARGET_TAB)
         when (target) {
             "OT" -> viewModel.selectTab(MainTab.OT)
+            "EXPENSES" -> viewModel.openExpenses(com.example.domain.FinanceCalculator.currentMonthId())
             "MONTH" -> viewModel.openMonth(com.example.domain.FinanceCalculator.currentMonthId())
         }
     }
@@ -843,7 +871,6 @@ private fun ScaffoldTopHeader(
     onOpenSalarySetup: () -> Unit,
     onOpenLoanSetup: () -> Unit,
     onOpenOtSetup: () -> Unit,
-    onOpenExpenses: () -> Unit,
     onOpenReminders: () -> Unit,
     onOpenAppUpdates: () -> Unit,
     onToggleTheme: () -> Unit,
@@ -1014,16 +1041,6 @@ private fun ScaffoldTopHeader(
                                 onOpenOtSetup()
                             }
                         )
-                        DropdownMenuItem(
-                            text = { Text(strings.expensesSetup, fontWeight = FontWeight.Medium) },
-                            leadingIcon = {
-                                Icon(Icons.Rounded.Receipt, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                            },
-                            onClick = {
-                                menuExpanded = false
-                                onOpenExpenses()
-                            }
-                        )
                         HorizontalDivider(color = ext.border.copy(alpha = 0.55f))
                         DropdownMenuItem(
                             text = { Text(strings.remindersTitle, fontWeight = FontWeight.Medium) },
@@ -1100,30 +1117,17 @@ private fun ScaffoldTopHeader(
                 }
             }
             Spacer(modifier = Modifier.width(2.dp))
-            OutlinedButton(
+            CompactActionButton(
+                text = strings.langToggleLabel,
                 onClick = onToggleLanguage,
+                containerColor = ext.glassInputBg,
+                contentColor = MaterialTheme.colorScheme.primary,
+                borderColor = ext.border.copy(alpha = 0.78f),
                 shape = RoundedCornerShape(999.dp),
-                border = BorderStroke(1.dp, softGlassRimBrush(ext.isDark)),
-                colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
-                    containerColor = ext.glassInputBg
-                ),
-                contentPadding = PaddingValues(horizontal = 11.dp, vertical = 6.dp),
-                modifier = Modifier
-                    .softRoundedShadow(
-                        cornerRadius = 999.dp,
-                        color = ext.glassShadowSpot,
-                        elevation = 3.dp,
-                        maxAlpha = if (ext.isDark) 0.22f else 0.06f,
-                        offsetY = 1.5.dp
-                    )
-                    .testTag("language_toggle_button")
-            ) {
-                Text(
-                    text = strings.langToggleLabel,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
+                visualHeight = 32.dp,
+                horizontalPadding = 11.dp,
+                modifier = Modifier.testTag("language_toggle_button")
+            )
     }
 }
 
@@ -1141,6 +1145,7 @@ private fun BottomNavBar(
         Triple(MainTab.OT, Icons.Rounded.Schedule, strings.navOt),
         Triple(MainTab.LOANS, Icons.Rounded.Handshake, strings.navLoans),
         Triple(MainTab.MONTH, Icons.Rounded.AccountBalanceWallet, strings.navMonths),
+        Triple(MainTab.EXPENSES, Icons.Rounded.Receipt, strings.navExpenses),
         Triple(MainTab.REPORTS, Icons.Rounded.Assessment, strings.navReports)
     )
     val activeBg = if (ext.isDark) {
@@ -1153,12 +1158,12 @@ private fun BottomNavBar(
         modifier = Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 12.dp, vertical = 5.dp),
+            .padding(horizontal = 8.dp, vertical = 5.dp),
         contentAlignment = Alignment.Center
     ) {
         Row(
             modifier = Modifier
-                .widthIn(max = 560.dp)
+                .widthIn(max = 580.dp)
                 .fillMaxWidth()
                 .softRoundedShadow(
                     cornerRadius = 26.dp,
@@ -1170,8 +1175,8 @@ private fun BottomNavBar(
                 .clip(dockShape)
                 .background(softGlassCardBrush(ext.isDark))
                 .border(0.85.dp, softGlassRimBrush(ext.isDark), dockShape)
-                .padding(horizontal = 6.dp, vertical = 5.dp),
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
+                .padding(horizontal = 4.dp, vertical = 5.dp),
+            horizontalArrangement = Arrangement.spacedBy(1.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             items.forEach { (tab, icon, label) ->
@@ -1189,7 +1194,8 @@ private fun BottomNavBar(
                         .clip(itemShape)
                         .background(if (selected) activeBg else Color.Transparent)
                         .clickable { onSelectTab(tab) }
-                        .padding(horizontal = 2.dp, vertical = 4.dp),
+                        .padding(horizontal = 1.dp, vertical = 4.dp)
+                        .testTag("bottom_nav_${tab.name.lowercase()}"),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
@@ -1197,13 +1203,13 @@ private fun BottomNavBar(
                         imageVector = icon,
                         contentDescription = label,
                         tint = contentColor,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(19.dp)
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = label,
                         style = MaterialTheme.typography.labelSmall,
-                        fontSize = if (isNarrow) 9.5.sp else 10.5.sp,
+                        fontSize = if (isNarrow) 8.5.sp else 9.5.sp,
                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                         color = contentColor,
                         maxLines = 1,
@@ -1273,6 +1279,13 @@ private fun SideNavRail(
             onClick = { onSelectTab(MainTab.MONTH) },
             icon = { Icon(Icons.Rounded.AccountBalanceWallet, contentDescription = strings.navMonths) },
             label = { Text(strings.navMonths) },
+            colors = railColors
+        )
+        NavigationRailItem(
+            selected = activeTab == MainTab.EXPENSES,
+            onClick = { onSelectTab(MainTab.EXPENSES) },
+            icon = { Icon(Icons.Rounded.Receipt, contentDescription = strings.navExpenses) },
+            label = { Text(strings.navExpenses) },
             colors = railColors
         )
         NavigationRailItem(
