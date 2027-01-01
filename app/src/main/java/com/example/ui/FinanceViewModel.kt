@@ -11,7 +11,13 @@ import com.example.data.local.entity.MonthRecordEntity
 import com.example.data.local.entity.OtEntryEntity
 import com.example.data.local.entity.UserConfigEntity
 import com.example.data.repository.FinanceRepository
+import android.content.Context
+import com.example.data.update.ApkDownloadError
+import com.example.data.update.ApkDownloadException
+import com.example.data.update.ApkDownloadState
 import com.example.data.update.AppUpdateChecker
+import com.example.data.update.GitHubReleaseInfo
+import com.example.data.update.InAppApkUpdater
 import com.example.data.update.UpdateCheckStatus
 import com.example.domain.FinanceCalculator
 import com.example.domain.model.EditLoanRequest
@@ -82,7 +88,11 @@ class FinanceViewModel(private val repository: FinanceRepository) : ViewModel() 
     private val _updateStatus = MutableStateFlow<UpdateCheckStatus>(UpdateCheckStatus.Idle)
     val updateStatus: StateFlow<UpdateCheckStatus> = _updateStatus.asStateFlow()
 
+    private val _apkDownloadState = MutableStateFlow<ApkDownloadState>(ApkDownloadState.Idle)
+    val apkDownloadState: StateFlow<ApkDownloadState> = _apkDownloadState.asStateFlow()
+
     private var updateCheckJob: Job? = null
+    private var apkDownloadJob: Job? = null
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
@@ -419,7 +429,11 @@ class FinanceViewModel(private val repository: FinanceRepository) : ViewModel() 
         }
     }
 
-    fun checkForUpdates(repoInput: String, silent: Boolean = false) {
+    fun checkForUpdates(
+        repoInput: String,
+        silent: Boolean = false,
+        onComplete: ((UpdateCheckStatus) -> Unit)? = null
+    ) {
         if (silent && repoInput.isBlank()) return
         updateCheckJob?.cancel()
         updateCheckJob = viewModelScope.launch {
@@ -434,6 +448,91 @@ class FinanceViewModel(private val repository: FinanceRepository) : ViewModel() 
             } else {
                 _updateStatus.value = result
             }
+            onComplete?.invoke(result)
+        }
+    }
+
+    fun startApkDownload(context: Context, release: GitHubReleaseInfo) {
+        val appContext = context.applicationContext
+        apkDownloadJob?.cancel()
+        _apkDownloadState.value = ApkDownloadState.Downloading(
+            tagName = release.tagName,
+            downloadedBytes = 0L,
+            totalBytes = -1L
+        )
+        apkDownloadJob = viewModelScope.launch {
+            val result = InAppApkUpdater.downloadApk(
+                context = appContext,
+                release = release,
+                onProgress = { downloaded, total ->
+                    _apkDownloadState.value = ApkDownloadState.Downloading(
+                        tagName = release.tagName,
+                        downloadedBytes = downloaded,
+                        totalBytes = total
+                    )
+                }
+            )
+            result.fold(
+                onSuccess = { apkFile ->
+                    if (InAppApkUpdater.canRequestPackageInstalls(appContext)) {
+                        _apkDownloadState.value = ApkDownloadState.ReadyToInstall(release.tagName, apkFile)
+                        if (!InAppApkUpdater.launchApkInstaller(appContext, apkFile)) {
+                            _apkDownloadState.value = ApkDownloadState.Failed(
+                                release.tagName,
+                                ApkDownloadError.INSTALLER_ERROR
+                            )
+                        }
+                    } else {
+                        _apkDownloadState.value = ApkDownloadState.NeedsInstallPermission(release.tagName, apkFile)
+                    }
+                },
+                onFailure = { error ->
+                    val reason = (error as? ApkDownloadException)?.reason ?: ApkDownloadError.NETWORK
+                    _apkDownloadState.value = ApkDownloadState.Failed(release.tagName, reason)
+                }
+            )
+        }
+    }
+
+    fun cancelApkDownload() {
+        apkDownloadJob?.cancel()
+        apkDownloadJob = null
+        _apkDownloadState.value = ApkDownloadState.Idle
+    }
+
+    fun installReadyApk(context: Context) {
+        val appContext = context.applicationContext
+        val current = _apkDownloadState.value
+        val (tagName, file) = when (current) {
+            is ApkDownloadState.ReadyToInstall -> current.tagName to current.file
+            is ApkDownloadState.NeedsInstallPermission -> current.tagName to current.file
+            else -> return
+        }
+        if (!InAppApkUpdater.canRequestPackageInstalls(appContext)) {
+            _apkDownloadState.value = ApkDownloadState.NeedsInstallPermission(tagName, file)
+            InAppApkUpdater.openInstallPermissionSettings(appContext)
+            return
+        }
+        _apkDownloadState.value = ApkDownloadState.ReadyToInstall(tagName, file)
+        if (!InAppApkUpdater.launchApkInstaller(appContext, file)) {
+            _apkDownloadState.value = ApkDownloadState.Failed(tagName, ApkDownloadError.INSTALLER_ERROR)
+        }
+    }
+
+    fun onInstallPermissionResume(context: Context) {
+        val appContext = context.applicationContext
+        val pending = _apkDownloadState.value as? ApkDownloadState.NeedsInstallPermission ?: return
+        if (InAppApkUpdater.canRequestPackageInstalls(appContext)) {
+            _apkDownloadState.value = ApkDownloadState.ReadyToInstall(pending.tagName, pending.file)
+            if (!InAppApkUpdater.launchApkInstaller(appContext, pending.file)) {
+                _apkDownloadState.value = ApkDownloadState.Failed(pending.tagName, ApkDownloadError.INSTALLER_ERROR)
+            }
+        }
+    }
+
+    fun resetDownloadState() {
+        if (_apkDownloadState.value !is ApkDownloadState.Downloading) {
+            _apkDownloadState.value = ApkDownloadState.Idle
         }
     }
 

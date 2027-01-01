@@ -125,6 +125,7 @@ import com.example.data.notifications.ReminderScheduler
 import com.example.data.security.CryptoEncoding
 import com.example.data.security.EncryptedBackupCrypto
 import com.example.data.update.AppUpdateChecker
+import com.example.data.update.InAppApkUpdater
 import com.example.data.update.UpdateCheckStatus
 import com.example.domain.model.MainTab
 import com.example.domain.model.ReportSection
@@ -192,6 +193,9 @@ class MainActivity : ComponentActivity() {
             DisposableEffect(lifecycleOwner) {
                 val observer = LifecycleEventObserver { _, event ->
                     when (event) {
+                        Lifecycle.Event.ON_RESUME -> {
+                            viewModel.onInstallPermissionResume(context)
+                        }
                         Lifecycle.Event.ON_STOP -> wentToBackground = true
                         Lifecycle.Event.ON_START -> {
                             if (wentToBackground) {
@@ -226,6 +230,7 @@ class MainActivity : ComponentActivity() {
             val editingOtRequest by viewModel.editingOtRequest.collectAsStateWithLifecycle()
             val editingLoanRequest by viewModel.editingLoanRequest.collectAsStateWithLifecycle()
             val updateStatus by viewModel.updateStatus.collectAsStateWithLifecycle()
+            val apkDownloadState by viewModel.apkDownloadState.collectAsStateWithLifecycle()
             val isBn = state.config.languageCode == "bn"
             val strings = remember(isBn) { AppStrings(isBn) }
 
@@ -249,6 +254,9 @@ class MainActivity : ComponentActivity() {
                 }
                 var skippedUpdateTag by remember {
                     mutableStateOf(updatePrefs.getString("skipped_tag", "") ?: "")
+                }
+                var lastUpdateCheckMs by remember {
+                    mutableStateOf(updatePrefs.getLong("last_auto_check_ms", 0L))
                 }
                 var promptedSessionTag by remember { mutableStateOf("") }
                 var showProfileDialog by remember { mutableStateOf(false) }
@@ -286,9 +294,31 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
+                LaunchedEffect(Unit) {
+                    InAppApkUpdater.cleanupOldApks(context.applicationContext)
+                }
+
                 LaunchedEffect(state.isLoaded, state.config.onboardingCompleted) {
-                    if (state.isLoaded && state.config.onboardingCompleted && savedGithubRepo.isNotBlank()) {
-                        viewModel.checkForUpdates(savedGithubRepo, silent = true)
+                    if (
+                        state.isLoaded &&
+                        state.config.onboardingCompleted &&
+                        savedGithubRepo.isNotBlank() &&
+                        AppUpdateChecker.shouldAutoCheck(lastUpdateCheckMs)
+                    ) {
+                        viewModel.checkForUpdates(
+                            repoInput = savedGithubRepo,
+                            silent = true,
+                            onComplete = { result ->
+                                if (
+                                    result is UpdateCheckStatus.UpToDate ||
+                                    result is UpdateCheckStatus.UpdateAvailable
+                                ) {
+                                    val now = System.currentTimeMillis()
+                                    lastUpdateCheckMs = now
+                                    updatePrefs.edit().putLong("last_auto_check_ms", now).apply()
+                                }
+                            }
+                        )
                     }
                 }
 
@@ -768,15 +798,35 @@ class MainActivity : ComponentActivity() {
                 if (showAppUpdateDialog) {
                     AppUpdateDialog(
                         savedRepo = savedGithubRepo,
+                        lastCheckedMs = lastUpdateCheckMs,
                         updateStatus = updateStatus,
+                        downloadState = apkDownloadState,
                         strings = strings,
                         onSaveAndCheck = { rawRepo ->
                             val cleanRepo = AppUpdateChecker.normalizeGitHubRepo(rawRepo) ?: rawRepo
                             savedGithubRepo = cleanRepo
                             updatePrefs.edit().putString("github_repo", cleanRepo).apply()
-                            viewModel.checkForUpdates(cleanRepo, silent = false)
+                            viewModel.checkForUpdates(
+                                repoInput = cleanRepo,
+                                silent = false,
+                                onComplete = { result ->
+                                    if (
+                                        result is UpdateCheckStatus.UpToDate ||
+                                        result is UpdateCheckStatus.UpdateAvailable
+                                    ) {
+                                        val now = System.currentTimeMillis()
+                                        lastUpdateCheckMs = now
+                                        updatePrefs.edit().putLong("last_auto_check_ms", now).apply()
+                                    }
+                                }
+                            )
                         },
-                        onOpenDownloadUrl = { url -> openReleaseLink(url) },
+                        onStartDownload = { release ->
+                            viewModel.startApkDownload(context, release)
+                        },
+                        onCancelDownload = { viewModel.cancelApkDownload() },
+                        onInstallReady = { viewModel.installReadyApk(context) },
+                        onOpenBrowserUrl = { url -> openReleaseLink(url) },
                         onDismiss = { showAppUpdateDialog = false }
                     )
                 }
@@ -786,21 +836,26 @@ class MainActivity : ComponentActivity() {
                     UpdateAvailablePromptDialog(
                         currentVersion = availableUpdate.currentVersion,
                         release = availableUpdate.release,
+                        downloadState = apkDownloadState,
                         strings = strings,
-                        onUpdateNow = {
-                            showUpdatePromptDialog = false
-                            openReleaseLink(availableUpdate.release.downloadUrl)
+                        onStartDownload = { release ->
+                            viewModel.startApkDownload(context, release)
                         },
+                        onCancelDownload = { viewModel.cancelApkDownload() },
+                        onInstallReady = { viewModel.installReadyApk(context) },
                         onUpdatePageOpen = { pageUrl ->
-                            showUpdatePromptDialog = false
                             openReleaseLink(pageUrl)
                         },
                         onSkipVersion = {
                             skippedUpdateTag = availableUpdate.release.tagName
                             updatePrefs.edit().putString("skipped_tag", availableUpdate.release.tagName).apply()
                             showUpdatePromptDialog = false
+                            viewModel.resetDownloadState()
                         },
-                        onLater = { showUpdatePromptDialog = false }
+                        onLater = {
+                            showUpdatePromptDialog = false
+                            viewModel.resetDownloadState()
+                        }
                     )
                 }
 

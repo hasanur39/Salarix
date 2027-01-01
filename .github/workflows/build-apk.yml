@@ -120,6 +120,7 @@ jobs:
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
           TAG: v1.0.${{ github.run_number }}
           COMMIT_MSG: ${{ github.event.head_commit.message }}
         run: |
@@ -128,10 +129,32 @@ jobs:
             cp app/build/outputs/apk/debug/app-debug.apk "$APK_ASSET"
           fi
           NOTES="${COMMIT_MSG:-Updated Salarix build ${TAG}}"$'\n\n'"Signing SHA-256: ${SIGNING_SHA256:-unknown}"
+          RELEASE_URL="https://github.com/${REPO}/releases/tag/${TAG}"
+          APK_URL="https://github.com/${REPO}/releases/download/${TAG}/${APK_ASSET}"
+          PUBLISHED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          export TAG NOTES RELEASE_URL APK_ASSET APK_URL PUBLISHED_AT
+          python3 - <<'PY'
+          import json, os
+          data = {
+              "tag_name": os.environ["TAG"],
+              "name": f"Salarix {os.environ['TAG']}",
+              "body": os.environ["NOTES"],
+              "html_url": os.environ["RELEASE_URL"],
+              "published_at": os.environ["PUBLISHED_AT"],
+              "assets": [
+                  {
+                      "name": os.environ["APK_ASSET"],
+                      "browser_download_url": os.environ["APK_URL"],
+                  }
+              ],
+          }
+          with open("update.json", "w", encoding="utf-8") as f:
+              json.dump(data, f, ensure_ascii=False, indent=2)
+          PY
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$APK_ASSET" --clobber
+            gh release upload "$TAG" "$APK_ASSET" update.json --clobber
           else
-            gh release create "$TAG" "$APK_ASSET" \
+            gh release create "$TAG" "$APK_ASSET" update.json \
               --title "Salarix ${TAG}" \
               --notes "$NOTES" \
               --latest
