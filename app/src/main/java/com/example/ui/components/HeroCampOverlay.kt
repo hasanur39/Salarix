@@ -64,15 +64,14 @@ private val HeroOverlayShape = RoundedCornerShape(26.dp)
 /**
  * Cozy pixel-art camper animation overlay clipped strictly to the Hero balance card.
  *
- * Timeline (~16.5 s):
- * 0.00–0.07  Theme-adaptive cracked frosted glass overlay fades in
- * 0.07–0.21  Character walks in from left carrying tent/supply pack
- * 0.21–0.32  Sets down crate & unfolds glowing white tent with puff
- * 0.32–0.42  Steps right & lights glowing spirit campfire ring
- * 0.42–0.70  Sits by fire, looks UP at user, asks to add today's expenses (BN + EN)
- * 0.70–0.85  Stands up, looks at user, says "খরচ আপডেট করতে ভুলবেন না! / Don't forget to update expenses."
- * 0.85–0.94  Packs camp & walks back off left edge
- * 0.94–1.00  Frosted glass overlay dissolves and vanishes cleanly
+ * Timeline (~13.5 s):
+ * 0.00–0.08  Theme-adaptive cracked frosted glass overlay fades in
+ * 0.08–0.24  Character walks in from left carrying tent/supply pack
+ * 0.24–0.36  Sets down crate & unfolds glowing white tent with puff
+ * 0.36–0.47  Steps right & lights glowing spirit campfire ring
+ * 0.47–0.84  Sits by fire, looks UP at user, asks to add today's expenses (BN + EN)
+ * 0.84–0.93  Packs camp & walks back off left edge
+ * 0.93–1.00  Frosted glass overlay dissolves and vanishes cleanly
  */
 @Composable
 fun HeroCampOverlay(
@@ -90,7 +89,7 @@ fun HeroCampOverlay(
     // Drive timeline from monotonic frame clock so Battery Saver / 0x animator scale
     // on other devices never skips the animation in a single frame.
     LaunchedEffect(playKey) {
-        val durationSec = 16.5f
+        val durationSec = 13.5f
         val startNanos = withFrameNanos { it }
         var finished = false
         while (isActive && !finished) {
@@ -110,41 +109,39 @@ fun HeroCampOverlay(
     }
 
     val p = progress
-    val palette = resolveCampPalette(isDark = ext.isDark, progress = p)
+    val palette = resolveCampPalette(isDark = ext.isDark, progress = p, appPalette = ext.palette)
 
     val overlayAlpha = when {
-        p < 0.07f -> (p / 0.07f).coerceIn(0f, 1f)
+        p < 0.08f -> (p / 0.08f).coerceIn(0f, 1f)
         p > 0.92f -> (1f - (p - 0.92f) / 0.08f).coerceIn(0f, 1f)
         else -> 1f
     }
 
-    val showReminderBubble = p in 0.43f..0.70f
-    val showGoodbyeBubble = p in 0.71f..0.855f
-    val mouthTalking = (showReminderBubble || showGoodbyeBubble) && ((timeSec * 6f).toInt() % 2 == 0)
+    val showReminderBubble = p in 0.48f..0.84f
+    val mouthTalking = showReminderBubble && ((timeSec * 6f).toInt() % 2 == 0)
     val lookUpProgress = when {
-        p in 0.42f..0.46f -> ((p - 0.42f) / 0.04f).coerceIn(0f, 1f)
-        p in 0.46f..0.85f -> 1f
-        p in 0.85f..0.88f -> (1f - (p - 0.85f) / 0.03f).coerceIn(0f, 1f)
+        p in 0.46f..0.51f -> ((p - 0.46f) / 0.05f).coerceIn(0f, 1f)
+        p in 0.51f..0.83f -> 1f
+        p in 0.83f..0.87f -> (1f - (p - 0.83f) / 0.04f).coerceIn(0f, 1f)
         else -> 0f
     }
 
     // Character poses & x-fraction (relative to hero card width)
     val (charXFrac, pose, facingRight) = when {
-        p < 0.07f -> Triple(-0.10f, CamperPose.WALK_CARRY, true)
-        p < 0.21f -> {
-            val t = ((p - 0.07f) / 0.14f).coerceIn(0f, 1f)
+        p < 0.08f -> Triple(-0.10f, CamperPose.WALK_CARRY, true)
+        p < 0.24f -> {
+            val t = ((p - 0.08f) / 0.16f).coerceIn(0f, 1f)
             Triple(-0.10f + t * 0.31f, CamperPose.WALK_CARRY, true)
         }
-        p < 0.32f -> Triple(0.21f, CamperPose.SET_CAMP, true)
-        p < 0.40f -> {
-            val t = ((p - 0.32f) / 0.08f).coerceIn(0f, 1f)
+        p < 0.36f -> Triple(0.21f, CamperPose.SET_CAMP, true)
+        p < 0.45f -> {
+            val t = ((p - 0.36f) / 0.09f).coerceIn(0f, 1f)
             Triple(0.21f + t * 0.14f, CamperPose.WALK_EMPTY, true)
         }
-        p < 0.42f -> Triple(0.35f, CamperPose.SET_CAMP, true)
-        p < 0.70f -> Triple(0.35f, CamperPose.LOOK_UP_TALK, true)
-        p < 0.85f -> Triple(0.35f, CamperPose.WAVE_GOODBYE, true)
+        p < 0.47f -> Triple(0.35f, CamperPose.SET_CAMP, true)
+        p < 0.84f -> Triple(0.35f, CamperPose.LOOK_UP_TALK, true)
         p < 0.88f -> {
-            val t = ((p - 0.85f) / 0.03f).coerceIn(0f, 1f)
+            val t = ((p - 0.84f) / 0.04f).coerceIn(0f, 1f)
             Triple(0.35f - t * 0.14f, CamperPose.WALK_EMPTY, false)
         }
         p < 0.94f -> {
@@ -155,22 +152,22 @@ fun HeroCampOverlay(
     }
 
     val tentScale = when {
-        p < 0.22f -> 0f
-        p < 0.28f -> ((p - 0.22f) / 0.06f).coerceIn(0f, 1f)
+        p < 0.25f -> 0f
+        p < 0.32f -> ((p - 0.25f) / 0.07f).coerceIn(0f, 1f)
         p < 0.87f -> 1f
         p < 0.91f -> (1f - (p - 0.87f) / 0.04f).coerceIn(0f, 1f)
         else -> 0f
     }
-    val tentBurstProgress = ((p - 0.22f) / 0.08f).coerceIn(0f, 1f)
+    val tentBurstProgress = ((p - 0.25f) / 0.08f).coerceIn(0f, 1f)
 
     val fireScale = when {
-        p < 0.40f -> 0f
-        p < 0.44f -> ((p - 0.40f) / 0.04f).coerceIn(0f, 1f)
+        p < 0.44f -> 0f
+        p < 0.49f -> ((p - 0.44f) / 0.05f).coerceIn(0f, 1f)
         p < 0.84f -> 1f
         p < 0.87f -> (1f - (p - 0.84f) / 0.03f).coerceIn(0f, 1f)
         else -> 0f
     }
-    val fireBurstProgress = ((p - 0.40f) / 0.06f).coerceIn(0f, 1f)
+    val fireBurstProgress = ((p - 0.44f) / 0.06f).coerceIn(0f, 1f)
 
     BoxWithConstraints(
         modifier = modifier
@@ -213,7 +210,7 @@ fun HeroCampOverlay(
                 alpha = overlayAlpha,
                 timeSec = timeSec
             )
-            if (p in 0.22f..0.30f) {
+            if (p in 0.25f..0.34f) {
                 drawCampBurst(
                     centerX = size.width * 0.185f,
                     centerY = groundY - px * 6.5f,
@@ -233,7 +230,7 @@ fun HeroCampOverlay(
                 timeSec = timeSec,
                 alpha = overlayAlpha
             )
-            if (p in 0.40f..0.46f) {
+            if (p in 0.44f..0.50f) {
                 drawCampBurst(
                     centerX = size.width * 0.465f,
                     centerY = groundY - px * 2f,
@@ -328,51 +325,6 @@ fun HeroCampOverlay(
                             )
                         }
                     }
-                }
-            }
-        }
-
-        // Speech bubble #2: Friendly farewell "মনে করে এড কইরেন / Mone kore add koiren!"
-        AnimatedVisibility(
-            visible = showGoodbyeBubble,
-            enter = fadeIn(tween(220)) + scaleIn(
-                initialScale = 0.72f,
-                transformOrigin = TransformOrigin(0.1f, 0.9f),
-                animationSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = 0.72f)
-            ),
-            exit = fadeOut(tween(220)) + scaleOut(targetScale = 0.85f),
-            modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .offset { IntOffset(x = (-10.dp.roundToPx()), y = (-cardHeightDp.roundToPx() * 0.14f).roundToInt()) }
-                .padding(start = 10.dp, end = 6.dp)
-        ) {
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = palette.bubbleBg,
-                border = BorderStroke(1.2.dp, palette.bubbleBorder),
-                shadowElevation = 6.dp,
-                modifier = Modifier.widthIn(max = (cardWidthDp * 0.60f).coerceAtLeast(140.dp))
-            ) {
-                Column(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
-                    Text(
-                        text = strings.campGoodbyeBn,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontSize = 12.5.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = palette.bubbleTextPrimary,
-                        maxLines = 2
-                    )
-                    Text(
-                        text = strings.campGoodbyeEn,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontSize = 10.5.sp,
-                        color = palette.bubbleTextSecondary,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
                 }
             }
         }

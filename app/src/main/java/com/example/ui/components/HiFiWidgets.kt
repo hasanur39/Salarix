@@ -50,17 +50,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.domain.FinanceCalculator
-import com.example.ui.theme.BurgundyDeep
-import com.example.ui.theme.BurgundyMid
-import com.example.ui.theme.BurgundyRich
-import com.example.ui.theme.ChampagneBright
-import com.example.ui.theme.ChampagneGoldAccent
-import com.example.ui.theme.ChampagnePeach
-import com.example.ui.theme.ChartPalette
 import com.example.ui.theme.LocalFinanceColors
-import com.example.ui.theme.NegativeCrimson
-import com.example.ui.theme.PositiveJade
-import com.example.ui.theme.RoseTerracotta
 import com.example.ui.theme.telemetryMonoStyle
 import kotlin.math.cos
 import kotlin.math.max
@@ -87,9 +77,9 @@ fun SalaryCompositionRibbon(
     val aFrac = (allowances / total).toFloat().coerceIn(0f, 1f)
     val oFrac = (otAndBonus / total).toFloat().coerceIn(0f, 1f)
 
-    val basicColor = if (ext.isDark) RoseTerracotta else BurgundyDeep
-    val allowColor = if (ext.isDark) ChampagneGoldAccent else BurgundyMid
-    val otColor = if (ext.isDark) ext.positive else ChampagnePeach
+    val basicColor = if (ext.isDark) ext.terracotta else ext.burgundy
+    val allowColor = if (ext.isDark) ext.heroAccent else ext.burgundyRich
+    val otColor = if (ext.isDark) ext.positive else ext.champagne
 
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
@@ -191,8 +181,8 @@ fun OtChronometerDial(
         label = "ot_dial_sweep"
     )
     val trackColor = ext.border.copy(alpha = 0.45f)
-    val activeStart = if (ext.isDark) ChampagneGoldAccent else BurgundyDeep
-    val activeEnd = if (ext.isDark) RoseTerracotta else RoseTerracotta
+    val activeStart = if (ext.isDark) ext.heroAccent else ext.burgundy
+    val activeEnd = ext.terracotta
 
     Box(
         modifier = modifier.size(72.dp),
@@ -320,7 +310,7 @@ fun LoanEquilibriumBar(
             )
         }
         drawCircle(
-            color = if (ext.isDark) ChampagneBright else BurgundyDeep,
+            color = if (ext.isDark) ext.heroText else ext.burgundy,
             radius = 4.dp.toPx(),
             center = Offset(midX, size.height / 2f)
         )
@@ -370,7 +360,7 @@ fun MicroCategoryDonut(
                     val raw = ((amt / total) * 360.0).toFloat() * sweepReveal
                     val sweep = (raw - gap).coerceAtLeast(2f)
                     drawArc(
-                        color = ChartPalette[i % ChartPalette.size],
+                        color = ext.chartPalette[i % ext.chartPalette.size],
                         startAngle = start + gap / 2f,
                         sweepAngle = sweep,
                         useCenter = false,
@@ -417,7 +407,7 @@ fun HiFiCashflowChart(
         label = "cashflow_reveal"
     )
     val gridColor = ext.border.copy(alpha = 0.45f)
-    val splineColor = if (ext.isDark) ChampagneGoldAccent else BurgundyRich
+    val splineColor = if (ext.isDark) ext.heroAccent else ext.burgundyRich
 
     Column(modifier = modifier.fillMaxWidth()) {
         if (selectedIdx in labels.indices) {
@@ -560,7 +550,7 @@ fun HiFiCashflowChart(
                                     .weight(1f)
                                     .height((108f * incFrac).coerceAtLeast(if (inc > 0) 4f else 0f).dp)
                                     .clip(RoundedCornerShape(topStart = 5.dp, topEnd = 5.dp, bottomStart = 2.dp, bottomEnd = 2.dp))
-                                    .background(if (ext.isDark) ChampagneGoldAccent else BurgundyDeep)
+                                    .background(if (ext.isDark) ext.heroAccent else ext.burgundy)
                             )
                             Box(
                                 modifier = Modifier
@@ -568,8 +558,8 @@ fun HiFiCashflowChart(
                                     .height((108f * expFrac).coerceAtLeast(if (exp > 0) 4f else 0f).dp)
                                     .clip(RoundedCornerShape(topStart = 5.dp, topEnd = 5.dp, bottomStart = 2.dp, bottomEnd = 2.dp))
                                     .background(
-                                        if (ext.isDark) RoseTerracotta.copy(alpha = 0.78f)
-                                        else ChampagnePeach
+                                        if (ext.isDark) ext.terracotta.copy(alpha = 0.78f)
+                                        else ext.champagne
                                     )
                             )
                         }

@@ -649,10 +649,13 @@ class AppStrings(val isBengali: Boolean) {
     // Hero Camp Expense Reminder Overlay
     val campReminderBn get() = "আজকের খরচ কি যোগ করেছেন?"
     val campReminderEn get() = "Did you add today's expenses?"
-    val campGoodbyeBn get() = "খরচ আপডেট করতে ভুলবেন না!"
-    val campGoodbyeEn get() = "Don't forget to update expenses."
     val campAddExpense get() = if (isBengali) "খরচ যোগ করুন" else "Add expense"
     val campDismissDesc get() = if (isBengali) "বন্ধ করুন" else "Dismiss"
+
+    // Theme Palette Selector
+    val themeStyleLabel get() = if (isBengali) "থিমের রঙ" else "Theme color"
+    val themeBurgundy get() = if (isBengali) "বার্গান্ডি" else "Burgundy"
+    val themeSlateBlue get() = if (isBengali) "স্লেট ব্লু" else "Slate Blue"
 
     // Offline Notifications & Reminders
     val remindersTitle get() = if (isBengali) "রিমাইন্ডার ও নোটিফিকেশন" else "Reminders & notifications"

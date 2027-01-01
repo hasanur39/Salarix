@@ -63,6 +63,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
@@ -102,33 +103,8 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.domain.FinanceCalculator
-import com.example.ui.theme.BurgundyDeep
-import com.example.ui.theme.BurgundyMid
-import com.example.ui.theme.BurgundyRich
-import com.example.ui.theme.ChampagneBright
-import com.example.ui.theme.ChampagneGoldAccent
-import com.example.ui.theme.ChampagnePeach
-import com.example.ui.theme.ChampagneSoft
-import com.example.ui.theme.ChartPalette
-import com.example.ui.theme.GlassDarkBottom
-import com.example.ui.theme.GlassDarkInnerBottom
-import com.example.ui.theme.GlassDarkInnerTop
-import com.example.ui.theme.GlassDarkRimEnd
-import com.example.ui.theme.GlassDarkRimStart
-import com.example.ui.theme.GlassDarkTop
-import com.example.ui.theme.GlassLightBottom
-import com.example.ui.theme.GlassLightInnerBottom
-import com.example.ui.theme.GlassLightInnerTop
-import com.example.ui.theme.GlassLightRimEnd
-import com.example.ui.theme.GlassLightRimStart
-import com.example.ui.theme.GlassLightTop
-import com.example.ui.theme.HeroObsidianDeep
-import com.example.ui.theme.HeroShimmerBurgundy
-import com.example.ui.theme.HeroShimmerRose
 import com.example.ui.theme.LocalFinanceColors
-import com.example.ui.theme.NegativeChampagneTint
 import com.example.ui.theme.NegativeCrimson
-import com.example.ui.theme.RoseTerracotta
 import com.example.ui.theme.telemetryMonoStyle
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -156,40 +132,28 @@ private val StatBoxShape = RoundedCornerShape(16.dp)
 private val InputBoxShape = RoundedCornerShape(14.dp)
 private val PillShape = RoundedCornerShape(999.dp)
 
-private val HeroGradientBrush = Brush.linearGradient(
-    colors = listOf(HeroObsidianDeep, BurgundyDeep, HeroShimmerBurgundy, HeroShimmerRose)
-)
-private val HeroRimBrush = Brush.linearGradient(
-    colors = listOf(ChampagneBright.copy(alpha = 0.62f), ChampagneGoldAccent.copy(alpha = 0.34f), BurgundyDeep.copy(alpha = 0.55f))
-)
-private val DarkCardSheenBrush = Brush.verticalGradient(listOf(GlassDarkTop, GlassDarkBottom))
-private val LightCardSheenBrush = Brush.verticalGradient(listOf(GlassLightTop, GlassLightBottom))
-private val DarkGlassRimBrush = Brush.linearGradient(listOf(GlassDarkRimStart, GlassDarkRimEnd))
-private val LightGlassRimBrush = Brush.linearGradient(listOf(GlassLightRimStart, GlassLightRimEnd))
-private val DarkInnerGlassBrush = Brush.verticalGradient(listOf(GlassDarkInnerTop, GlassDarkInnerBottom))
-private val LightInnerGlassBrush = Brush.verticalGradient(listOf(GlassLightInnerTop, GlassLightInnerBottom))
-private val DarkButtonBrush = Brush.horizontalGradient(listOf(ChampagnePeach, Color(0xFFF3B38F)))
-private val LightButtonBrush = Brush.horizontalGradient(listOf(BurgundyDeep, BurgundyRich, Color(0xFF96373B)))
-private val DarkBadgeBrush = Brush.linearGradient(listOf(ChampagnePeach, RoseTerracotta))
-private val LightBadgeBrush = Brush.linearGradient(listOf(BurgundyDeep, BurgundyMid))
-private val RingSweepBrush = Brush.sweepGradient(listOf(ChampagneBright, ChampagnePeach, RoseTerracotta, ChampagneBright))
-private val BarIncomeBrush = Brush.verticalGradient(listOf(RoseTerracotta, BurgundyDeep))
-private val BarExpenseBrush = Brush.verticalGradient(listOf(ChampagnePeach, NegativeCrimson.copy(alpha = 0.85f)))
-private val OtTiffinBrush = Brush.verticalGradient(listOf(ChampagnePeach, RoseTerracotta))
-private val OtNoTiffinBrush = Brush.verticalGradient(listOf(BurgundyMid, BurgundyDeep))
-private val HeroChipBg = Color(0xFF3A0B0F).copy(alpha = 0.34f)
-private val HeroChipBorderBrush = Brush.linearGradient(
-    listOf(ChampagneBright.copy(alpha = 0.44f), ChampagnePeach.copy(alpha = 0.16f))
-)
-private val HeroOrbDarkCenter = Color(0xFF360A0D).copy(alpha = 0.65f)
-private val HeroOrbLightCenter = ChampagnePeach.copy(alpha = 0.62f)
-private val HeroGlassSheenCenter = Color.White.copy(alpha = 0.14f)
 private val PillNegBg = Color(0x52C92A42)
-private val PillPosBg = Color(0xFF3B0C10).copy(alpha = 0.34f)
 
-fun softGlassCardBrush(isDark: Boolean): Brush = if (isDark) DarkCardSheenBrush else LightCardSheenBrush
-fun softGlassRimBrush(isDark: Boolean): Brush = if (isDark) DarkGlassRimBrush else LightGlassRimBrush
-fun softInnerGlassBrush(isDark: Boolean): Brush = if (isDark) DarkInnerGlassBrush else LightInnerGlassBrush
+@Composable
+@ReadOnlyComposable
+fun softGlassCardBrush(isDark: Boolean): Brush {
+    val ext = LocalFinanceColors.current
+    return Brush.verticalGradient(listOf(ext.glassSurfaceTop, ext.glassSurfaceBottom))
+}
+
+@Composable
+@ReadOnlyComposable
+fun softGlassRimBrush(isDark: Boolean): Brush {
+    val ext = LocalFinanceColors.current
+    return Brush.linearGradient(listOf(ext.glassRimHighlight, ext.glassRimSubtle))
+}
+
+@Composable
+@ReadOnlyComposable
+fun softInnerGlassBrush(isDark: Boolean): Brush {
+    val ext = LocalFinanceColors.current
+    return Brush.verticalGradient(listOf(ext.glassInnerTop, ext.glassInnerBottom))
+}
 
 private val ShadowLayerSpreadFactors = floatArrayOf(1.0f, 0.78f, 0.56f, 0.36f, 0.20f, 0.08f)
 private val ShadowLayerAlphaWeights = floatArrayOf(0.06f, 0.09f, 0.14f, 0.20f, 0.24f, 0.27f)
@@ -325,29 +289,41 @@ fun EspressoHeroCard(
     val ext = LocalFinanceColors.current
     val compactHero = LocalScreenLayout.current.isNarrow
     val hasBengaliKicker = kicker.any { it in '\u0980'..'\u09FF' }
+    val heroGradientBrush = remember(ext.heroGradientColors) {
+        Brush.linearGradient(colors = ext.heroGradientColors)
+    }
+    val heroRimBrush = remember(ext.heroRimColors) {
+        Brush.linearGradient(colors = ext.heroRimColors)
+    }
+    val heroOrbColor = ext.heroOrbColor
+    val heroAccent = ext.heroAccent
+    val heroText = ext.heroText
+    val heroSubText = ext.heroSubText
+    val heroNegTint = ext.heroNegTint
+    val pillPosBg = Color.Black.copy(alpha = 0.24f)
     Box(
         modifier = modifier
             .fillMaxWidth()
             .softRoundedShadow(
                 cornerRadius = 26.dp,
-                color = if (ext.isDark) ext.glassShadowSpot else BurgundyDeep,
+                color = if (ext.isDark) ext.glassShadowSpot else ext.burgundy,
                 elevation = 10.dp,
                 maxAlpha = if (ext.isDark) 0.30f else 0.12f,
                 offsetY = 4.dp
             )
             .clip(HeroShape)
-            .background(HeroGradientBrush)
-            .border(0.9.dp, HeroRimBrush, HeroShape)
+            .background(heroGradientBrush)
+            .border(0.9.dp, heroRimBrush, HeroShape)
             .drawWithCache {
                 val glowCenter = Offset(size.width * 0.92f, size.height * 0.08f)
                 val glowRadius = size.width * 0.65f
                 val glowBrush = Brush.radialGradient(
-                    colors = listOf(HeroOrbLightCenter.copy(alpha = 0.24f), Color.Transparent),
+                    colors = listOf(heroOrbColor.copy(alpha = 0.24f), Color.Transparent),
                     center = glowCenter,
                     radius = glowRadius
                 )
                 val specLine = Brush.linearGradient(
-                    colors = listOf(Color.Transparent, ChampagneGoldAccent.copy(alpha = 0.22f), Color.Transparent)
+                    colors = listOf(Color.Transparent, heroAccent.copy(alpha = 0.24f), Color.Transparent)
                 )
                 onDrawBehind {
                     drawCircle(brush = glowBrush, center = glowCenter, radius = glowRadius)
@@ -361,12 +337,12 @@ fun EspressoHeroCard(
             }
             .padding(horizontal = 12.dp, vertical = 10.dp)
     ) {
-        CompositionLocalProvider(LocalContentColor provides ChampagneBright) {
+        CompositionLocalProvider(LocalContentColor provides heroText) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = kicker,
                     style = MaterialTheme.typography.labelSmall,
-                    color = ChampagnePeach.copy(alpha = 0.92f),
+                    color = heroSubText.copy(alpha = 0.92f),
                     letterSpacing = if (hasBengaliKicker) 0.sp else 0.35.sp,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
@@ -378,7 +354,7 @@ fun EspressoHeroCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        val amountColor = if (isNegative) NegativeChampagneTint else ChampagneBright
+                        val amountColor = if (isNegative) heroNegTint else heroText
                         if (isHeadlineText) {
                             Text(
                                 text = amountText,
@@ -398,11 +374,11 @@ fun EspressoHeroCard(
                             )
                         }
                         Spacer(modifier = Modifier.height(5.dp))
-                        val pillBg = if (isNegative) PillNegBg else PillPosBg
+                        val pillBg = if (isNegative) PillNegBg else pillPosBg
                         val pillBorder = if (isNegative) {
-                            NegativeChampagneTint.copy(alpha = 0.65f)
+                            heroNegTint.copy(alpha = 0.65f)
                         } else {
-                            ChampagneGoldAccent.copy(alpha = 0.50f)
+                            heroAccent.copy(alpha = 0.50f)
                         }
                         Surface(
                             color = pillBg,
@@ -412,7 +388,7 @@ fun EspressoHeroCard(
                             Text(
                                 text = pillText,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = ChampagneSoft,
+                                color = heroText.copy(alpha = 0.96f),
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
@@ -448,9 +424,9 @@ fun EspressoHeroCard(
                                     .background(
                                         Brush.horizontalGradient(
                                             if (isNegative) {
-                                                listOf(NegativeChampagneTint, NegativeCrimson)
+                                                listOf(heroNegTint, NegativeCrimson)
                                             } else {
-                                                listOf(ChampagneGoldAccent, ChampagneBright)
+                                                listOf(heroAccent, heroText)
                                             }
                                         )
                                     )
@@ -461,7 +437,7 @@ fun EspressoHeroCard(
                             Text(
                                 text = runwayCaption,
                                 style = telemetryMonoStyle(hasBengaliKicker, 10f),
-                                color = ChampagnePeach.copy(alpha = 0.88f),
+                                color = heroSubText.copy(alpha = 0.88f),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -487,18 +463,25 @@ fun RowScope.HeroChip(
     value: String,
     modifier: Modifier = Modifier
 ) {
+    val ext = LocalFinanceColors.current
+    val chipBg = Color.Black.copy(alpha = 0.22f)
+    val chipBorder = remember(ext.heroText, ext.heroSubText) {
+        Brush.linearGradient(
+            listOf(ext.heroText.copy(alpha = 0.44f), ext.heroSubText.copy(alpha = 0.16f))
+        )
+    }
     Column(
         modifier = modifier
             .weight(1f)
             .clip(StatBoxShape)
-            .background(HeroChipBg)
-            .border(1.dp, HeroChipBorderBrush, StatBoxShape)
+            .background(chipBg)
+            .border(1.dp, chipBorder, StatBoxShape)
             .padding(horizontal = 7.dp, vertical = 4.5.dp)
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 13.sp),
-            color = ChampagnePeach.copy(alpha = 0.88f),
+            color = ext.heroSubText.copy(alpha = 0.90f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -506,7 +489,7 @@ fun RowScope.HeroChip(
         AutoFitAmountText(
             text = value,
             style = MaterialTheme.typography.titleSmall,
-            color = ChampagneBright,
+            color = ext.heroText,
             fontWeight = FontWeight.Bold,
             minFontSize = 8.5.sp,
             modifier = Modifier.fillMaxWidth()
@@ -575,8 +558,10 @@ fun SilkGradientButton(
     enabled: Boolean = true
 ) {
     val ext = LocalFinanceColors.current
-    val brush = if (ext.isDark) DarkButtonBrush else LightButtonBrush
-    val contentColor = if (ext.isDark) BurgundyDeep else ChampagneBright
+    val brush = remember(ext.buttonGradientColors) {
+        Brush.horizontalGradient(ext.buttonGradientColors)
+    }
+    val contentColor = MaterialTheme.colorScheme.onPrimary
     val buttonElevation = if (enabled) 7.dp else 0.dp
     Button(
         onClick = onClick,
@@ -590,7 +575,7 @@ fun SilkGradientButton(
         contentPadding = PaddingValues(0.dp),
         modifier = modifier.softRoundedShadow(
             cornerRadius = 999.dp,
-            color = if (ext.isDark) ext.glassShadowSpot else BurgundyDeep,
+            color = if (ext.isDark) ext.glassShadowSpot else ext.burgundy,
             elevation = buttonElevation,
             maxAlpha = if (ext.isDark) 0.28f else 0.14f,
             offsetY = 3.dp
@@ -1036,6 +1021,10 @@ fun SavingsRingGauge(
     isBengali: Boolean,
     modifier: Modifier = Modifier
 ) {
+    val ext = LocalFinanceColors.current
+    val ringSweepBrush = remember(ext.ringSweepColors) {
+        Brush.sweepGradient(ext.ringSweepColors)
+    }
     val pct = ratio?.let { (it * 100.0).coerceIn(0.0, 100.0) } ?: 0.0
     val animatedSweep by animateFloatAsState(
         targetValue = (pct / 100.0 * 360.0).toFloat(),
@@ -1060,7 +1049,7 @@ fun SavingsRingGauge(
             val topLeft = Offset(inset, inset)
 
             drawArc(
-                color = ChampagnePeach.copy(alpha = 0.22f),
+                color = ext.heroSubText.copy(alpha = 0.22f),
                 startAngle = 0f,
                 sweepAngle = 360f,
                 useCenter = false,
@@ -1070,7 +1059,7 @@ fun SavingsRingGauge(
             )
             if (animatedSweep > 1f) {
                 drawArc(
-                    brush = RingSweepBrush,
+                    brush = ringSweepBrush,
                     startAngle = -90f,
                     sweepAngle = animatedSweep,
                     useCenter = false,
@@ -1083,7 +1072,7 @@ fun SavingsRingGauge(
         Text(
             text = labelText,
             style = telemetryMonoStyle(isBengali, 14f),
-            color = ChampagneBright,
+            color = ext.heroText,
             fontWeight = FontWeight.Bold
         )
     }
@@ -1168,7 +1157,7 @@ fun SpendingDonutChart(
                         val sweep = (rawSweep - gap).coerceAtLeast(2f)
                         val isSel = selectedSlice == idx
                         val stroke = if (isSel) baseStroke + 4.dp.toPx() else baseStroke
-                        val sliceColor = ChartPalette[idx % ChartPalette.size]
+                        val sliceColor = ext.chartPalette[idx % ext.chartPalette.size]
                         if (isSel) {
                             drawArc(
                                 color = sliceColor.copy(alpha = 0.25f),
@@ -1239,7 +1228,7 @@ fun SpendingDonutChart(
                         modifier = Modifier
                             .size(9.dp)
                             .clip(CircleShape)
-                            .background(ChartPalette[idx % ChartPalette.size])
+                            .background(ext.chartPalette[idx % ext.chartPalette.size])
                     )
                     Spacer(modifier = Modifier.width(7.dp))
                     Text(
@@ -1295,7 +1284,9 @@ fun DailyOtHoursChart(
     val maxHours = remember(items, tiffinTargetHours) {
         maxOf(8.0, tiffinTargetHours + 1.5, items.maxOfOrNull { it.second } ?: 8.0)
     }
-    val thresholdColor = if (ext.isDark) ChampagneGoldAccent.copy(alpha = 0.72f) else BurgundyMid.copy(alpha = 0.55f)
+    val thresholdColor = if (ext.isDark) ext.heroAccent.copy(alpha = 0.72f) else ext.burgundyRich.copy(alpha = 0.55f)
+    val otTiffinBrush = remember(ext.chartOtTiffinColors) { Brush.verticalGradient(ext.chartOtTiffinColors) }
+    val otRegularBrush = remember(ext.chartOtRegularColors) { Brush.verticalGradient(ext.chartOtRegularColors) }
 
     Box(
         modifier = modifier
@@ -1346,7 +1337,7 @@ fun DailyOtHoursChart(
                             .fillMaxWidth(0.72f)
                             .height((92f * frac).coerceAtLeast(if (hrs > 0) 5f else 2f).dp)
                             .clip(RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 3.dp, bottomEnd = 3.dp))
-                            .background(if (isTif) OtTiffinBrush else OtNoTiffinBrush)
+                            .background(if (isTif) otTiffinBrush else otRegularBrush)
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
@@ -1746,15 +1737,9 @@ fun AppFooter(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(top = 2.dp, bottom = 6.dp),
+            .padding(top = 0.dp, bottom = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        HorizontalDivider(
-            color = ext.border.copy(alpha = 0.45f),
-            modifier = Modifier
-                .widthIn(max = 220.dp)
-                .padding(bottom = 6.dp)
-        )
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
@@ -1762,15 +1747,15 @@ fun AppFooter(
             Icon(
                 imageVector = Icons.Rounded.VerifiedUser,
                 contentDescription = null,
-                tint = ext.mutedText.copy(alpha = 0.78f),
-                modifier = Modifier.size(13.dp)
+                tint = ext.mutedText.copy(alpha = 0.72f),
+                modifier = Modifier.size(11.dp)
             )
-            Spacer(modifier = Modifier.width(5.dp))
+            Spacer(modifier = Modifier.width(4.dp))
             Text(
                 text = copyrightText,
                 style = MaterialTheme.typography.labelSmall,
-                fontSize = 11.sp,
-                color = ext.mutedText.copy(alpha = 0.85f),
+                fontSize = 10.sp,
+                color = ext.mutedText.copy(alpha = 0.80f),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.testTag("app_footer_copyright")
             )

@@ -56,7 +56,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.local.entity.UserConfigEntity
-import com.example.ui.components.AppFooter
 import com.example.ui.components.CardSectionHeader
 import com.example.ui.components.CompactActionButton
 import com.example.ui.components.ConfirmActionDialog
@@ -357,9 +356,6 @@ fun OnboardingScreen(
                 )
             }
 
-            item(key = "onb_footer") {
-                AppFooter(copyrightText = strings.copyrightNotice)
-            }
         }
     }
 

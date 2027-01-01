@@ -23,7 +23,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Assessment
 import androidx.compose.material.icons.rounded.Bolt
@@ -72,7 +71,6 @@ import com.example.domain.FinanceCalculator
 import com.example.domain.model.FinanceDashboardState
 import com.example.domain.model.FixedExpenseKey
 import com.example.ui.components.AdaptiveTwoColumn
-import com.example.ui.components.AppFooter
 import com.example.ui.components.CardSectionHeader
 import com.example.ui.components.CompactActionButton
 import com.example.ui.components.ConfirmActionDialog
@@ -96,9 +94,9 @@ fun ExpensesScreen(
     state: FinanceDashboardState,
     selectedMonthId: String,
     strings: AppStrings,
-    onBack: () -> Unit,
     onSelectMonth: (String) -> Unit,
     onAddNextMonth: () -> Unit,
+    onDeleteMonth: (String) -> Unit,
     onOpenExpensesReport: () -> Unit,
     onSaveFixedExpenses: (String, Double, Double, Double, Double, Double, Double, Double, Double) -> Unit,
     onAddMisc: (String, String, Double) -> Unit,
@@ -118,6 +116,7 @@ fun ExpensesScreen(
     val isWide = LocalScreenLayout.current.isWide
     val listState = rememberLazyListState()
     var pendingDeleteMiscId by remember { mutableStateOf<Long?>(null) }
+    var showDeleteMonthConfirm by remember(rec.monthId) { mutableStateOf(false) }
 
     Column(
         modifier = modifier.fillMaxSize(),
@@ -131,53 +130,6 @@ fun ExpensesScreen(
             contentPadding = PaddingValues(horizontal = 11.dp, vertical = 5.dp),
             verticalArrangement = Arrangement.spacedBy(7.dp)
         ) {
-            item(key = "exp_header", contentType = "header") {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    IconButton(
-                        onClick = onBack,
-                        modifier = Modifier
-                            .size(48.dp)
-                            .testTag("expenses_back_button")
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(34.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(ext.glassInputBg)
-                                .border(1.dp, softGlassRimBrush(ext.isDark), RoundedCornerShape(10.dp)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                                contentDescription = strings.backLabel,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                    }
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = strings.expenses,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onBackground,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            text = strings.monthLabel(rec.monthId),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = ext.mutedText,
-                            maxLines = 1
-                        )
-                    }
-                }
-            }
-
             item(key = "exp_month_chips", contentType = "chips") {
                 LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -247,20 +199,39 @@ fun ExpensesScreen(
                     HeroChip(strings.miscTag, FinanceCalculator.formatTaka(m.miscTotal, isBn))
                 }
                 Spacer(modifier = Modifier.height(2.dp))
-                CompactActionButton(
-                    text = "${strings.viewExpensesReport} ›",
-                    icon = Icons.Rounded.Assessment,
-                    onClick = onOpenExpensesReport,
-                    containerColor = ext.glassInputBg,
-                    contentColor = MaterialTheme.colorScheme.primary,
-                    borderColor = ext.border.copy(alpha = 0.75f),
-                    shape = RoundedCornerShape(12.dp),
-                    visualHeight = 34.dp,
-                    fillWidth = true,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("open_expenses_report_button")
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    CompactActionButton(
+                        text = "${strings.viewExpensesReport} ›",
+                        icon = Icons.Rounded.Assessment,
+                        onClick = onOpenExpensesReport,
+                        containerColor = ext.glassInputBg,
+                        contentColor = MaterialTheme.colorScheme.primary,
+                        borderColor = ext.border.copy(alpha = 0.75f),
+                        shape = RoundedCornerShape(12.dp),
+                        visualHeight = 34.dp,
+                        fillWidth = true,
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("open_expenses_report_button")
+                    )
+                    CompactActionButton(
+                        text = "",
+                        icon = Icons.Rounded.Delete,
+                        iconContentDescription = strings.deleteMonth,
+                        onClick = { showDeleteMonthConfirm = true },
+                        containerColor = ext.glassInputBg,
+                        contentColor = ext.negative,
+                        borderColor = ext.negative.copy(alpha = 0.42f),
+                        shape = RoundedCornerShape(12.dp),
+                        visualHeight = 34.dp,
+                        horizontalPadding = 12.dp,
+                        modifier = Modifier.testTag("expenses_delete_month_button")
+                    )
+                }
             }
 
             if (isWide) {
@@ -334,10 +305,20 @@ fun ExpensesScreen(
                 }
             }
 
-            item(key = "exp_footer", contentType = "footer") {
-                AppFooter(copyrightText = strings.copyrightNotice)
-            }
         }
+    }
+
+    if (showDeleteMonthConfirm) {
+        ConfirmActionDialog(
+            message = strings.deleteMonthConfirm(rec.monthId),
+            confirmLabel = strings.yes,
+            cancelLabel = strings.cancel,
+            onConfirm = {
+                onDeleteMonth(rec.monthId)
+                onShowMessage(strings.deletedMsg)
+            },
+            onDismiss = { showDeleteMonthConfirm = false }
+        )
     }
 
     pendingDeleteMiscId?.let { miscId ->

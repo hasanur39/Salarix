@@ -73,7 +73,6 @@ import com.example.domain.FinanceCalculator
 import com.example.domain.model.FinanceDashboardState
 import com.example.domain.model.MonthComputed
 import com.example.ui.components.AdaptiveTwoColumn
-import com.example.ui.components.AppFooter
 import com.example.ui.components.AutoFitAmountText
 import com.example.ui.components.CardSectionHeader
 import com.example.ui.components.CompactActionButton
@@ -323,9 +322,6 @@ fun MonthDetailScreen(
                 }
             }
 
-            item(key = "month_footer", contentType = "footer") {
-                AppFooter(copyrightText = strings.copyrightNotice)
-            }
         }
     }
 

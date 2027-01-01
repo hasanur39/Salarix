@@ -45,6 +45,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -61,12 +63,8 @@ import com.example.ui.components.softGlassCardBrush
 import com.example.ui.components.softGlassRimBrush
 import com.example.ui.components.softRoundedShadow
 import com.example.ui.strings.AppStrings
-import com.example.ui.theme.BordeauxNightBg
-import com.example.ui.theme.BurgundyDeep
-import com.example.ui.theme.ChampagneBright
-import com.example.ui.theme.ChampagnePeach
+import com.example.ui.theme.AppThemePalette
 import com.example.ui.theme.LocalFinanceColors
-import com.example.ui.theme.SilkBg
 import com.example.ui.theme.telemetryMonoStyle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -149,12 +147,20 @@ fun AppLockScreen(
             .navigationBarsPadding(),
         contentAlignment = Alignment.Center
     ) {
+        val bgColorFilter = remember(ext.palette) {
+            if (ext.palette == AppThemePalette.SLATE_BLUE) {
+                ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0.06f) })
+            } else {
+                null
+            }
+        }
         Image(
             painter = painterResource(
                 id = if (ext.isDark) R.drawable.img_app_bg_dark else R.drawable.img_app_bg_light
             ),
             contentDescription = null,
             contentScale = ContentScale.Crop,
+            colorFilter = bgColorFilter,
             modifier = Modifier.fillMaxSize()
         )
         Box(
@@ -162,11 +168,11 @@ fun AppLockScreen(
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
-                        if (ext.isDark) {
-                            listOf(BordeauxNightBg.copy(alpha = 0.68f), BordeauxNightBg.copy(alpha = 0.56f), BordeauxNightBg.copy(alpha = 0.72f))
-                        } else {
-                            listOf(SilkBg.copy(alpha = 0.62f), SilkBg.copy(alpha = 0.48f), SilkBg.copy(alpha = 0.66f))
-                        }
+                        listOf(
+                            ext.backdropVeilTop.copy(alpha = (ext.backdropVeilTop.alpha + 0.16f).coerceAtMost(0.84f)),
+                            ext.backdropVeilMid.copy(alpha = (ext.backdropVeilMid.alpha + 0.14f).coerceAtMost(0.76f)),
+                            ext.backdropVeilBottom.copy(alpha = (ext.backdropVeilBottom.alpha + 0.16f).coerceAtMost(0.86f))
+                        )
                     )
                 )
         )
@@ -199,7 +205,7 @@ fun AppLockScreen(
                     .size(56.dp)
                     .softRoundedShadow(
                         cornerRadius = 16.dp,
-                        color = BurgundyDeep,
+                        color = ext.burgundy,
                         elevation = 5.dp,
                         maxAlpha = if (ext.isDark) 0.28f else 0.10f,
                         offsetY = 2.dp
@@ -346,7 +352,7 @@ fun AppLockScreen(
                     shape = RoundedCornerShape(999.dp),
                     border = BorderStroke(1.dp, softGlassRimBrush(ext.isDark)),
                     colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = if (ext.isDark) ChampagnePeach.copy(alpha = 0.16f) else BurgundyDeep.copy(alpha = 0.08f)
+                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = if (ext.isDark) 0.16f else 0.08f)
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -356,13 +362,13 @@ fun AppLockScreen(
                     Icon(
                         imageVector = Icons.Rounded.Fingerprint,
                         contentDescription = null,
-                        tint = if (ext.isDark) ChampagneBright else BurgundyDeep,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = strings.useBiometricButton,
-                        color = if (ext.isDark) ChampagneBright else BurgundyDeep,
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.SemiBold
                     )
                 }

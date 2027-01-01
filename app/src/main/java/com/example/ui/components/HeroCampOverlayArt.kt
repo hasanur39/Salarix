@@ -43,12 +43,57 @@ internal data class CampOverlayPalette(
  * Light theme transitions from pearl-rose frost to warm champagne-gold.
  * Dark theme transitions from icy sapphire glass (like the reference video) to rich bordeaux-amber.
  */
-internal fun resolveCampPalette(isDark: Boolean, progress: Float): CampOverlayPalette {
+internal fun resolveCampPalette(
+    isDark: Boolean,
+    progress: Float,
+    appPalette: com.example.ui.theme.AppThemePalette = com.example.ui.theme.AppThemePalette.BURGUNDY
+): CampOverlayPalette {
     val warmth = when {
         progress < 0.36f -> 0f
         progress < 0.56f -> ((progress - 0.36f) / 0.20f).coerceIn(0f, 1f)
         progress < 0.84f -> 1f
         else -> (1f - ((progress - 0.84f) / 0.16f)).coerceIn(0f, 1f)
+    }
+    if (appPalette == com.example.ui.theme.AppThemePalette.SLATE_BLUE) {
+        return if (isDark) {
+            val coolTint = Color(0xFF14202C).copy(alpha = 0.56f)
+            val warmTint = Color(0xFF283A4C).copy(alpha = 0.50f)
+            val coolEdge = Color(0xFF8EC5E8)
+            val warmEdge = Color(0xFFDCE8F2)
+            CampOverlayPalette(
+                glassTint = lerp(coolTint, warmTint, warmth * 0.65f),
+                frostEdge = lerp(coolEdge, warmEdge, warmth * 0.55f),
+                crackColor = Color(0xFFE4F0FA),
+                sparkleColor = Color(0xFFC8E2F8),
+                flameOuter = lerp(Color(0xFF3E95E0), Color(0xFF6C7A89), warmth * 0.35f),
+                flameMid = Color(0xFF9CD4FA),
+                flameCore = Color(0xFFFFFFFF),
+                haloColor = Color(0xFF79B8EC),
+                bubbleBg = Color(0xEB151E28),
+                bubbleBorder = lerp(coolEdge, warmEdge, warmth * 0.5f).copy(alpha = 0.85f),
+                bubbleTextPrimary = Color(0xFFF4F8FC),
+                bubbleTextSecondary = Color(0xFFB3C3D2)
+            )
+        } else {
+            val coolTint = Color(0xFF536373).copy(alpha = 0.38f)
+            val warmTint = Color(0xFF6C7A89).copy(alpha = 0.32f)
+            val coolEdge = Color(0xFFDCE7F2)
+            val warmEdge = Color(0xFFFFFFFF)
+            CampOverlayPalette(
+                glassTint = lerp(coolTint, warmTint, warmth * 0.55f),
+                frostEdge = lerp(coolEdge, warmEdge, warmth * 0.55f),
+                crackColor = Color(0xFFF5F9FD),
+                sparkleColor = Color(0xFFFFFFFF),
+                flameOuter = Color(0xFF3B8BD6),
+                flameMid = Color(0xFF9BD4FF),
+                flameCore = Color(0xFFFFFFFF),
+                haloColor = Color(0xFF69B5F5),
+                bubbleBg = Color(0xF7F8FAFC),
+                bubbleBorder = Color(0xFF6C7A89).copy(alpha = 0.60f),
+                bubbleTextPrimary = Color(0xFF1D2733),
+                bubbleTextSecondary = Color(0xFF526375)
+            )
+        }
     }
     return if (isDark) {
         val icyTint = Color(0xFF1E3A4C).copy(alpha = 0.54f)

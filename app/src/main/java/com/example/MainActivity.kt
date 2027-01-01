@@ -58,6 +58,7 @@ import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Receipt
 import androidx.compose.material.icons.rounded.Schedule
@@ -104,14 +105,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
@@ -131,6 +136,7 @@ import com.example.domain.model.MainTab
 import com.example.domain.model.ReportSection
 import com.example.ui.FinanceViewModel
 import com.example.ui.UiEvent
+import com.example.ui.components.AppFooter
 import com.example.ui.components.AppUpdateDialog
 import com.example.ui.components.CompactActionButton
 import com.example.ui.components.DecryptBackupDialog
@@ -153,15 +159,11 @@ import com.example.ui.screens.OtScreen
 import com.example.ui.screens.OverviewScreen
 import com.example.ui.screens.ReportsScreen
 import com.example.ui.strings.AppStrings
-import com.example.ui.theme.BordeauxNightBg
+import com.example.ui.theme.AppThemePalette
 import com.example.ui.theme.BurgundyDeep
-import com.example.ui.theme.BurgundyRich
-import com.example.ui.theme.ChampagneBright
-import com.example.ui.theme.ChampagneGoldAccent
-import com.example.ui.theme.ChampagnePeach
 import com.example.ui.theme.LocalFinanceColors
 import com.example.ui.theme.MyFinancesTheme
-import com.example.ui.theme.SilkBg
+import com.example.ui.theme.SlateBlue
 import com.example.ui.theme.telemetryMonoStyle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -185,6 +187,11 @@ class MainActivity : ComponentActivity() {
             }
             var isDarkTheme by remember {
                 mutableStateOf(themePrefs.getBoolean("dark_mode", false))
+            }
+            var themePalette by remember {
+                mutableStateOf(
+                    AppThemePalette.fromPrefKey(themePrefs.getString("theme_palette", null))
+                )
             }
             var heroCampFinishedForSession by remember { mutableStateOf(false) }
             var heroCampPlayKey by remember { mutableIntStateOf(0) }
@@ -234,7 +241,7 @@ class MainActivity : ComponentActivity() {
             val isBn = state.config.languageCode == "bn"
             val strings = remember(isBn) { AppStrings(isBn) }
 
-            MyFinancesTheme(darkTheme = isDarkTheme, isBengali = isBn) {
+            MyFinancesTheme(darkTheme = isDarkTheme, palette = themePalette, isBengali = isBn) {
                 val snackbarHostState = remember { SnackbarHostState() }
                 val scope = rememberCoroutineScope()
                 val updatePrefs = remember(context) {
@@ -427,7 +434,7 @@ class MainActivity : ComponentActivity() {
                         .fillMaxSize()
                         .background(bgColor)
                 ) {
-                    SalarixBackdrop(isDarkTheme = isDarkTheme)
+                    SalarixBackdrop(isDarkTheme = isDarkTheme, palette = themePalette)
                     val layoutInfo = remember(maxWidth) {
                         ScreenLayoutInfo(
                             isWide = maxWidth >= 600.dp,
@@ -457,6 +464,7 @@ class MainActivity : ComponentActivity() {
                                         config = state.config,
                                         strings = strings,
                                         isDarkTheme = isDarkTheme,
+                                        themePalette = themePalette,
                                         canOpenSetupMenu = state.config.onboardingCompleted,
                                         hasAvailableUpdate = updateStatus is UpdateCheckStatus.UpdateAvailable,
                                         onOpenProfileSetup = { showProfileDialog = true },
@@ -465,6 +473,10 @@ class MainActivity : ComponentActivity() {
                                         onOpenOtSetup = { showOtSetupDialog = true },
                                         onOpenReminders = { showReminderDialog = true },
                                         onOpenAppUpdates = { showAppUpdateDialog = true },
+                                        onSelectPalette = { next ->
+                                            themePalette = next
+                                            themePrefs.edit().putString("theme_palette", next.prefKey).apply()
+                                        },
                                         onToggleTheme = {
                                             val next = !isDarkTheme
                                             isDarkTheme = next
@@ -475,17 +487,28 @@ class MainActivity : ComponentActivity() {
                                 }
                             },
                             bottomBar = {
-                                if (state.isLoaded && state.config.onboardingCompleted && !isWide) {
-                                    BottomNavBar(
-                                        activeTab = activeTab,
-                                        strings = strings,
-                                        onSelectTab = { tab ->
-                                            when (tab) {
-                                                MainTab.MONTH -> viewModel.openRunningMonth(MainTab.MONTH)
-                                                MainTab.EXPENSES -> viewModel.openRunningMonth(MainTab.EXPENSES)
-                                                else -> viewModel.selectTab(tab)
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .navigationBarsPadding(),
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    if (state.isLoaded && state.config.onboardingCompleted && !isWide) {
+                                        BottomNavBar(
+                                            activeTab = activeTab,
+                                            strings = strings,
+                                            onSelectTab = { tab ->
+                                                when (tab) {
+                                                    MainTab.MONTH -> viewModel.openRunningMonth(MainTab.MONTH)
+                                                    MainTab.EXPENSES -> viewModel.openRunningMonth(MainTab.EXPENSES)
+                                                    else -> viewModel.selectTab(tab)
+                                                }
                                             }
-                                        }
+                                        )
+                                    }
+                                    AppFooter(
+                                        copyrightText = strings.copyrightNotice,
+                                        modifier = Modifier.padding(top = 0.dp, bottom = 3.dp)
                                     )
                                 }
                             }
@@ -553,7 +576,6 @@ class MainActivity : ComponentActivity() {
                                                 MainTab.OVERVIEW -> OverviewScreen(
                                                     state = state,
                                                     strings = strings,
-                                                    updateStatus = updateStatus,
                                                     onOpenSalaryTab = {
                                                         val targetId = selectedMonthId.ifEmpty {
                                                             state.months.lastOrNull()?.record?.monthId ?: ""
@@ -586,8 +608,6 @@ class MainActivity : ComponentActivity() {
                                                         }
                                                     },
                                                     onExportCsvClick = { exportCsvLauncher.launch("salarix.csv") },
-                                                    onOpenRemindersClick = { showReminderDialog = true },
-                                                    onCheckUpdatesClick = { showAppUpdateDialog = true },
                                                     onResetData = { viewModel.resetAllData() },
                                                     showHeroCampOverlay = !heroCampFinishedForSession,
                                                     heroCampPlayKey = heroCampPlayKey,
@@ -652,9 +672,9 @@ class MainActivity : ComponentActivity() {
                                                     state = state,
                                                     selectedMonthId = selectedMonthId,
                                                     strings = strings,
-                                                    onBack = { viewModel.navigateBackFromExpenses() },
                                                     onSelectMonth = { mId -> viewModel.openExpenses(mId) },
                                                     onAddNextMonth = { viewModel.addNextMonth(MainTab.EXPENSES) },
+                                                    onDeleteMonth = { mId -> viewModel.deleteMonth(mId) },
                                                     onOpenExpensesReport = { viewModel.openReports(ReportSection.EXPENSES) },
                                                     onSaveFixedExpenses = { mId, r, w, e, g, i, f, med, sh ->
                                                         viewModel.saveMonthFixedExpenses(mId, r, w, e, g, i, f, med, sh)
@@ -900,6 +920,7 @@ private fun ScaffoldTopHeader(
     config: UserConfigEntity,
     strings: AppStrings,
     isDarkTheme: Boolean,
+    themePalette: AppThemePalette,
     canOpenSetupMenu: Boolean,
     hasAvailableUpdate: Boolean,
     onOpenProfileSetup: () -> Unit,
@@ -908,6 +929,7 @@ private fun ScaffoldTopHeader(
     onOpenOtSetup: () -> Unit,
     onOpenReminders: () -> Unit,
     onOpenAppUpdates: () -> Unit,
+    onSelectPalette: (AppThemePalette) -> Unit,
     onToggleTheme: () -> Unit,
     onToggleLanguage: () -> Unit
 ) {
@@ -959,13 +981,13 @@ private fun ScaffoldTopHeader(
                                 .size(40.dp)
                                 .softRoundedShadow(
                                     cornerRadius = 13.dp,
-                                    color = BurgundyDeep,
+                                    color = ext.burgundy,
                                     elevation = 4.dp,
                                     maxAlpha = if (ext.isDark) 0.28f else 0.11f,
                                     offsetY = 1.5.dp
                                 )
                                 .clip(RoundedCornerShape(13.dp))
-                                .border(0.9.dp, ChampagneBright.copy(alpha = 0.45f), RoundedCornerShape(13.dp)),
+                                .border(0.9.dp, ext.heroText.copy(alpha = 0.45f), RoundedCornerShape(13.dp)),
                             contentAlignment = Alignment.Center
                         ) {
                             Image(
@@ -981,14 +1003,14 @@ private fun ScaffoldTopHeader(
                                     .size(17.dp)
                                     .align(Alignment.BottomEnd)
                                     .clip(CircleShape)
-                                    .background(ChampagnePeach)
+                                    .background(ext.champagne)
                                     .border(0.8.dp, Color.White.copy(alpha = 0.7f), CircleShape),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.KeyboardArrowDown,
                                     contentDescription = strings.profileSetup,
-                                    tint = BurgundyDeep,
+                                    tint = ext.burgundy,
                                     modifier = Modifier.size(13.dp)
                                 )
                             }
@@ -1121,7 +1143,85 @@ private fun ScaffoldTopHeader(
                     }
                 }
             }
-            Spacer(modifier = Modifier.width(2.dp))
+            var paletteMenuExpanded by remember { mutableStateOf(false) }
+            Box {
+                IconButton(
+                    onClick = { paletteMenuExpanded = true },
+                    modifier = Modifier
+                        .size(48.dp)
+                        .testTag("theme_palette_button")
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .softRoundedShadow(
+                                cornerRadius = 999.dp,
+                                color = ext.glassShadowSpot,
+                                elevation = 3.dp,
+                                maxAlpha = if (ext.isDark) 0.22f else 0.06f,
+                                offsetY = 1.5.dp
+                            )
+                            .clip(CircleShape)
+                            .background(ext.glassInputBg)
+                            .border(0.9.dp, softGlassRimBrush(ext.isDark), CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Palette,
+                            contentDescription = strings.themeStyleLabel,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(19.dp)
+                        )
+                    }
+                }
+                DropdownMenu(
+                    expanded = paletteMenuExpanded,
+                    onDismissRequest = { paletteMenuExpanded = false },
+                    shape = RoundedCornerShape(18.dp),
+                    containerColor = ext.glassDialogBg,
+                    shadowElevation = 0.dp,
+                    border = BorderStroke(1.dp, softGlassRimBrush(ext.isDark))
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .width(176.dp)
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            text = strings.themeStyleLabel,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = ext.mutedText,
+                            modifier = Modifier.padding(horizontal = 2.dp)
+                        )
+                        ThemePaletteChip(
+                            label = strings.themeBurgundy,
+                            swatch = BurgundyDeep,
+                            selected = themePalette == AppThemePalette.BURGUNDY,
+                            onClick = {
+                                onSelectPalette(AppThemePalette.BURGUNDY)
+                                paletteMenuExpanded = false
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("palette_burgundy_chip")
+                        )
+                        ThemePaletteChip(
+                            label = strings.themeSlateBlue,
+                            swatch = SlateBlue,
+                            selected = themePalette == AppThemePalette.SLATE_BLUE,
+                            onClick = {
+                                onSelectPalette(AppThemePalette.SLATE_BLUE)
+                                paletteMenuExpanded = false
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("palette_slate_blue_chip")
+                        )
+                    }
+                }
+            }
             IconButton(
                 onClick = onToggleTheme,
                 modifier = Modifier
@@ -1183,74 +1283,107 @@ private fun BottomNavBar(
         Triple(MainTab.EXPENSES, Icons.Rounded.Receipt, strings.navExpenses),
         Triple(MainTab.REPORTS, Icons.Rounded.Assessment, strings.navReports)
     )
-    val activeBg = if (ext.isDark) {
-        BurgundyRich.copy(alpha = 0.58f)
-    } else {
-        ChampagnePeach.copy(alpha = 0.58f)
-    }
+    val activeBg = ext.navActiveBg
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .navigationBarsPadding()
-            .padding(horizontal = 8.dp, vertical = 5.dp),
+            .padding(horizontal = 10.dp, vertical = 3.dp),
         contentAlignment = Alignment.Center
     ) {
-        Row(
+        Layout(
             modifier = Modifier
                 .widthIn(max = 580.dp)
                 .fillMaxWidth()
                 .softRoundedShadow(
-                    cornerRadius = 26.dp,
+                    cornerRadius = 24.dp,
                     color = ext.glassShadowSpot,
-                    elevation = 8.dp,
+                    elevation = 7.dp,
                     maxAlpha = if (ext.isDark) 0.28f else 0.08f,
-                    offsetY = 3.dp
+                    offsetY = 2.5.dp
                 )
                 .clip(dockShape)
                 .background(softGlassCardBrush(ext.isDark))
                 .border(0.85.dp, softGlassRimBrush(ext.isDark), dockShape)
-                .padding(horizontal = 4.dp, vertical = 5.dp),
-            horizontalArrangement = Arrangement.spacedBy(1.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            items.forEach { (tab, icon, label) ->
-                val selected = activeTab == tab
-                val contentColor = if (selected) {
-                    if (ext.isDark) ChampagneBright else BurgundyDeep
-                } else {
-                    ext.mutedText
+                .padding(horizontal = 8.dp, vertical = 5.dp),
+            content = {
+                items.forEach { (tab, icon, label) ->
+                    val selected = activeTab == tab
+                    val contentColor = if (selected) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        ext.mutedText
+                    }
+                    val itemShape = RoundedCornerShape(16.dp)
+                    Column(
+                        modifier = Modifier
+                            .height(48.dp)
+                            .clip(itemShape)
+                            .background(if (selected) activeBg else Color.Transparent)
+                            .clickable { onSelectTab(tab) }
+                            .padding(horizontal = if (isNarrow) 5.dp else 7.dp, vertical = 4.dp)
+                            .testTag("bottom_nav_${tab.name.lowercase()}"),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = label,
+                            tint = contentColor,
+                            modifier = Modifier.size(19.dp)
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontSize = if (isNarrow) 8.5.sp else 9.5.sp,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                            color = contentColor,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
-                val itemShape = RoundedCornerShape(20.dp)
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(48.dp)
-                        .clip(itemShape)
-                        .background(if (selected) activeBg else Color.Transparent)
-                        .clickable { onSelectTab(tab) }
-                        .padding(horizontal = 1.dp, vertical = 4.dp)
-                        .testTag("bottom_nav_${tab.name.lowercase()}"),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = label,
-                        tint = contentColor,
-                        modifier = Modifier.size(19.dp)
+            }
+        ) { measurables, constraints ->
+            val count = measurables.size
+            val maxW = constraints.maxWidth
+            val minItemH = constraints.minHeight
+            val loose = Constraints(
+                minWidth = 0,
+                maxWidth = maxW,
+                minHeight = minItemH,
+                maxHeight = constraints.maxHeight
+            )
+            val naturalPlaceables = measurables.map { it.measure(loose) }
+            val totalNaturalW = naturalPlaceables.sumOf { it.width }
+            val placeables = if (totalNaturalW <= maxW || count == 0) {
+                naturalPlaceables
+            } else {
+                // Gracefully clamp overly wide labels proportionally on extra-narrow phones
+                val maxEach = (maxW / count).coerceAtLeast(1)
+                measurables.map {
+                    it.measure(
+                        Constraints(
+                            minWidth = 0,
+                            maxWidth = maxEach,
+                            minHeight = minItemH,
+                            maxHeight = constraints.maxHeight
+                        )
                     )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontSize = if (isNarrow) 8.5.sp else 9.5.sp,
-                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                        color = contentColor,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                }
+            }
+            val height = placeables.maxOfOrNull { it.height } ?: minItemH
+            val totalW = placeables.sumOf { it.width }
+            val gap = if (count > 1) ((maxW - totalW).coerceAtLeast(0)) / (count - 1).toFloat() else 0f
+
+            layout(maxW, height) {
+                var x = 0f
+                placeables.forEach { p ->
+                    val y = (height - p.height) / 2
+                    p.placeRelative(kotlin.math.round(x).toInt(), y)
+                    x += p.width + gap
                 }
             }
         }
@@ -1267,7 +1400,7 @@ private fun SideNavRail(
     val railColors = NavigationRailItemDefaults.colors(
         selectedIconColor = MaterialTheme.colorScheme.primary,
         selectedTextColor = MaterialTheme.colorScheme.primary,
-        indicatorColor = if (ext.isDark) BurgundyRich.copy(alpha = 0.68f) else ChampagnePeach.copy(alpha = 0.62f),
+        indicatorColor = ext.navActiveBg,
         unselectedIconColor = ext.mutedText,
         unselectedTextColor = ext.mutedText
     )
@@ -1460,29 +1593,76 @@ private fun readBoundedTextFromUri(
     }
 }
 
-private val LightBackdropVeilBrush = Brush.verticalGradient(
-    colors = listOf(
-        SilkBg.copy(alpha = 0.42f),
-        SilkBg.copy(alpha = 0.28f),
-        SilkBg.copy(alpha = 0.42f)
-    )
-)
-
-private val DarkBackdropVeilBrush = Brush.verticalGradient(
-    colors = listOf(
-        BordeauxNightBg.copy(alpha = 0.46f),
-        BordeauxNightBg.copy(alpha = 0.30f),
-        BordeauxNightBg.copy(alpha = 0.48f)
-    )
-)
+@Composable
+private fun ThemePaletteChip(
+    label: String,
+    swatch: Color,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val ext = LocalFinanceColors.current
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(10.dp),
+        color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else ext.glassInputBg,
+        border = BorderStroke(
+            width = if (selected) 1.2.dp else 0.8.dp,
+            color = if (selected) MaterialTheme.colorScheme.primary else ext.border.copy(alpha = 0.65f)
+        ),
+        modifier = modifier.height(34.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(11.dp)
+                    .clip(CircleShape)
+                    .background(swatch)
+                    .border(0.7.dp, Color.White.copy(alpha = 0.7f), CircleShape)
+            )
+            Spacer(modifier = Modifier.width(5.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
 
 @Composable
-private fun SalarixBackdrop(isDarkTheme: Boolean) {
+private fun SalarixBackdrop(
+    isDarkTheme: Boolean,
+    palette: AppThemePalette
+) {
+    val ext = LocalFinanceColors.current
+    val veilBrush = remember(ext.backdropVeilTop, ext.backdropVeilMid, ext.backdropVeilBottom) {
+        Brush.verticalGradient(
+            colors = listOf(ext.backdropVeilTop, ext.backdropVeilMid, ext.backdropVeilBottom)
+        )
+    }
     Crossfade(
-        targetState = isDarkTheme,
+        targetState = isDarkTheme to palette,
         animationSpec = tween(durationMillis = 320),
         label = "salarix_backdrop"
-    ) { dark ->
+    ) { (dark, pal) ->
+        val colorFilter = remember(pal) {
+            if (pal == AppThemePalette.SLATE_BLUE) {
+                ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0.06f) })
+            } else {
+                null
+            }
+        }
         Box(modifier = Modifier.fillMaxSize()) {
             Image(
                 painter = painterResource(
@@ -1490,12 +1670,13 @@ private fun SalarixBackdrop(isDarkTheme: Boolean) {
                 ),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
+                colorFilter = colorFilter,
                 modifier = Modifier.fillMaxSize()
             )
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(if (dark) DarkBackdropVeilBrush else LightBackdropVeilBrush)
+                    .background(veilBrush)
             )
         }
     }

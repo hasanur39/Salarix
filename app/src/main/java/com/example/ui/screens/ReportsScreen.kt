@@ -99,7 +99,6 @@ import com.example.domain.model.MonthComputed
 import com.example.domain.model.OtComputed
 import com.example.domain.model.ReportSection
 import com.example.ui.components.AdaptiveTwoColumn
-import com.example.ui.components.AppFooter
 import com.example.ui.components.AutoFitAmountText
 import com.example.ui.components.CardSectionHeader
 import com.example.ui.components.CompactActionButton
@@ -122,12 +121,7 @@ import com.example.ui.components.softGlassRimBrush
 import com.example.ui.components.softInnerGlassBrush
 import com.example.ui.components.softRoundedShadow
 import com.example.ui.strings.AppStrings
-import com.example.ui.theme.BurgundyDeep
-import com.example.ui.theme.BurgundyMid
-import com.example.ui.theme.BurgundyRich
-import com.example.ui.theme.ChampagnePeach
 import com.example.ui.theme.LocalFinanceColors
-import com.example.ui.theme.RoseTerracotta
 import java.util.Calendar
 import java.util.Locale
 import kotlin.math.abs
@@ -435,9 +429,6 @@ fun ReportsScreen(
                 }
             }
 
-            item(key = "reports_footer", contentType = "footer") {
-                AppFooter(copyrightText = strings.copyrightNotice)
-            }
         }
     }
 
@@ -887,11 +878,11 @@ private fun LazyListScope.monthsReportItems(
                     Spacer(modifier = Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         ReportLegendDot(
-                            color = if (ext.isDark) RoseTerracotta else BurgundyDeep,
+                            color = if (ext.isDark) ext.terracotta else ext.burgundy,
                             label = strings.monthlySalary
                         )
                         ReportLegendDot(
-                            color = if (ext.isDark) ChampagnePeach else RoseTerracotta,
+                            color = if (ext.isDark) ext.champagne else ext.terracotta,
                             label = strings.expenses
                         )
                     }
@@ -1575,13 +1566,13 @@ private fun LazyListScope.otReportItems(
                                 Modifier
                                     .size(10.dp)
                                     .clip(RoundedCornerShape(3.dp))
-                                    .background(if (ext.isDark) BurgundyRich else BurgundyMid)
+                                    .background(if (ext.isDark) ext.burgundyRich else ext.burgundy)
                             )
                             Spacer(Modifier.width(6.dp))
                             Text(strings.noTiffin, style = MaterialTheme.typography.bodySmall, color = ext.mutedText)
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.size(10.dp).clip(RoundedCornerShape(3.dp)).background(ChampagnePeach))
+                            Box(Modifier.size(10.dp).clip(RoundedCornerShape(3.dp)).background(ext.champagne))
                             Spacer(Modifier.width(6.dp))
                             Text(strings.tiffinDay, style = MaterialTheme.typography.bodySmall, color = ext.mutedText)
                         }
@@ -2174,7 +2165,7 @@ private fun MonthLoansTableCard(
                         ) {
                             LinearProgressIndicator(
                                 progress = { item.progressFraction },
-                                color = if (ext.isDark) ext.champagne else BurgundyDeep,
+                                color = if (ext.isDark) ext.champagne else ext.burgundy,
                                 trackColor = ext.border,
                                 modifier = Modifier
                                     .fillMaxWidth()

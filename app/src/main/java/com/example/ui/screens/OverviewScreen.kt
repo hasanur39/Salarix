@@ -7,8 +7,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -34,20 +32,17 @@ import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Handshake
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material.icons.rounded.Receipt
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material.icons.rounded.SystemUpdateAlt
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -69,12 +64,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.data.update.UpdateCheckStatus
 import com.example.domain.FinanceCalculator
 import com.example.domain.model.FinanceDashboardState
 import com.example.domain.model.ReportSection
 import com.example.ui.components.AdaptiveTwoColumn
-import com.example.ui.components.AppFooter
 import com.example.ui.components.AutoFitAmountText
 import com.example.ui.components.CardSectionHeader
 import com.example.ui.components.CompactActionButton
@@ -89,23 +82,17 @@ import com.example.ui.components.SavingsRingGauge
 import com.example.ui.components.SilkGradientButton
 import com.example.ui.components.WarmCard
 import com.example.ui.strings.AppStrings
-import com.example.ui.theme.BurgundyDeep
-import com.example.ui.theme.ChampagneGoldAccent
-import com.example.ui.theme.ChampagnePeach
 import com.example.ui.theme.LocalFinanceColors
-import com.example.ui.theme.RoseTerracotta
 import com.example.ui.theme.telemetryMonoStyle
 import java.util.Calendar
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun OverviewScreen(
     state: FinanceDashboardState,
     strings: AppStrings,
-    updateStatus: UpdateCheckStatus = UpdateCheckStatus.Idle,
     onOpenSalaryTab: () -> Unit,
     onOpenExpenses: () -> Unit,
     onOpenOt: () -> Unit,
@@ -116,8 +103,6 @@ fun OverviewScreen(
     onRestoreFileClick: () -> Unit,
     onRestoreText: (String) -> Unit,
     onExportCsvClick: () -> Unit,
-    onOpenRemindersClick: () -> Unit = {},
-    onCheckUpdatesClick: () -> Unit = {},
     onResetData: () -> Unit,
     modifier: Modifier = Modifier,
     onSelectMonth: (String) -> Unit = onAddMonth,
@@ -460,8 +445,8 @@ fun OverviewScreen(
                             CardSectionHeader(
                                 icon = Icons.Rounded.Handshake,
                                 title = strings.loans,
-                                iconTint = BurgundyDeep,
-                                iconContainerColor = ChampagnePeach.copy(alpha = 0.72f),
+                                iconTint = ext.burgundy,
+                                iconContainerColor = ext.champagne.copy(alpha = if (ext.isDark) 0.25f else 0.72f),
                                 trailing = {
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
@@ -538,7 +523,7 @@ fun OverviewScreen(
                                             Modifier
                                                 .size(7.dp)
                                                 .clip(CircleShape)
-                                                .background(if (ext.isDark) ChampagneGoldAccent else BurgundyDeep)
+                                                .background(if (ext.isDark) ext.heroAccent else ext.burgundy)
                                         )
                                         Text(strings.income, style = MaterialTheme.typography.labelSmall, color = ext.mutedText)
                                     }
@@ -547,7 +532,7 @@ fun OverviewScreen(
                                             Modifier
                                                 .size(7.dp)
                                                 .clip(CircleShape)
-                                                .background(if (ext.isDark) RoseTerracotta else ChampagnePeach)
+                                                .background(if (ext.isDark) ext.terracotta else ext.champagne)
                                         )
                                         Text(strings.expenses, style = MaterialTheme.typography.labelSmall, color = ext.mutedText)
                                     }
@@ -587,50 +572,68 @@ fun OverviewScreen(
                             )
                         }
                     )
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(0.dp)
                     ) {
-                        CompactActionButton(
-                            text = "${strings.reportMonthsTab} ($monthsCountText)",
-                            icon = Icons.Rounded.Payments,
-                            onClick = { onOpenReports(ReportSection.MONTHS) },
-                            containerColor = ext.glassInputBg,
-                            contentColor = MaterialTheme.colorScheme.primary,
-                            borderColor = ext.border.copy(alpha = 0.72f),
-                            shape = RoundedCornerShape(999.dp),
-                            visualHeight = 30.dp
-                        )
-                        CompactActionButton(
-                            text = strings.reportExpensesTab,
-                            icon = Icons.Rounded.Receipt,
-                            onClick = { onOpenReports(ReportSection.EXPENSES) },
-                            containerColor = ext.glassInputBg,
-                            contentColor = MaterialTheme.colorScheme.primary,
-                            borderColor = ext.border.copy(alpha = 0.72f),
-                            shape = RoundedCornerShape(999.dp),
-                            visualHeight = 30.dp
-                        )
-                        CompactActionButton(
-                            text = "${strings.reportOtTab} ($otCountText)",
-                            icon = Icons.Rounded.Schedule,
-                            onClick = { onOpenReports(ReportSection.OT) },
-                            containerColor = ext.glassInputBg,
-                            contentColor = MaterialTheme.colorScheme.primary,
-                            borderColor = ext.border.copy(alpha = 0.72f),
-                            shape = RoundedCornerShape(999.dp),
-                            visualHeight = 30.dp
-                        )
-                        CompactActionButton(
-                            text = "${strings.reportLoansTab} ($loansCountText)",
-                            icon = Icons.Rounded.Handshake,
-                            onClick = { onOpenReports(ReportSection.LOANS) },
-                            containerColor = ext.glassInputBg,
-                            contentColor = MaterialTheme.colorScheme.primary,
-                            borderColor = ext.border.copy(alpha = 0.72f),
-                            shape = RoundedCornerShape(999.dp),
-                            visualHeight = 30.dp
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            CompactActionButton(
+                                text = "${strings.reportMonthsTab} ($monthsCountText)",
+                                icon = Icons.Rounded.Payments,
+                                onClick = { onOpenReports(ReportSection.MONTHS) },
+                                containerColor = ext.glassInputBg,
+                                contentColor = MaterialTheme.colorScheme.primary,
+                                borderColor = ext.border.copy(alpha = 0.72f),
+                                shape = RoundedCornerShape(10.dp),
+                                visualHeight = 32.dp,
+                                fillWidth = true,
+                                modifier = Modifier.weight(1f)
+                            )
+                            CompactActionButton(
+                                text = strings.reportExpensesTab,
+                                icon = Icons.Rounded.Receipt,
+                                onClick = { onOpenReports(ReportSection.EXPENSES) },
+                                containerColor = ext.glassInputBg,
+                                contentColor = MaterialTheme.colorScheme.primary,
+                                borderColor = ext.border.copy(alpha = 0.72f),
+                                shape = RoundedCornerShape(10.dp),
+                                visualHeight = 32.dp,
+                                fillWidth = true,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            CompactActionButton(
+                                text = "${strings.reportOtTab} ($otCountText)",
+                                icon = Icons.Rounded.Schedule,
+                                onClick = { onOpenReports(ReportSection.OT) },
+                                containerColor = ext.glassInputBg,
+                                contentColor = MaterialTheme.colorScheme.primary,
+                                borderColor = ext.border.copy(alpha = 0.72f),
+                                shape = RoundedCornerShape(10.dp),
+                                visualHeight = 32.dp,
+                                fillWidth = true,
+                                modifier = Modifier.weight(1f)
+                            )
+                            CompactActionButton(
+                                text = "${strings.reportLoansTab} ($loansCountText)",
+                                icon = Icons.Rounded.Handshake,
+                                onClick = { onOpenReports(ReportSection.LOANS) },
+                                containerColor = ext.glassInputBg,
+                                contentColor = MaterialTheme.colorScheme.primary,
+                                borderColor = ext.border.copy(alpha = 0.72f),
+                                shape = RoundedCornerShape(10.dp),
+                                visualHeight = 32.dp,
+                                fillWidth = true,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
                     }
                 }
             }
@@ -748,90 +751,7 @@ fun OverviewScreen(
                                 .testTag("reset_data_button")
                         )
                     }
-                    Spacer(modifier = Modifier.height(2.dp))
-                    val available = updateStatus as? UpdateCheckStatus.UpdateAvailable
-                    HorizontalDivider(color = ext.border.copy(alpha = 0.4f))
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
-                            .clickable(onClick = onOpenRemindersClick)
-                            .padding(vertical = 10.dp, horizontal = 4.dp)
-                            .testTag("overview_reminders_button"),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.NotificationsActive,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Text(
-                                text = strings.remindersTitle,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                fontWeight = FontWeight.Medium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                        Text(
-                            text = "›",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = ext.mutedText
-                        )
-                    }
-                    HorizontalDivider(color = ext.border.copy(alpha = 0.35f))
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
-                            .clickable(onClick = onCheckUpdatesClick)
-                            .padding(vertical = 8.dp, horizontal = 4.dp)
-                            .testTag("overview_update_button"),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Rounded.SystemUpdateAlt,
-                                contentDescription = null,
-                                tint = if (available != null) ext.positive else MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Text(
-                                text = if (available != null) {
-                                    "${strings.updateAvailableTitle} · ${available.release.tagName}"
-                                } else {
-                                    strings.checkForUpdates
-                                },
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = if (available != null) ext.positive else MaterialTheme.colorScheme.onSurface,
-                                fontWeight = FontWeight.Medium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                        Text(
-                            text = "›",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = ext.mutedText
-                        )
-                    }
                 }
-            }
-
-            item(key = "ov_footer", contentType = "footer") {
-                AppFooter(copyrightText = strings.copyrightNotice)
             }
         }
     }

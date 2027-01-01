@@ -63,7 +63,6 @@ import com.example.data.local.entity.OtEntryEntity
 import com.example.domain.FinanceCalculator
 import com.example.domain.model.EditOtRequest
 import com.example.domain.model.FinanceDashboardState
-import com.example.ui.components.AppFooter
 import com.example.ui.components.AutoFitAmountText
 import com.example.ui.components.CardSectionHeader
 import com.example.ui.components.CompactActionButton
@@ -629,9 +628,6 @@ fun OtScreen(
                 }
             }
 
-            item(key = "ot_footer", contentType = "footer") {
-                AppFooter(copyrightText = strings.copyrightNotice)
-            }
         }
     }
 }

@@ -73,7 +73,6 @@ import com.example.domain.FinanceCalculator
 import com.example.domain.model.EditLoanRequest
 import com.example.domain.model.FinanceDashboardState
 import com.example.domain.model.LoanComputed
-import com.example.ui.components.AppFooter
 import com.example.ui.components.AutoFitAmountText
 import com.example.ui.components.CardSectionHeader
 import com.example.ui.components.CompactActionButton
@@ -91,8 +90,6 @@ import com.example.ui.components.softGlassRimBrush
 import com.example.ui.components.softInnerGlassBrush
 import com.example.ui.components.softRoundedShadow
 import com.example.ui.strings.AppStrings
-import com.example.ui.theme.BurgundyDeep
-import com.example.ui.theme.ChampagnePeach
 import com.example.ui.theme.LocalFinanceColors
 import com.example.ui.theme.telemetryMonoStyle
 import kotlinx.coroutines.launch
@@ -569,9 +566,6 @@ fun LoansScreen(
                 }
             }
 
-            item(key = "loans_footer", contentType = "footer") {
-                AppFooter(copyrightText = strings.copyrightNotice)
-            }
         }
     }
 
@@ -738,8 +732,8 @@ private fun LoanCardItem(
                         if (dDays != null && dDays <= 7) {
                             LoanAlertPill(
                                 text = strings.dueInDaysLabel(dDays),
-                                bg = if (dDays < 0) ext.negativeContainer else ChampagnePeach.copy(alpha = 0.72f),
-                                fg = if (dDays < 0) ext.negative else BurgundyDeep
+                                bg = if (dDays < 0) ext.negativeContainer else ext.champagne.copy(alpha = if (ext.isDark) 0.25f else 0.72f),
+                                fg = if (dDays < 0) ext.negative else ext.burgundy
                             )
                         }
                     }
