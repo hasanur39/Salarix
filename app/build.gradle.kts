@@ -19,8 +19,8 @@ android {
     applicationId = "com.aistudio.myfinances.kmpqvx"
     minSdk = 24
     targetSdk = 36
-    versionCode = ciVersionCode ?: 1
-    versionName = ciVersionName ?: "1.0"
+    versionCode = ciVersionCode ?: 2
+    versionName = ciVersionName ?: "1.1"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

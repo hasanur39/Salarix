@@ -21,7 +21,7 @@ import java.util.TimeZone
 
 @JsonClass(generateAdapter = true)
 data class NativeBackupDto(
-    val formatVersion: Int = 2,
+    val formatVersion: Int = 3,
     val profile: BackupProfileDto,
     val salary: BackupSalaryDto,
     val months: List<BackupMonthDto>,
@@ -233,7 +233,7 @@ object BackupManager {
     fun exportToJson(snapshot: DatabaseSnapshot): String {
         val c = snapshot.config
         val dto = NativeBackupDto(
-            formatVersion = 2,
+            formatVersion = 3,
             profile = BackupProfileDto(
                 name = c.name,
                 employeeId = c.employeeId,

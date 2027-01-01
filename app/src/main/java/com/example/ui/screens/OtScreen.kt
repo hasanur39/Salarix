@@ -158,8 +158,9 @@ fun OtScreen(
         onClearEditing()
     }
 
-    val summary = remember(state.otEntries, cfg.otRate) {
-        val entries = state.otEntries
+    val runningMonthId = remember { FinanceCalculator.currentMonthId() }
+    val summary = remember(state.otEntries, cfg.otRate, runningMonthId) {
+        val entries = state.otEntries.filter { it.entry.date.startsWith("$runningMonthId-") }
         val absCount = entries.count { it.entry.isAbsent }
         val totalHours = entries.sumOf { it.totalHours }
         val totalOtPay = totalHours * cfg.otRate
@@ -191,10 +192,10 @@ fun OtScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             item(key = "ot_hero", contentType = "hero") {
-                val countStr = if (isBn) FinanceCalculator.toBanglaDigits(summary.count.toString()) else summary.count.toString()
+                val totalCountStr = if (isBn) FinanceCalculator.toBanglaDigits(state.otEntries.size.toString()) else state.otEntries.size.toString()
                 val absStr = if (isBn) FinanceCalculator.toBanglaDigits(summary.absCount.toString()) else summary.absCount.toString()
                 EspressoHeroCard(
-                    kicker = "${strings.otAccount} · ${strings.allTime}",
+                    kicker = "${strings.monthLabel(runningMonthId)} · ${strings.otAccount}",
                     amountText = FinanceCalculator.formatTaka(summary.grandTotal, isBn),
                     isNegative = false,
                     pillText = "${strings.daysCountLabel(summary.count)} · ${strings.hoursUnit(summary.totalHours)}" + if (summary.absCount > 0) " · 🚫 $absStr" else ""
@@ -205,7 +206,7 @@ fun OtScreen(
                 }
                 Spacer(modifier = Modifier.height(2.dp))
                 CompactActionButton(
-                    text = "${strings.viewOtReport} ($countStr) ›",
+                    text = "${strings.viewOtReport} ($totalCountStr) ›",
                     icon = Icons.Rounded.Assessment,
                     onClick = onOpenOtReport,
                     containerColor = ext.glassInputBg,

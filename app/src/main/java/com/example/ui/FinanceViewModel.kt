@@ -96,7 +96,9 @@ class FinanceViewModel(private val repository: FinanceRepository) : ViewModel() 
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
-            repository.ensureSeeded(FinanceCalculator.currentMonthId())
+            val runningMonthId = FinanceCalculator.currentMonthId()
+            repository.ensureSeeded(runningMonthId)
+            repository.ensureMonthExists(runningMonthId)
         }
     }
 
@@ -196,6 +198,27 @@ class FinanceViewModel(private val repository: FinanceRepository) : ViewModel() 
                 _selectedMonthId.value = monthId
                 _activeTab.value = targetTab
             }
+        }
+    }
+
+    fun openRunningMonth(targetTab: MainTab) {
+        val runningMonthId = FinanceCalculator.currentMonthId()
+        val exists = dashboardState.value.months.any { it.record.monthId == runningMonthId }
+        if (exists) {
+            _selectedMonthId.value = runningMonthId
+            if (targetTab != MainTab.EXPENSES) {
+                previousTabBeforeExpenses = targetTab
+            } else if (_activeTab.value != MainTab.EXPENSES) {
+                previousTabBeforeExpenses = _activeTab.value
+            }
+            _activeTab.value = targetTab
+        } else {
+            if (targetTab == MainTab.EXPENSES && _activeTab.value != MainTab.EXPENSES) {
+                previousTabBeforeExpenses = _activeTab.value
+            } else if (targetTab != MainTab.EXPENSES) {
+                previousTabBeforeExpenses = targetTab
+            }
+            addOrOpenMonth(runningMonthId, targetTab = targetTab)
         }
     }
 

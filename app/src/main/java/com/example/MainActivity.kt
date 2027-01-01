@@ -481,18 +481,8 @@ class MainActivity : ComponentActivity() {
                                         strings = strings,
                                         onSelectTab = { tab ->
                                             when (tab) {
-                                                MainTab.MONTH -> {
-                                                    val targetId = selectedMonthId.ifEmpty {
-                                                        state.months.lastOrNull()?.record?.monthId ?: ""
-                                                    }
-                                                    if (targetId.isNotEmpty()) viewModel.openMonth(targetId)
-                                                }
-                                                MainTab.EXPENSES -> {
-                                                    val targetId = selectedMonthId.ifEmpty {
-                                                        state.months.lastOrNull()?.record?.monthId ?: ""
-                                                    }
-                                                    viewModel.openExpenses(targetId.ifEmpty { null })
-                                                }
+                                                MainTab.MONTH -> viewModel.openRunningMonth(MainTab.MONTH)
+                                                MainTab.EXPENSES -> viewModel.openRunningMonth(MainTab.EXPENSES)
                                                 else -> viewModel.selectTab(tab)
                                             }
                                         }
@@ -545,18 +535,8 @@ class MainActivity : ComponentActivity() {
                                             strings = strings,
                                             onSelectTab = { tab ->
                                                 when (tab) {
-                                                    MainTab.MONTH -> {
-                                                        val targetId = selectedMonthId.ifEmpty {
-                                                            state.months.lastOrNull()?.record?.monthId ?: ""
-                                                        }
-                                                        if (targetId.isNotEmpty()) viewModel.openMonth(targetId)
-                                                    }
-                                                    MainTab.EXPENSES -> {
-                                                        val targetId = selectedMonthId.ifEmpty {
-                                                            state.months.lastOrNull()?.record?.monthId ?: ""
-                                                        }
-                                                        viewModel.openExpenses(targetId.ifEmpty { null })
-                                                    }
+                                                    MainTab.MONTH -> viewModel.openRunningMonth(MainTab.MONTH)
+                                                    MainTab.EXPENSES -> viewModel.openRunningMonth(MainTab.EXPENSES)
                                                     else -> viewModel.selectTab(tab)
                                                 }
                                             }

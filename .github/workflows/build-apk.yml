@@ -88,13 +88,13 @@ jobs:
           VER_CODE: ${{ github.run_number }}
         run: |
           NEXT_CODE=$((VER_CODE + 1))
-          VER_NAME="1.0.${VER_CODE}"
+          VER_NAME="1.1.${VER_CODE}"
           if command -v gradle >/dev/null 2>&1; then
-            gradle :app:testDebugUnitTest --tests "com.example.FinanceUnitTest" --tests "com.example.ExampleUnitTest" --tests "com.example.SecurityCryptoUnitTest"
+            gradle :app:testDebugUnitTest --tests "com.example.FinanceUnitTest" --tests "com.example.ExampleUnitTest" --tests "com.example.SecurityCryptoUnitTest" --tests "com.example.AppUpdateUnitTest"
             gradle :app:assembleDebug -PversionCode="$NEXT_CODE" -PversionName="$VER_NAME"
           elif [ -f ./gradlew ] && [ -f ./gradle/wrapper/gradle-wrapper.jar ]; then
             chmod +x ./gradlew
-            ./gradlew :app:testDebugUnitTest --tests "com.example.FinanceUnitTest" --tests "com.example.ExampleUnitTest" --tests "com.example.SecurityCryptoUnitTest"
+            ./gradlew :app:testDebugUnitTest --tests "com.example.FinanceUnitTest" --tests "com.example.ExampleUnitTest" --tests "com.example.SecurityCryptoUnitTest" --tests "com.example.AppUpdateUnitTest"
             ./gradlew :app:assembleDebug -PversionCode="$NEXT_CODE" -PversionName="$VER_NAME"
           else
             echo "Gradle binary not found." >&2
@@ -113,7 +113,7 @@ jobs:
       - name: Upload APK artifact (direct APK, no ZIP)
         uses: actions/upload-artifact@v7
         with:
-          path: Salarix-v1.0.${{ github.run_number }}.apk
+          path: Salarix-v1.1.${{ github.run_number }}.apk
           archive: false
           if-no-files-found: error
 
@@ -121,10 +121,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          TAG: v1.0.${{ github.run_number }}
+          VER_CODE: ${{ github.run_number }}
+          TAG: v1.1.${{ github.run_number }}
           COMMIT_MSG: ${{ github.event.head_commit.message }}
         run: |
           APK_ASSET="Salarix-${TAG}.apk"
+          NEXT_CODE=$((VER_CODE + 1))
+          VER_NAME="1.1.${VER_CODE}"
           if [ ! -f "$APK_ASSET" ]; then
             cp app/build/outputs/apk/debug/app-debug.apk "$APK_ASSET"
           fi
@@ -132,10 +135,13 @@ jobs:
           RELEASE_URL="https://github.com/${REPO}/releases/tag/${TAG}"
           APK_URL="https://github.com/${REPO}/releases/download/${TAG}/${APK_ASSET}"
           PUBLISHED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          export TAG NOTES RELEASE_URL APK_ASSET APK_URL PUBLISHED_AT
+          export TAG VER_NAME NEXT_CODE NOTES RELEASE_URL APK_ASSET APK_URL PUBLISHED_AT
           python3 - <<'PY'
           import json, os
           data = {
+              "json_version": 2,
+              "version_name": os.environ["VER_NAME"],
+              "version_code": int(os.environ["NEXT_CODE"]),
               "tag_name": os.environ["TAG"],
               "name": f"Salarix {os.environ['TAG']}",
               "body": os.environ["NOTES"],
