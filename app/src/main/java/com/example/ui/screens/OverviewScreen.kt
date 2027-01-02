@@ -64,7 +64,6 @@ import com.example.ui.components.CompactActionButton
 import com.example.ui.components.ConfirmActionDialog
 import com.example.ui.components.EspressoHeroCard
 import com.example.ui.components.GlassTextField
-import com.example.ui.components.HeroCampOverlay
 import com.example.ui.components.HeroChip
 import com.example.ui.components.HiFiCashflowChart
 import com.example.ui.components.LoanEquilibriumBar
@@ -95,11 +94,7 @@ fun OverviewScreen(
     onExportCsvClick: () -> Unit,
     onResetData: () -> Unit,
     modifier: Modifier = Modifier,
-    onSelectMonth: (String) -> Unit = onAddMonth,
-    showHeroCampOverlay: Boolean = false,
-    heroCampPlayKey: Int = 0,
-    onHeroCampAddExpense: () -> Unit = onOpenSalaryTab,
-    onHeroCampFinished: () -> Unit = {}
+    onSelectMonth: (String) -> Unit = onAddMonth
 ) {
     val ext = LocalFinanceColors.current
     val ov = state.overview
@@ -181,16 +176,6 @@ fun OverviewScreen(
                             HeroChip(strings.expenses, FinanceCalculator.formatTaka(ov.totalExpensesTracked, isBn))
                             HeroChip(strings.otTotal, FinanceCalculator.formatTaka(ov.totalOtPayAll, isBn))
                         }
-                    }
-
-                    if (showHeroCampOverlay) {
-                        HeroCampOverlay(
-                            strings = strings,
-                            playKey = heroCampPlayKey,
-                            onAddExpenseClick = onHeroCampAddExpense,
-                            onFinished = onHeroCampFinished,
-                            modifier = Modifier.matchParentSize()
-                        )
                     }
                 }
             }

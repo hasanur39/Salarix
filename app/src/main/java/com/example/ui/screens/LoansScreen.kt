@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -179,7 +180,8 @@ fun LoansScreen(
         }
     }
 
-    val formScrollIndex = if (settledLoans.isNotEmpty()) 3 else 2
+    val formScrollIndex = 1 + 1 + visibleOpenLoans.size +
+        (if (settledLoans.isNotEmpty()) 1 + (if (settledSectionExpanded) settledLoans.size else 0) else 0)
 
     Column(
         modifier = modifier.fillMaxSize(),
@@ -317,29 +319,33 @@ fun LoansScreen(
                                 )
                             }
                         }
-
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            visibleOpenLoans.forEach { item ->
-                                val lid = item.data.loan.id
-                                LoanCardItem(
-                                    item = item,
-                                    strings = strings,
-                                    paymentsExpanded = expandedPaymentLoanIds[lid] == true,
-                                    onTogglePayments = {
-                                        expandedPaymentLoanIds[lid] = !(expandedPaymentLoanIds[lid] ?: false)
-                                    },
-                                    onRepayOrReceive = { paymentDialogLoan = item },
-                                    onQuickClear = { confirmClearLoan = item },
-                                    onEditPayment = { payment -> editingPaymentTarget = item to payment },
-                                    onDeletePayment = { pid -> pendingDeletePaymentId = pid },
-                                    onEdit = {
-                                        populateFormForEdit(item.data.loan)
-                                        scope.launch { listState.animateScrollToItem(formScrollIndex) }
-                                    }
-                                )
-                            }
-                        }
                     }
+                }
+            }
+
+            if (visibleOpenLoans.isNotEmpty()) {
+                items(
+                    items = visibleOpenLoans,
+                    key = { "open_loan_${it.data.loan.id}" },
+                    contentType = { "loan_card" }
+                ) { item ->
+                    val lid = item.data.loan.id
+                    LoanCardItem(
+                        item = item,
+                        strings = strings,
+                        paymentsExpanded = expandedPaymentLoanIds[lid] == true,
+                        onTogglePayments = {
+                            expandedPaymentLoanIds[lid] = !(expandedPaymentLoanIds[lid] ?: false)
+                        },
+                        onRepayOrReceive = { paymentDialogLoan = item },
+                        onQuickClear = { confirmClearLoan = item },
+                        onEditPayment = { payment -> editingPaymentTarget = item to payment },
+                        onDeletePayment = { pid -> pendingDeletePaymentId = pid },
+                        onEdit = {
+                            populateFormForEdit(item.data.loan)
+                            scope.launch { listState.animateScrollToItem(formScrollIndex) }
+                        }
+                    )
                 }
             }
 
@@ -388,37 +394,32 @@ fun LoansScreen(
                                 tint = ext.positive
                             )
                         }
+                    }
+                }
 
-                        AnimatedVisibility(
-                            visible = settledSectionExpanded,
-                            enter = expandVertically(),
-                            exit = shrinkVertically()
-                        ) {
-                            Column(
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
-                                modifier = Modifier.padding(top = 6.dp)
-                            ) {
-                                settledLoans.forEach { item ->
-                                    val lid = item.data.loan.id
-                                    LoanCardItem(
-                                        item = item,
-                                        strings = strings,
-                                        paymentsExpanded = expandedPaymentLoanIds[lid] == true,
-                                        onTogglePayments = {
-                                            expandedPaymentLoanIds[lid] = !(expandedPaymentLoanIds[lid] ?: false)
-                                        },
-                                        onRepayOrReceive = { paymentDialogLoan = item },
-                                        onQuickClear = { confirmClearLoan = item },
-                                        onEditPayment = { payment -> editingPaymentTarget = item to payment },
-                                        onDeletePayment = { pid -> pendingDeletePaymentId = pid },
-                                        onEdit = {
-                                            populateFormForEdit(item.data.loan)
-                                            scope.launch { listState.animateScrollToItem(formScrollIndex) }
-                                        }
-                                    )
-                                }
+                if (settledSectionExpanded) {
+                    items(
+                        items = settledLoans,
+                        key = { "settled_loan_${it.data.loan.id}" },
+                        contentType = { "loan_card" }
+                    ) { item ->
+                        val lid = item.data.loan.id
+                        LoanCardItem(
+                            item = item,
+                            strings = strings,
+                            paymentsExpanded = expandedPaymentLoanIds[lid] == true,
+                            onTogglePayments = {
+                                expandedPaymentLoanIds[lid] = !(expandedPaymentLoanIds[lid] ?: false)
+                            },
+                            onRepayOrReceive = { paymentDialogLoan = item },
+                            onQuickClear = { confirmClearLoan = item },
+                            onEditPayment = { payment -> editingPaymentTarget = item to payment },
+                            onDeletePayment = { pid -> pendingDeletePaymentId = pid },
+                            onEdit = {
+                                populateFormForEdit(item.data.loan)
+                                scope.launch { listState.animateScrollToItem(formScrollIndex) }
                             }
-                        }
+                        )
                     }
                 }
             }

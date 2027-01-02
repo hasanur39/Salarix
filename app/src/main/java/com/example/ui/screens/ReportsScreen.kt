@@ -710,21 +710,21 @@ private fun LazyListScope.monthsReportItems(
             onExportCsvClick = onExportCsvClick
         ) {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                item {
+                item(key = "rep_m_p_all") {
                     FilterChip(
                         selected = monthPeriod == MonthPeriodFilter.ALL,
                         onClick = { onPeriodChange(MonthPeriodFilter.ALL) },
                         label = { Text(strings.allMonths) }
                     )
                 }
-                item {
+                item(key = "rep_m_p_3") {
                     FilterChip(
                         selected = monthPeriod == MonthPeriodFilter.LAST_3,
                         onClick = { onPeriodChange(MonthPeriodFilter.LAST_3) },
                         label = { Text(strings.last3Months) }
                     )
                 }
-                item {
+                item(key = "rep_m_p_6") {
                     FilterChip(
                         selected = monthPeriod == MonthPeriodFilter.LAST_6,
                         onClick = { onPeriodChange(MonthPeriodFilter.LAST_6) },
@@ -732,7 +732,7 @@ private fun LazyListScope.monthsReportItems(
                     )
                 }
                 if (availableYears.size > 1) {
-                    items(availableYears) { yr ->
+                    items(availableYears, key = { "rep_m_y_$it" }) { yr ->
                         val yrLabel = if (isBn) FinanceCalculator.toBanglaDigits(yr) else yr
                         FilterChip(
                             selected = monthYear == yr,
@@ -749,7 +749,7 @@ private fun LazyListScope.monthsReportItems(
                     MonthStatusFilter.SURPLUS to strings.surplusOnly,
                     MonthStatusFilter.DEFICIT to strings.deficitOnly
                 )
-                items(statusChips) { (st, lbl) ->
+                items(statusChips, key = { "rep_m_st_${it.first.name}" }) { (st, lbl) ->
                     FilterChip(
                         selected = monthStatus == st,
                         onClick = { onStatusChange(st) },
@@ -1271,14 +1271,14 @@ private fun LazyListScope.otReportItems(
         ) {
             if (availableMonths.isNotEmpty()) {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    item {
+                    item(key = "rep_ot_m_all") {
                         FilterChip(
                             selected = monthFilter == null,
                             onClick = { onMonthFilterChange(null) },
                             label = { Text(strings.allMonths) }
                         )
                     }
-                    items(availableMonths) { mId ->
+                    items(availableMonths, key = { "rep_ot_m_$it" }) { mId ->
                         FilterChip(
                             selected = monthFilter == mId,
                             onClick = { onMonthFilterChange(if (monthFilter == mId) null else mId) },
@@ -1366,7 +1366,7 @@ private fun LazyListScope.otReportItems(
                     OtTypeFilter.TIFFIN_ONLY to strings.tiffinOnly,
                     OtTypeFilter.ABSENT_ONLY to strings.absentOnly
                 )
-                items(typeChips) { (tf, lbl) ->
+                items(typeChips, key = { "rep_ot_t_${it.first.name}" }) { (tf, lbl) ->
                     FilterChip(
                         selected = typeFilter == tf,
                         onClick = { onTypeChange(tf) },
@@ -1462,10 +1462,15 @@ private fun LazyListScope.otReportItems(
                 ReportTableCell(strings.colTotal, weight = 1f, isHeader = true)
             }
             HorizontalDivider(color = ext.border)
-            grouped.forEach { (mId, list) ->
-                val sumH = list.sumOf { it.totalHours }
-                val sumAmt = list.sumOf { it.totalAmount }
-                val daysStr = if (isBn) FinanceCalculator.toBanglaDigits(list.size.toString()) else list.size.toString()
+            val monthlyOtRows = remember(grouped) {
+                grouped.map { (mId, list) ->
+                    Triple(mId, list.size, list.sumOf { it.totalHours } to list.sumOf { it.totalAmount })
+                }
+            }
+            monthlyOtRows.forEach { (mId, count, totals) ->
+                val sumH = totals.first
+                val sumAmt = totals.second
+                val daysStr = if (isBn) FinanceCalculator.toBanglaDigits(count.toString()) else count.toString()
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1803,7 +1808,7 @@ private fun LazyListScope.loansReportItems(
                     LoanReportFilter.SETTLED to strings.settled,
                     LoanReportFilter.OVERDUE to (if (isBn) "মেয়াদোত্তীর্ণ" else "Overdue")
                 )
-                items(chips) { (key, label) ->
+                items(chips, key = { "rep_ln_f_${it.first.name}" }) { (key, label) ->
                     FilterChip(
                         selected = loanFilter == key,
                         onClick = { onFilterChange(key) },

@@ -31,8 +31,9 @@ class AppStrings(val isBengali: Boolean) {
     }
 
     fun dayOfWeek(dateStr: String): String {
-        val cal = parseDateCalendar(dateStr) ?: return ""
-        val idx = (cal.get(java.util.Calendar.DAY_OF_WEEK) - 1).coerceIn(0, 6)
+        val epochDay = FinanceCalculator.epochDayFromIso(dateStr) ?: return ""
+        // 1970-01-01 (epoch day 0) was Thursday (index 4 where Sun=0..Sat=6).
+        val idx = (((epochDay + 4L) % 7L) + 7L).toInt() % 7
         return if (isBengali) dowBn[idx] else dowEn[idx]
     }
 
@@ -64,19 +65,6 @@ class AppStrings(val isBengali: Boolean) {
     fun dayNumber(dateStr: String): String {
         val d = dateStr.split("-").getOrNull(2)?.toIntOrNull()?.toString() ?: ""
         return if (isBengali) FinanceCalculator.toBanglaDigits(d) else d
-    }
-
-    private fun parseDateCalendar(dateStr: String): java.util.Calendar? {
-        val p = dateStr.split("-")
-        if (p.size != 3) return null
-        val y = p[0].toIntOrNull() ?: return null
-        val m = p[1].toIntOrNull() ?: return null
-        val d = p[2].toIntOrNull() ?: return null
-        if (m !in 1..12 || d !in 1..31) return null
-        return java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply {
-            clear()
-            set(y, m - 1, d)
-        }
     }
 
     fun hoursUnit(h: Double): String {
@@ -645,12 +633,6 @@ class AppStrings(val isBengali: Boolean) {
     val strengthFair get() = if (isBengali) "মোটামুটি" else "Fair"
     val strengthStrong get() = if (isBengali) "শক্তিশালী" else "Strong"
     val strengthExcellent get() = if (isBengali) "চমৎকার" else "Excellent"
-
-    // Hero Camp Expense Reminder Overlay
-    val campReminderBn get() = "আজকের খরচ কি যোগ করেছেন?"
-    val campReminderEn get() = "Did you add today's expenses?"
-    val campAddExpense get() = if (isBengali) "খরচ যোগ করুন" else "Add expense"
-    val campDismissDesc get() = if (isBengali) "বন্ধ করুন" else "Dismiss"
 
     // Theme Palette Selector
     val themeStyleLabel get() = if (isBengali) "থিমের রঙ" else "Theme color"

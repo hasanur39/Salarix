@@ -58,25 +58,44 @@ object FinanceCalculator {
     }
 
     fun daysBetweenIsoDates(fromDate: String, toDate: String): Int? {
-        val fromCal = parseIsoDateCalendar(fromDate) ?: return null
-        val toCal = parseIsoDateCalendar(toDate) ?: return null
-        val diffMs = toCal.timeInMillis - fromCal.timeInMillis
-        return TimeUnit.MILLISECONDS.toDays(diffMs)
+        val fromDay = epochDayFromIso(fromDate) ?: return null
+        val toDay = epochDayFromIso(toDate) ?: return null
+        return (toDay - fromDay)
             .coerceIn(Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong())
             .toInt()
     }
 
-    private fun parseIsoDateCalendar(iso: String): Calendar? {
-        val parts = iso.trim().split("-")
-        if (parts.size != 3) return null
-        val y = parts[0].toIntOrNull() ?: return null
-        val m = parts[1].toIntOrNull() ?: return null
-        val d = parts[2].toIntOrNull() ?: return null
+    /**
+     * Zero-allocation ISO "yyyy-MM-dd" to epoch day (days since 1970-01-01) using Howard Hinnant's algorithm.
+     */
+    internal fun epochDayFromIso(iso: String): Long? {
+        val start = if (iso.isNotEmpty() && iso[0].isWhitespace()) iso.indexOfFirst { !it.isWhitespace() } else 0
+        if (start < 0) return null
+        var end = iso.length
+        while (end > start && iso[end - 1].isWhitespace()) end--
+        if (end - start != 10) return null
+        if (iso[start + 4] != '-' || iso[start + 7] != '-') return null
+        val y = parseFixedDigits(iso, start, 4) ?: return null
+        val m = parseFixedDigits(iso, start + 5, 2) ?: return null
+        val d = parseFixedDigits(iso, start + 8, 2) ?: return null
         if (m !in 1..12 || d !in 1..31) return null
-        return Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
-            clear()
-            set(y, m - 1, d)
+        val yr = if (m <= 2) y - 1L else y.toLong()
+        val era = if (yr >= 0L) yr / 400L else (yr - 399L) / 400L
+        val yoe = yr - era * 400L
+        val mp = m + if (m > 2) -3 else 9
+        val doy = (153L * mp + 2L) / 5L + d - 1L
+        val doe = yoe * 365L + yoe / 4L - yoe / 100L + doy
+        return era * 146097L + doe - 719468L
+    }
+
+    private fun parseFixedDigits(s: String, offset: Int, count: Int): Int? {
+        var value = 0
+        for (i in 0 until count) {
+            val ch = s[offset + i]
+            if (ch !in '0'..'9') return null
+            value = value * 10 + (ch - '0')
         }
+        return value
     }
 
     fun prevMonthId(monthId: String): String {
@@ -387,40 +406,78 @@ object FinanceCalculator {
             )
         }
 
-        val trackedMonths = computedMonths.filter { it.tracked }
-        val totalIncome = computedMonths.sumOf { it.income }
-        val trackedIncome = trackedMonths.sumOf { it.income }
-        val trackedExpenses = computedMonths.sumOf { it.totalExpenses }
-        val totalSaved = trackedMonths.sumOf { it.netSurplus }
-        val totalOtHours = computedMonths.sumOf { it.otHours }
-        val totalOtPayAll = computedMonths.sumOf { it.otPay + it.tiffinTotal + it.nightTotal }
+        var sumRent = 0.0
+        var sumWife = 0.0
+        var sumElec = 0.0
+        var sumGas = 0.0
+        var sumNet = 0.0
+        var sumFood = 0.0
+        var sumMed = 0.0
+        var sumShop = 0.0
+        var totalMiscAll = 0.0
+        var totalIncome = 0.0
+        var trackedIncome = 0.0
+        var trackedExpenses = 0.0
+        var totalSaved = 0.0
+        var totalOtHours = 0.0
+        var totalOtPayAll = 0.0
+        var trackedCount = 0
+        var otMonthCount = 0
+        var maxOtPaySingle = 0.0
+        var trackedRentSum = 0.0
+        var best: MonthComputed? = null
+        var worst: MonthComputed? = null
+        var lastTracked: MonthComputed? = null
+
+        computedMonths.forEach { m ->
+            val r = m.record
+            sumRent += r.rentExpense
+            sumWife += r.wifeExpense
+            sumElec += r.electricityExpense
+            sumGas += r.gasExpense
+            sumNet += r.internetExpense
+            sumFood += r.foodExpense
+            sumMed += r.medicalExpense
+            sumShop += r.shoppingExpense
+            totalMiscAll += m.miscTotal
+            totalIncome += m.income
+            totalOtHours += m.otHours
+            totalOtPayAll += m.otPay + m.tiffinTotal + m.nightTotal
+            if (m.otHours > 0.0) {
+                otMonthCount++
+                if (m.otPay > maxOtPaySingle) maxOtPaySingle = m.otPay
+            }
+            if (m.tracked) {
+                trackedCount++
+                trackedIncome += m.income
+                trackedExpenses += m.totalExpenses
+                totalSaved += m.netSurplus
+                trackedRentSum += r.rentExpense
+                lastTracked = m
+                val curBest = best
+                if (curBest == null || m.netSurplus > curBest.netSurplus) best = m
+                val curWorst = worst
+                if (curWorst == null || m.netSurplus < curWorst.netSurplus) worst = m
+            }
+        }
+        if (worst == best) worst = null
 
         val lastMonth = computedMonths.lastOrNull()
-        val lastTracked = trackedMonths.lastOrNull()
-
-        val catAmounts = listOf(
-            FixedExpenseKey.RENT to computedMonths.sumOf { it.record.rentExpense },
-            FixedExpenseKey.WIFE to computedMonths.sumOf { it.record.wifeExpense },
-            FixedExpenseKey.ELECTRICITY to computedMonths.sumOf { it.record.electricityExpense },
-            FixedExpenseKey.GAS to computedMonths.sumOf { it.record.gasExpense },
-            FixedExpenseKey.INTERNET to computedMonths.sumOf { it.record.internetExpense },
-            FixedExpenseKey.FOOD to computedMonths.sumOf { it.record.foodExpense },
-            FixedExpenseKey.MEDICAL to computedMonths.sumOf { it.record.medicalExpense },
-            FixedExpenseKey.SHOPPING to computedMonths.sumOf { it.record.shoppingExpense }
-        )
-        val totalMiscAll = computedMonths.sumOf { it.miscTotal }
-        val rawCats = catAmounts.map { (k, amt) -> CategoryBreakdown(k, false, amt, 0.0) } +
+        val rawCats = arrayOf(
+            CategoryBreakdown(FixedExpenseKey.RENT, false, sumRent, 0.0),
+            CategoryBreakdown(FixedExpenseKey.WIFE, false, sumWife, 0.0),
+            CategoryBreakdown(FixedExpenseKey.ELECTRICITY, false, sumElec, 0.0),
+            CategoryBreakdown(FixedExpenseKey.GAS, false, sumGas, 0.0),
+            CategoryBreakdown(FixedExpenseKey.INTERNET, false, sumNet, 0.0),
+            CategoryBreakdown(FixedExpenseKey.FOOD, false, sumFood, 0.0),
+            CategoryBreakdown(FixedExpenseKey.MEDICAL, false, sumMed, 0.0),
+            CategoryBreakdown(FixedExpenseKey.SHOPPING, false, sumShop, 0.0),
             CategoryBreakdown(null, true, totalMiscAll, 0.0)
+        )
         val nonZeroCats = rawCats.filter { it.amount > 0.0 }.sortedByDescending { it.amount }
         val catSum = nonZeroCats.sumOf { it.amount }.takeIf { it > 0.0 } ?: 1.0
         val breakdowns = nonZeroCats.map { it.copy(percentage = it.amount / catSum * 100.0) }
-
-        val best = trackedMonths.maxByOrNull { it.netSurplus }
-        val worst = trackedMonths.minByOrNull { it.netSurplus }?.takeIf { it != best }
-        val otMonths = computedMonths.filter { it.otHours > 0.0 }
-        val rentShare = if (trackedIncome > 0.0) {
-            trackedMonths.sumOf { it.record.rentExpense } / trackedIncome
-        } else 0.0
+        val rentShare = if (trackedIncome > 0.0) trackedRentSum / trackedIncome else 0.0
 
         val dutyHrs = regularDutyHours(config).coerceAtLeast(1.0)
         val effectiveHourly = if (gross > 0.0) gross / (26.0 * dutyHrs) else 0.0
@@ -444,7 +501,7 @@ object FinanceCalculator {
             loanMonthlyCash = loanMonthlyCash,
             overview = OverviewSummary(
                 totalSavedTracked = totalSaved,
-                trackedCount = trackedMonths.size,
+                trackedCount = trackedCount,
                 totalMonthsCount = computedMonths.size,
                 totalIncome = totalIncome,
                 totalExpensesTracked = trackedExpenses,
@@ -457,9 +514,9 @@ object FinanceCalculator {
                 cashInHandMonthId = lastTracked?.record?.monthId,
                 bestMonth = best,
                 worstMonth = worst,
-                otMonthCount = otMonths.size,
-                avgOtHoursPerOtMonth = if (otMonths.isNotEmpty()) totalOtHours / otMonths.size else 0.0,
-                maxOtPaySingleMonth = otMonths.maxOfOrNull { it.otPay } ?: 0.0,
+                otMonthCount = otMonthCount,
+                avgOtHoursPerOtMonth = if (otMonthCount > 0) totalOtHours / otMonthCount else 0.0,
+                maxOtPaySingleMonth = maxOtPaySingle,
                 rentShareOfIncome = rentShare,
                 categoryBreakdowns = breakdowns,
                 smartMetrics = SmartInsightsMetrics(

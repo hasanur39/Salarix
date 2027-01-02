@@ -180,23 +180,12 @@ class MainActivity : ComponentActivity() {
                     AppThemePalette.fromPrefKey(themePrefs.getString("theme_palette", null))
                 )
             }
-            var heroCampFinishedForSession by remember { mutableStateOf(false) }
-            var heroCampPlayKey by remember { mutableIntStateOf(0) }
-            var wentToBackground by remember { mutableStateOf(false) }
             val lifecycleOwner = LocalLifecycleOwner.current
             DisposableEffect(lifecycleOwner) {
                 val observer = LifecycleEventObserver { _, event ->
                     when (event) {
                         Lifecycle.Event.ON_RESUME -> {
                             viewModel.onInstallPermissionResume(context)
-                        }
-                        Lifecycle.Event.ON_STOP -> wentToBackground = true
-                        Lifecycle.Event.ON_START -> {
-                            if (wentToBackground) {
-                                wentToBackground = false
-                                heroCampPlayKey++
-                                heroCampFinishedForSession = false
-                            }
                         }
                         else -> {}
                     }
@@ -366,7 +355,9 @@ class MainActivity : ComponentActivity() {
                     if (uri != null) {
                         scope.launch {
                             try {
-                                val csv = viewModel.exportCsvContent()
+                                val csv = withContext(Dispatchers.Default) {
+                                    viewModel.exportCsvContent()
+                                }
                                 withContext(Dispatchers.IO) {
                                     val stream = context.contentResolver.openOutputStream(uri)
                                         ?: throw IllegalStateException("Unable to open output stream")
@@ -595,17 +586,7 @@ class MainActivity : ComponentActivity() {
                                                         }
                                                     },
                                                     onExportCsvClick = { exportCsvLauncher.launch("salarix.csv") },
-                                                    onResetData = { viewModel.resetAllData() },
-                                                    showHeroCampOverlay = !heroCampFinishedForSession,
-                                                    heroCampPlayKey = heroCampPlayKey,
-                                                    onHeroCampAddExpense = {
-                                                        heroCampFinishedForSession = true
-                                                        val targetId = selectedMonthId.ifEmpty {
-                                                            state.months.lastOrNull()?.record?.monthId ?: ""
-                                                        }
-                                                        viewModel.openExpenses(targetId.ifEmpty { null })
-                                                    },
-                                                    onHeroCampFinished = { heroCampFinishedForSession = true }
+                                                    onResetData = { viewModel.resetAllData() }
                                                 )
 
                                                 MainTab.OT -> OtScreen(

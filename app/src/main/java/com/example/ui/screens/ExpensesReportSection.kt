@@ -151,7 +151,7 @@ internal fun LazyListScope.expensesReportItems(
                             label = { Text(strings.allMonths) }
                         )
                     }
-                    items(availableMonthsDesc) { mId ->
+                    items(availableMonthsDesc, key = { "exp_m_$it" }) { mId ->
                         FilterChip(
                             selected = monthFilter == mId,
                             onClick = { onMonthFilterChange(if (monthFilter == mId) null else mId) },
@@ -162,21 +162,21 @@ internal fun LazyListScope.expensesReportItems(
             }
 
             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                item {
+                item(key = "exp_p_all") {
                     FilterChip(
                         selected = period == MonthPeriodFilter.ALL,
                         onClick = { onPeriodChange(MonthPeriodFilter.ALL) },
                         label = { Text(strings.all) }
                     )
                 }
-                item {
+                item(key = "exp_p_3") {
                     FilterChip(
                         selected = period == MonthPeriodFilter.LAST_3,
                         onClick = { onPeriodChange(MonthPeriodFilter.LAST_3) },
                         label = { Text(strings.last3Months) }
                     )
                 }
-                item {
+                item(key = "exp_p_6") {
                     FilterChip(
                         selected = period == MonthPeriodFilter.LAST_6,
                         onClick = { onPeriodChange(MonthPeriodFilter.LAST_6) },
@@ -184,7 +184,7 @@ internal fun LazyListScope.expensesReportItems(
                     )
                 }
                 if (availableYears.size > 1) {
-                    items(availableYears) { yr ->
+                    items(availableYears, key = { "exp_y_$it" }) { yr ->
                         val yrLabel = if (isBn) FinanceCalculator.toBanglaDigits(yr) else yr
                         FilterChip(
                             selected = yearFilter == yr,
@@ -195,15 +195,8 @@ internal fun LazyListScope.expensesReportItems(
                 }
             }
 
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                item {
-                    FilterChip(
-                        selected = categoryFilter == ExpenseCategoryFilter.ALL,
-                        onClick = { onCategoryChange(ExpenseCategoryFilter.ALL) },
-                        label = { Text(strings.all) }
-                    )
-                }
-                val fixedCatFilters = listOf(
+            val fixedCatFilters = remember {
+                listOf(
                     ExpenseCategoryFilter.RENT to FixedExpenseKey.RENT,
                     ExpenseCategoryFilter.FOOD to FixedExpenseKey.FOOD,
                     ExpenseCategoryFilter.WIFE to FixedExpenseKey.WIFE,
@@ -213,14 +206,23 @@ internal fun LazyListScope.expensesReportItems(
                     ExpenseCategoryFilter.MEDICAL to FixedExpenseKey.MEDICAL,
                     ExpenseCategoryFilter.SHOPPING to FixedExpenseKey.SHOPPING
                 )
-                items(fixedCatFilters) { (cat, key) ->
+            }
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                item(key = "exp_c_all") {
+                    FilterChip(
+                        selected = categoryFilter == ExpenseCategoryFilter.ALL,
+                        onClick = { onCategoryChange(ExpenseCategoryFilter.ALL) },
+                        label = { Text(strings.all) }
+                    )
+                }
+                items(fixedCatFilters, key = { "exp_c_${it.first.name}" }) { (cat, key) ->
                     FilterChip(
                         selected = categoryFilter == cat,
                         onClick = { onCategoryChange(if (categoryFilter == cat) ExpenseCategoryFilter.ALL else cat) },
                         label = { Text(strings.fixedExpenseName(key)) }
                     )
                 }
-                item {
+                item(key = "exp_c_misc") {
                     FilterChip(
                         selected = categoryFilter == ExpenseCategoryFilter.MISC,
                         onClick = {

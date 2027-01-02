@@ -1623,24 +1623,24 @@ fun ConfirmActionDialog(
     )
 }
 
+private val isoDateFormatter: ThreadLocal<SimpleDateFormat> = ThreadLocal.withInitial {
+    SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+        isLenient = false
+        timeZone = TimeZone.getTimeZone("UTC")
+    }
+}
+
 private fun parseIsoDateMillis(iso: String): Long? {
     if (iso.isBlank()) return System.currentTimeMillis()
     return try {
-        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
-            isLenient = false
-            timeZone = TimeZone.getTimeZone("UTC")
-        }
-        sdf.parse(iso)?.time
+        isoDateFormatter.get()?.parse(iso)?.time ?: System.currentTimeMillis()
     } catch (_: Exception) {
         System.currentTimeMillis()
     }
 }
 
 private fun formatMillisToIsoDate(millis: Long): String {
-    val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
-        timeZone = TimeZone.getTimeZone("UTC")
-    }
-    return sdf.format(Date(millis))
+    return isoDateFormatter.get()?.format(Date(millis)) ?: ""
 }
 
 /**
