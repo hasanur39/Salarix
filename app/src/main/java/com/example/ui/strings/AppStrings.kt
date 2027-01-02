@@ -641,8 +641,7 @@ class AppStrings(val isBengali: Boolean) {
 
     // Offline Notifications & Reminders
     val remindersTitle get() = if (isBengali) "রিমাইন্ডার ও নোটিফিকেশন" else "Reminders & notifications"
-    val remindersSubtitle get() = if (isBengali) "দৈনিক ও মাসিক অফলাইন রিমাইন্ডার" else "Daily & monthly offline alerts"
-    val remindersOfflineBadge get() = if (isBengali) "সম্পূর্ণ অফলাইন · ইন্টারনেট লাগে না" else "100% offline · no internet needed"
+    val remindersSubtitle get() = if (isBengali) "দৈনিক ও মাসিক রিমাইন্ডার" else "Daily & monthly alerts"
     val remindersPermissionNeeded get() = if (isBengali) "মোবাইলের নোটিফিকেশন বারে রিমাইন্ডার পেতে অনুমতি দিন।" else "Allow notifications to receive alerts in your notification bar."
     val remindersAllowBtn get() = if (isBengali) "অনুমতি দিন" else "Allow"
     val remindersOpenSettingsBtn get() = if (isBengali) "সেটিংস খুলুন" else "Settings"

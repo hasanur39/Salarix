@@ -183,34 +183,6 @@ fun ReminderSettingsDialog(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                // Offline badge
-                Surface(
-                    shape = RoundedCornerShape(999.dp),
-                    color = ext.positive.copy(alpha = if (ext.isDark) 0.16f else 0.10f),
-                    border = BorderStroke(0.8.dp, ext.positive.copy(alpha = 0.35f))
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            imageVector = AppIcons.CloudOff,
-                            contentDescription = null,
-                            tint = ext.positive,
-                            modifier = Modifier.size(14.dp)
-                        )
-                        Text(
-                            text = strings.remindersOfflineBadge,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = ext.positive,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-
                 // Runtime permission banner on Android 13+
                 if (!hasPermission) {
                     Surface(
