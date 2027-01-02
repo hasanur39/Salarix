@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.icons.AppIcons
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -25,8 +26,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Backspace
-import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -308,7 +307,7 @@ fun AppLockScreen(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
-                                    imageVector = Icons.Rounded.Fingerprint,
+                                    imageVector = AppIcons.Fingerprint,
                                     contentDescription = strings.useBiometricButton,
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(28.dp)
@@ -337,7 +336,7 @@ fun AppLockScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = Icons.AutoMirrored.Rounded.Backspace,
+                                imageVector = AppIcons.Backspace,
                                 contentDescription = "Backspace",
                                 tint = if (pinInput.isNotEmpty()) MaterialTheme.colorScheme.onSurface else ext.mutedText.copy(alpha = 0.4f),
                                 modifier = Modifier.size(22.dp)
@@ -360,7 +359,7 @@ fun AppLockScreen(
                         .testTag("lock_biometric_button")
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.Fingerprint,
+                        imageVector = AppIcons.Fingerprint,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp)

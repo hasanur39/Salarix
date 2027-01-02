@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import com.example.ui.icons.AppIcons
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -21,15 +22,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.EnhancedEncryption
-import androidx.compose.material.icons.rounded.Fingerprint
-import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Pin
-import androidx.compose.material.icons.rounded.Security
-import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material.icons.rounded.Visibility
-import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -113,7 +106,7 @@ fun SecurityCenterDialog(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.Security,
+                    imageVector = AppIcons.Security,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary
                 )
@@ -159,7 +152,7 @@ fun SecurityCenterDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Fingerprint,
+                            imageVector = AppIcons.Fingerprint,
                             contentDescription = null,
                             tint = if (biometricSupported) MaterialTheme.colorScheme.primary else ext.mutedText,
                             modifier = Modifier.size(20.dp)
@@ -191,7 +184,7 @@ fun SecurityCenterDialog(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Pin,
+                            imageVector = AppIcons.Pin,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp)
@@ -268,7 +261,7 @@ fun SecurityCenterDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.VisibilityOff,
+                        imageVector = AppIcons.VisibilityOff,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp)
@@ -305,7 +298,7 @@ fun SecurityCenterDialog(
                         .fillMaxWidth()
                         .testTag("security_encrypted_backup_button")
                 ) {
-                    Icon(Icons.Rounded.EnhancedEncryption, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(AppIcons.EnhancedEncryption, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(strings.createEncryptedBackup, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
@@ -429,7 +422,7 @@ fun SetPinDialog(
         tonalElevation = 0.dp,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Rounded.Key, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Icon(AppIcons.Key, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Text(if (stepConfirm) strings.confirmNewPin else strings.enterNewPin)
             }
         },
@@ -520,7 +513,7 @@ fun BackupFormatDialog(
         tonalElevation = 0.dp,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Rounded.Shield, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Icon(AppIcons.Shield, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Text(strings.backupFormatTitle)
             }
         },
@@ -546,7 +539,7 @@ fun BackupFormatDialog(
                                 .background(ext.positive.copy(alpha = 0.16f)),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Rounded.EnhancedEncryption, contentDescription = null, tint = ext.positive, modifier = Modifier.size(20.dp))
+                            Icon(AppIcons.EnhancedEncryption, contentDescription = null, tint = ext.positive, modifier = Modifier.size(20.dp))
                         }
                         Spacer(modifier = Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
@@ -622,7 +615,7 @@ fun EncryptBackupPasswordDialog(
         tonalElevation = 0.dp,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Rounded.EnhancedEncryption, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Icon(AppIcons.EnhancedEncryption, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Text(strings.createEncryptedBackup)
             }
         },
@@ -641,7 +634,7 @@ fun EncryptBackupPasswordDialog(
                     trailingIcon = {
                         IconButton(onClick = { showPassword = !showPassword }) {
                             Icon(
-                                imageVector = if (showPassword) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                                imageVector = if (showPassword) AppIcons.VisibilityOff else AppIcons.Visibility,
                                 contentDescription = null
                             )
                         }
@@ -758,7 +751,7 @@ fun DecryptBackupDialog(
                     trailingIcon = {
                         IconButton(onClick = { showPassword = !showPassword }) {
                             Icon(
-                                imageVector = if (showPassword) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                                imageVector = if (showPassword) AppIcons.VisibilityOff else AppIcons.Visibility,
                                 contentDescription = null
                             )
                         }

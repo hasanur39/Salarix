@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.icons.AppIcons
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
@@ -25,18 +26,9 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Assessment
-import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.Event
-import androidx.compose.material.icons.rounded.ExpandLess
-import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material.icons.rounded.Handshake
-import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
@@ -225,7 +217,7 @@ fun LoansScreen(
                 val countStr = if (isBn) FinanceCalculator.toBanglaDigits(state.loans.size.toString()) else state.loans.size.toString()
                 CompactActionButton(
                     text = "${strings.viewLoansReport} ($countStr) ›",
-                    icon = Icons.Rounded.Assessment,
+                    icon = AppIcons.Assessment,
                     onClick = onOpenLoansReport,
                     containerColor = ext.glassInputBg,
                     contentColor = MaterialTheme.colorScheme.primary,
@@ -246,7 +238,7 @@ fun LoansScreen(
                     modifier = Modifier.testTag("active_loans_card")
                 ) {
                     CardSectionHeader(
-                        icon = Icons.Rounded.Handshake,
+                        icon = AppIcons.Handshake,
                         title = strings.activeLoansTitle,
                         trailing = {
                             if (openLoans.isNotEmpty()) {
@@ -391,7 +383,7 @@ fun LoansScreen(
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Icon(
-                                imageVector = if (settledSectionExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                                imageVector = if (settledSectionExpanded) AppIcons.ExpandLess else AppIcons.ExpandMore,
                                 contentDescription = if (settledSectionExpanded) strings.hidePaymentsHint else strings.showPaymentsHint,
                                 tint = ext.positive
                             )
@@ -482,21 +474,21 @@ fun LoansScreen(
                             .testTag("loan_person_input")
                     )
                     NumericInputRow(
-                        icon = Icons.Rounded.Payments,
+                        icon = AppIcons.Payments,
                         label = strings.amount,
                         value = amount,
                         onValueChange = { amount = it },
                         testTag = "loan_amount_input"
                     )
                     DatePickerFieldRow(
-                        icon = Icons.Rounded.CalendarMonth,
+                        icon = AppIcons.CalendarMonth,
                         label = strings.date,
                         dateValue = loanDate,
                         displayText = strings.formatShortDate(loanDate),
                         onDateSelected = { loanDate = it }
                     )
                     DatePickerFieldRow(
-                        icon = Icons.Rounded.Event,
+                        icon = AppIcons.Event,
                         label = strings.dueDateOptional,
                         dateValue = dueDate,
                         displayText = if (dueDate.isEmpty()) "—" else strings.formatShortDate(dueDate),
@@ -505,7 +497,7 @@ fun LoansScreen(
                         onClear = { dueDate = "" }
                     )
                     NumericInputRow(
-                        icon = Icons.Rounded.Schedule,
+                        icon = AppIcons.Schedule,
                         label = strings.instalmentOptional,
                         value = installment,
                         onValueChange = { installment = it }
@@ -514,7 +506,7 @@ fun LoansScreen(
                         value = loanNote,
                         onValueChange = { loanNote = it },
                         placeholder = strings.noteOptional,
-                        leadingIcon = Icons.Rounded.Description,
+                        leadingIcon = AppIcons.Description,
                         singleLine = true,
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier
@@ -823,7 +815,7 @@ private fun LoanCardItem(
                 ) {
                     CompactActionButton(
                         text = if (isBorrowed) strings.repayAction else strings.gotPaidAction,
-                        icon = Icons.Rounded.Payments,
+                        icon = AppIcons.Payments,
                         onClick = onRepayOrReceive,
                         containerColor = if (isBorrowed) MaterialTheme.colorScheme.primary else ext.positive,
                         contentColor = Color.White,

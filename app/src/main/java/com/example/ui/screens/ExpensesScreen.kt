@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.icons.AppIcons
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,22 +25,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Assessment
-import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Face
 import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.LocalFireDepartment
-import androidx.compose.material.icons.rounded.LocalHospital
-import androidx.compose.material.icons.rounded.PushPin
-import androidx.compose.material.icons.rounded.Receipt
-import androidx.compose.material.icons.rounded.Restaurant
-import androidx.compose.material.icons.rounded.Save
-import androidx.compose.material.icons.rounded.ShoppingBag
-import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -206,7 +197,7 @@ fun ExpensesScreen(
                 ) {
                     CompactActionButton(
                         text = "${strings.viewExpensesReport} ›",
-                        icon = Icons.Rounded.Assessment,
+                        icon = AppIcons.Assessment,
                         onClick = onOpenExpensesReport,
                         containerColor = ext.glassInputBg,
                         contentColor = MaterialTheme.colorScheme.primary,
@@ -351,7 +342,7 @@ private fun MonthFixedExpensesCard(
     var shopping by remember(rec.monthId, rec.shoppingExpense) { mutableDoubleStateOf(rec.shoppingExpense) }
 
     WarmCard {
-        CardSectionHeader(icon = Icons.Rounded.PushPin, title = strings.fixedExpenses)
+        CardSectionHeader(icon = AppIcons.PushPin, title = strings.fixedExpenses)
         NumericInputRow(
             icon = Icons.Rounded.Home,
             label = strings.fixedExpenseName(FixedExpenseKey.RENT),
@@ -367,42 +358,42 @@ private fun MonthFixedExpensesCard(
             testTag = "fixed_wife"
         )
         NumericInputRow(
-            icon = Icons.Rounded.Bolt,
+            icon = AppIcons.Bolt,
             label = strings.fixedExpenseName(FixedExpenseKey.ELECTRICITY),
             value = elec,
             onValueChange = { elec = it },
             testTag = "fixed_electricity"
         )
         NumericInputRow(
-            icon = Icons.Rounded.LocalFireDepartment,
+            icon = AppIcons.LocalFireDepartment,
             label = strings.fixedExpenseName(FixedExpenseKey.GAS),
             value = gas,
             onValueChange = { gas = it },
             testTag = "fixed_gas"
         )
         NumericInputRow(
-            icon = Icons.Rounded.Wifi,
+            icon = AppIcons.Wifi,
             label = strings.fixedExpenseName(FixedExpenseKey.INTERNET),
             value = internet,
             onValueChange = { internet = it },
             testTag = "fixed_internet"
         )
         NumericInputRow(
-            icon = Icons.Rounded.Restaurant,
+            icon = AppIcons.Restaurant,
             label = strings.fixedExpenseName(FixedExpenseKey.FOOD),
             value = food,
             onValueChange = { food = it },
             testTag = "fixed_food"
         )
         NumericInputRow(
-            icon = Icons.Rounded.LocalHospital,
+            icon = AppIcons.LocalHospital,
             label = strings.fixedExpenseName(FixedExpenseKey.MEDICAL),
             value = medical,
             onValueChange = { medical = it },
             testTag = "fixed_medical"
         )
         NumericInputRow(
-            icon = Icons.Rounded.ShoppingBag,
+            icon = AppIcons.ShoppingBag,
             label = strings.fixedExpenseName(FixedExpenseKey.SHOPPING),
             value = shopping,
             onValueChange = { shopping = it },
@@ -411,7 +402,7 @@ private fun MonthFixedExpensesCard(
         Spacer(modifier = Modifier.height(6.dp))
         SilkGradientButton(
             text = strings.saveExpenses,
-            icon = Icons.Rounded.Save,
+            icon = AppIcons.Save,
             onClick = {
                 onSave(rent, wife, elec, gas, internet, food, medical, shopping)
             },
@@ -438,7 +429,7 @@ private fun MiscExpenseSectionCard(
     var newAmountText by remember(monthId) { mutableStateOf("") }
 
     WarmCard(animateSize = true) {
-        CardSectionHeader(icon = Icons.Rounded.Receipt, title = strings.miscellaneous)
+        CardSectionHeader(icon = AppIcons.Receipt, title = strings.miscellaneous)
         if (miscExpenses.isEmpty()) {
             Text(
                 text = strings.noItemsYet,

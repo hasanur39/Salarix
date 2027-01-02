@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import com.example.ui.icons.AppIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,15 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.DirectionsBus
-import androidx.compose.material.icons.rounded.Fastfood
-import androidx.compose.material.icons.rounded.Handshake
 import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.LocalHospital
-import androidx.compose.material.icons.rounded.Nightlight
-import androidx.compose.material.icons.rounded.Restaurant
-import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material.icons.rounded.Work
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -61,7 +54,7 @@ fun SalarySetupDialog(
         tonalElevation = 0.dp,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.Work, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Icon(AppIcons.Work, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(strings.salarySetup)
             }
@@ -74,7 +67,7 @@ fun SalarySetupDialog(
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 NumericInputRow(
-                    icon = Icons.Rounded.Work,
+                    icon = AppIcons.Work,
                     label = strings.basicSalary,
                     value = draft.basicSalary,
                     onValueChange = { draft = draft.copy(basicSalary = it) },
@@ -87,19 +80,19 @@ fun SalarySetupDialog(
                     onValueChange = { draft = draft.copy(houseAllowance = it) }
                 )
                 NumericInputRow(
-                    icon = Icons.Rounded.LocalHospital,
+                    icon = AppIcons.LocalHospital,
                     label = strings.medAllowance,
                     value = draft.medicalAllowance,
                     onValueChange = { draft = draft.copy(medicalAllowance = it) }
                 )
                 NumericInputRow(
-                    icon = Icons.Rounded.DirectionsBus,
+                    icon = AppIcons.DirectionsBus,
                     label = strings.travelAllowance,
                     value = draft.travelAllowance,
                     onValueChange = { draft = draft.copy(travelAllowance = it) }
                 )
                 NumericInputRow(
-                    icon = Icons.Rounded.Fastfood,
+                    icon = AppIcons.Fastfood,
                     label = strings.foodAllowance,
                     value = draft.foodAllowance,
                     onValueChange = { draft = draft.copy(foodAllowance = it) }
@@ -142,7 +135,7 @@ fun OtSetupDialog(
         tonalElevation = 0.dp,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Icon(AppIcons.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(strings.otSetup)
             }
@@ -155,38 +148,38 @@ fun OtSetupDialog(
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 NumericInputRow(
-                    icon = Icons.Rounded.Schedule,
+                    icon = AppIcons.Schedule,
                     label = strings.otRatePerHour,
                     value = draft.otRate,
                     onValueChange = { draft = draft.copy(otRate = it) },
                     testTag = "dialog_ot_rate_input"
                 )
                 NumericInputRow(
-                    icon = Icons.Rounded.Restaurant,
+                    icon = AppIcons.Restaurant,
                     label = strings.defaultTiffinBill,
                     value = draft.defaultTiffinBill,
                     onValueChange = { draft = draft.copy(defaultTiffinBill = it) }
                 )
                 NumericInputRow(
-                    icon = Icons.Rounded.Schedule,
+                    icon = AppIcons.Schedule,
                     label = strings.tiffinAfterLabel,
                     value = draft.tiffinAfterHours,
                     onValueChange = { draft = draft.copy(tiffinAfterHours = it) }
                 )
                 NumericInputRow(
-                    icon = Icons.Rounded.Nightlight,
+                    icon = AppIcons.Nightlight,
                     label = strings.defaultNightBill,
                     value = draft.defaultNightBill,
                     onValueChange = { draft = draft.copy(defaultNightBill = it) }
                 )
                 TimePickerFieldRow(
-                    icon = Icons.Rounded.Schedule,
+                    icon = AppIcons.Schedule,
                     label = strings.dutyStartTime,
                     timeValue = draft.dutyStartTime,
                     onTimeSelected = { draft = draft.copy(dutyStartTime = it) }
                 )
                 TimePickerFieldRow(
-                    icon = Icons.Rounded.Schedule,
+                    icon = AppIcons.Schedule,
                     label = strings.dutyEndTime,
                     subtitle = strings.otStartsAfter,
                     timeValue = draft.dutyEndTime,
@@ -198,7 +191,7 @@ fun OtSetupDialog(
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Icon(Icons.Rounded.Schedule, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(AppIcons.Schedule, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(strings.openOtPage)
                 }
@@ -239,7 +232,7 @@ fun LoanSetupDialog(
         tonalElevation = 0.dp,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.Handshake, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Icon(AppIcons.Handshake, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(strings.loanSetup)
             }
@@ -278,7 +271,7 @@ fun LoanSetupDialog(
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Icon(Icons.Rounded.Handshake, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(AppIcons.Handshake, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(strings.openLoansPage)
                 }

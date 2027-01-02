@@ -91,11 +91,11 @@ jobs:
           VER_NAME="1.1.${VER_CODE}"
           if command -v gradle >/dev/null 2>&1; then
             gradle :app:testDebugUnitTest --tests "com.example.FinanceUnitTest" --tests "com.example.ExampleUnitTest" --tests "com.example.SecurityCryptoUnitTest" --tests "com.example.AppUpdateUnitTest"
-            gradle :app:assembleDebug -PversionCode="$NEXT_CODE" -PversionName="$VER_NAME"
+            gradle :app:assembleDebug -PversionCode="$NEXT_CODE" -PversionName="$VER_NAME" -PtargetAbis=arm64-v8a,armeabi-v7a -PminifyCi=true
           elif [ -f ./gradlew ] && [ -f ./gradle/wrapper/gradle-wrapper.jar ]; then
             chmod +x ./gradlew
             ./gradlew :app:testDebugUnitTest --tests "com.example.FinanceUnitTest" --tests "com.example.ExampleUnitTest" --tests "com.example.SecurityCryptoUnitTest" --tests "com.example.AppUpdateUnitTest"
-            ./gradlew :app:assembleDebug -PversionCode="$NEXT_CODE" -PversionName="$VER_NAME"
+            ./gradlew :app:assembleDebug -PversionCode="$NEXT_CODE" -PversionName="$VER_NAME" -PtargetAbis=arm64-v8a,armeabi-v7a -PminifyCi=true
           else
             echo "Gradle binary not found." >&2
             exit 1

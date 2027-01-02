@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import com.example.ui.icons.AppIcons
 import android.Manifest
 import android.app.TimePickerDialog
 import android.content.Context
@@ -28,16 +29,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AccountBalanceWallet
-import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.CloudOff
-import androidx.compose.material.icons.rounded.NotificationsActive
-import androidx.compose.material.icons.rounded.NotificationsOff
-import androidx.compose.material.icons.rounded.ReceiptLong
-import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -163,7 +156,7 @@ fun ReminderSettingsDialog(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.NotificationsActive,
+                        imageVector = AppIcons.NotificationsActive,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp)
@@ -202,7 +195,7 @@ fun ReminderSettingsDialog(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.CloudOff,
+                            imageVector = AppIcons.CloudOff,
                             contentDescription = null,
                             tint = ext.positive,
                             modifier = Modifier.size(14.dp)
@@ -235,7 +228,7 @@ fun ReminderSettingsDialog(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Rounded.NotificationsOff,
+                                    imageVector = AppIcons.NotificationsOff,
                                     contentDescription = null,
                                     tint = ext.negative,
                                     modifier = Modifier.size(18.dp)
@@ -293,7 +286,7 @@ fun ReminderSettingsDialog(
 
                 // 1) Daily Expenses Reminder
                 ReminderOptionCard(
-                    icon = Icons.Rounded.ReceiptLong,
+                    icon = AppIcons.ReceiptLong,
                     title = strings.reminderDailyExpensesTitle,
                     description = strings.reminderDailyExpensesDesc,
                     enabled = draft.dailyExpensesEnabled,
@@ -314,7 +307,7 @@ fun ReminderSettingsDialog(
 
                 // 2) Daily OT Reminder
                 ReminderOptionCard(
-                    icon = Icons.Rounded.Schedule,
+                    icon = AppIcons.Schedule,
                     title = strings.reminderDailyOtTitle,
                     description = strings.reminderDailyOtDesc,
                     enabled = draft.dailyOtEnabled,
@@ -335,7 +328,7 @@ fun ReminderSettingsDialog(
 
                 // 3) Monthly Salary Review
                 ReminderOptionCard(
-                    icon = Icons.Rounded.AccountBalanceWallet,
+                    icon = AppIcons.AccountBalanceWallet,
                     title = strings.reminderMonthlySalaryTitle,
                     description = strings.reminderMonthlySalaryDesc,
                     enabled = draft.monthlySalaryEnabled,
@@ -365,7 +358,7 @@ fun ReminderSettingsDialog(
                                 horizontalArrangement = Arrangement.spacedBy(5.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Rounded.CalendarMonth,
+                                    imageVector = AppIcons.CalendarMonth,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(16.dp)
@@ -389,7 +382,7 @@ fun ReminderSettingsDialog(
                                     modifier = Modifier.testTag("reminder_monthly_day_dec")
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Rounded.Remove,
+                                        imageVector = AppIcons.Remove,
                                         contentDescription = "Decrease day",
                                         modifier = Modifier.size(18.dp)
                                     )
@@ -439,7 +432,7 @@ fun ReminderSettingsDialog(
                         .testTag("reminder_send_test_btn")
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.NotificationsActive,
+                        imageVector = AppIcons.NotificationsActive,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp)
                     )

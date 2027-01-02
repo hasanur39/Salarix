@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.icons.AppIcons
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -29,26 +30,11 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.TrendingDown
-import androidx.compose.material.icons.automirrored.rounded.TrendingUp
-import androidx.compose.material.icons.rounded.BarChart
-import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.EmojiEvents
-import androidx.compose.material.icons.rounded.ExpandLess
-import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material.icons.rounded.FilterList
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.Insights
-import androidx.compose.material.icons.rounded.Lightbulb
-import androidx.compose.material.icons.rounded.Payments
-import androidx.compose.material.icons.rounded.PieChart
-import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.TableChart
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -868,7 +854,7 @@ private fun LazyListScope.monthsReportItems(
         AdaptiveTwoColumn(
             first = {
                 WarmCard {
-                    CardSectionHeader(icon = Icons.Rounded.BarChart, title = strings.salaryVsExpenses)
+                    CardSectionHeader(icon = AppIcons.BarChart, title = strings.salaryVsExpenses)
                     IncomeExpenseBarChart(
                         labels = chartLabels,
                         incomes = chartIncomes,
@@ -890,7 +876,7 @@ private fun LazyListScope.monthsReportItems(
             },
             second = {
                 WarmCard {
-                    CardSectionHeader(icon = Icons.Rounded.PieChart, title = strings.whereMoneyGoes)
+                    CardSectionHeader(icon = AppIcons.PieChart, title = strings.whereMoneyGoes)
                     SpendingDonutChart(
                         slices = donutSlices,
                         totalSpentText = totalSpentText,
@@ -912,7 +898,7 @@ private fun LazyListScope.monthsReportItems(
                     .clickable { onToggleInsights() },
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Rounded.Lightbulb, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Icon(AppIcons.Lightbulb, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(10.dp))
                 Text(
                     text = strings.insights,
@@ -921,7 +907,7 @@ private fun LazyListScope.monthsReportItems(
                     modifier = Modifier.weight(1f)
                 )
                 Icon(
-                    imageVector = if (showInsights) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                    imageVector = if (showInsights) AppIcons.ExpandLess else AppIcons.ExpandMore,
                     contentDescription = null,
                     tint = ext.mutedText
                 )
@@ -930,7 +916,7 @@ private fun LazyListScope.monthsReportItems(
                 Column(modifier = Modifier.padding(top = 8.dp)) {
                     ov.bestMonth?.let { best ->
                         ReportInsightBanner(
-                            icon = Icons.Rounded.EmojiEvents,
+                            icon = AppIcons.EmojiEvents,
                             iconTint = ext.positive,
                             text = if (isBn) {
                                 "সেরা মাস: ${strings.monthLabel(best.record.monthId)} (${FinanceCalculator.formatTaka(best.netSurplus, true)} সঞ্চয়)"
@@ -952,7 +938,7 @@ private fun LazyListScope.monthsReportItems(
                     }
                     if (ov.otMonthCount > 0) {
                         ReportInsightBanner(
-                            icon = Icons.Rounded.Schedule,
+                            icon = AppIcons.Schedule,
                             iconTint = MaterialTheme.colorScheme.primary,
                             text = if (isBn) {
                                 "যেসব মাসে ওটি করেছেন, সেখানে গড়ে ${strings.hoursUnit(ov.avgOtHoursPerOtMonth)}। এক মাসে সর্বোচ্চ ${FinanceCalculator.formatTaka(ov.maxOtPaySingleMonth, true)} পর্যন্ত।"
@@ -976,7 +962,7 @@ private fun LazyListScope.monthsReportItems(
                     smart.currentMonthExpenseDeltaPct?.let { delta ->
                         val absStr = FinanceCalculator.formatNumber(abs(delta), isBn, 0) + "%"
                         ReportInsightBanner(
-                            icon = if (delta <= 0) Icons.AutoMirrored.Rounded.TrendingDown else Icons.AutoMirrored.Rounded.TrendingUp,
+                            icon = if (delta <= 0) AppIcons.TrendingDown else AppIcons.TrendingUp,
                             iconTint = if (delta <= 0) ext.positive else ext.negative,
                             text = if (isBn) {
                                 if (delta <= 0) "সর্বশেষ মাসে খরচ আগের চেয়ে $absStr কমেছে।" else "সর্বশেষ মাসে খরচ আগের চেয়ে $absStr বেড়েছে।"
@@ -1004,7 +990,7 @@ private fun MonthlySummaryTableCard(
 
     WarmCard(animateSize = true) {
         CardSectionHeader(
-            icon = Icons.Rounded.TableChart,
+            icon = AppIcons.TableChart,
             title = strings.salaryReportTitle,
             trailing = {
                 val cnt = if (isBn) FinanceCalculator.toBanglaDigits(months.size.toString()) else months.size.toString()
@@ -1354,7 +1340,7 @@ private fun LazyListScope.otReportItems(
             AnimatedVisibility(visible = showCustomDates) {
                 Column(modifier = Modifier.padding(top = 2.dp)) {
                     DatePickerFieldRow(
-                        icon = Icons.Rounded.CalendarMonth,
+                        icon = AppIcons.CalendarMonth,
                         label = strings.from,
                         dateValue = fromDate,
                         displayText = if (fromDate.isEmpty()) "—" else strings.formatShortDate(fromDate),
@@ -1363,7 +1349,7 @@ private fun LazyListScope.otReportItems(
                         onClear = { onDateRangeChange("", toDate) }
                     )
                     DatePickerFieldRow(
-                        icon = Icons.Rounded.CalendarMonth,
+                        icon = AppIcons.CalendarMonth,
                         label = strings.to,
                         dateValue = toDate,
                         displayText = if (toDate.isEmpty()) "—" else strings.formatShortDate(toDate),
@@ -1468,7 +1454,7 @@ private fun LazyListScope.otReportItems(
 
     item(key = "rep_ot_by_month", contentType = "by_month") {
         WarmCard {
-            CardSectionHeader(icon = Icons.Rounded.TableChart, title = strings.byMonth)
+            CardSectionHeader(icon = AppIcons.TableChart, title = strings.byMonth)
             Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                 ReportTableCell(strings.month, weight = 1.25f, alignStart = true, isHeader = true)
                 ReportTableCell(strings.colDays, weight = 0.65f, isHeader = true)
@@ -1530,7 +1516,7 @@ private fun LazyListScope.otReportItems(
         AdaptiveTwoColumn(
             first = {
                 WarmCard {
-                    CardSectionHeader(icon = Icons.Rounded.Insights, title = strings.smartSummary)
+                    CardSectionHeader(icon = AppIcons.Insights, title = strings.smartSummary)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         MiniStatBox(strings.avgPerDay, strings.hoursUnit(filtHours / workDays), modifier = Modifier.weight(1f))
                         MiniStatBox(
@@ -1553,7 +1539,7 @@ private fun LazyListScope.otReportItems(
             },
             second = {
                 WarmCard {
-                    CardSectionHeader(icon = Icons.Rounded.BarChart, title = strings.dailyHours)
+                    CardSectionHeader(icon = AppIcons.BarChart, title = strings.dailyHours)
                     DailyOtHoursChart(
                         items = chartItems,
                         isBengali = isBn,
@@ -1625,7 +1611,7 @@ private fun MonthOtTableCard(
                 )
             }
             Icon(
-                imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                imageVector = if (expanded) AppIcons.ExpandLess else AppIcons.ExpandMore,
                 contentDescription = null,
                 tint = ext.mutedText
             )
@@ -1916,7 +1902,7 @@ private fun LazyListScope.loansReportItems(
     if (state.loanMonthlyCash.isNotEmpty()) {
         item(key = "rep_loans_monthly_cash", contentType = "cash_table") {
             WarmCard {
-                CardSectionHeader(icon = Icons.Rounded.CalendarMonth, title = strings.loanCashByMonth)
+                CardSectionHeader(icon = AppIcons.CalendarMonth, title = strings.loanCashByMonth)
                 Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                     Text(strings.month, style = MaterialTheme.typography.labelMedium, color = ext.mutedText, modifier = Modifier.weight(1.3f))
                     Text(strings.cashIn, style = MaterialTheme.typography.labelMedium, color = ext.mutedText, modifier = Modifier.weight(1f))
@@ -1954,7 +1940,7 @@ private fun LazyListScope.loansReportItems(
                     modifier = Modifier.weight(1f)
                 )
                 Icon(
-                    imageVector = if (guideExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                    imageVector = if (guideExpanded) AppIcons.ExpandLess else AppIcons.ExpandMore,
                     contentDescription = null,
                     tint = ext.mutedText
                 )
@@ -2042,7 +2028,7 @@ private fun MonthLoansTableCard(
                 )
             }
             Icon(
-                imageVector = if (expandedCard) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                imageVector = if (expandedCard) AppIcons.ExpandLess else AppIcons.ExpandMore,
                 contentDescription = null,
                 tint = ext.mutedText
             )
@@ -2289,7 +2275,7 @@ internal fun CollapsibleReportFilterCard(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.FilterList,
+                    imageVector = AppIcons.FilterList,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(16.dp)
@@ -2328,7 +2314,7 @@ internal fun CollapsibleReportFilterCard(
                         .let { if (exportTestTag != null) it.testTag(exportTestTag) else it }
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.Download,
+                        imageVector = AppIcons.Download,
                         contentDescription = exportDescription,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(18.dp)
@@ -2336,7 +2322,7 @@ internal fun CollapsibleReportFilterCard(
                 }
             }
             Icon(
-                imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                imageVector = if (expanded) AppIcons.ExpandLess else AppIcons.ExpandMore,
                 contentDescription = null,
                 tint = ext.mutedText
             )

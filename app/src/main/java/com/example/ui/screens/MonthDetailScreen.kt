@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.icons.AppIcons
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -26,20 +27,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.TrendingDown
-import androidx.compose.material.icons.automirrored.rounded.TrendingUp
-import androidx.compose.material.icons.rounded.AccountBalanceWallet
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Assessment
-import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Description
-import androidx.compose.material.icons.rounded.EmojiEvents
-import androidx.compose.material.icons.rounded.Payments
-import androidx.compose.material.icons.rounded.PieChart
-import androidx.compose.material.icons.rounded.Restaurant
-import androidx.compose.material.icons.rounded.Save
-import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -214,7 +203,7 @@ fun MonthDetailScreen(
                 ) {
                     CompactActionButton(
                         text = "${strings.viewMonthlyReport} ›",
-                        icon = Icons.Rounded.Assessment,
+                        icon = AppIcons.Assessment,
                         onClick = onOpenMonthlyReport,
                         containerColor = ext.glassInputBg,
                         contentColor = MaterialTheme.colorScheme.primary,
@@ -357,7 +346,7 @@ private fun MonthIncomeExpenseSideBySideCard(
         modifier = Modifier.testTag("month_expenses_link_card")
     ) {
         CardSectionHeader(
-            icon = Icons.Rounded.PieChart,
+            icon = AppIcons.PieChart,
             title = strings.incomeAndExpenses,
             trailing = {
                 CompactActionButton(
@@ -483,7 +472,7 @@ private fun MonthEarningsCard(
     var absentDays by remember(rec.monthId, rec.absentDays) { mutableDoubleStateOf(rec.absentDays) }
 
     WarmCard {
-        CardSectionHeader(icon = Icons.Rounded.Schedule, title = strings.earningsAndOt)
+        CardSectionHeader(icon = AppIcons.Schedule, title = strings.earningsAndOt)
         if (m.usesDailyOt) {
             Row(
                 modifier = Modifier
@@ -516,7 +505,7 @@ private fun MonthEarningsCard(
             }
         } else {
             NumericInputRow(
-                icon = Icons.Rounded.Schedule,
+                icon = AppIcons.Schedule,
                 label = strings.overtimeHours,
                 subtitle = "@ ${FinanceCalculator.formatTaka(cfg.otRate, isBn)}/hr",
                 value = manualOt,
@@ -524,21 +513,21 @@ private fun MonthEarningsCard(
             )
         }
         NumericInputRow(
-            icon = Icons.Rounded.EmojiEvents,
+            icon = AppIcons.EmojiEvents,
             label = strings.attendanceBonus,
             value = attBonus,
             onValueChange = { attBonus = it },
             testTag = "month_attendance_input"
         )
         NumericInputRow(
-            icon = Icons.Rounded.Restaurant,
+            icon = AppIcons.Restaurant,
             label = strings.extraTiffinBonus,
             value = tiffinBonus,
             onValueChange = { tiffinBonus = it },
             testTag = "month_tiffin_input"
         )
         NumericInputRow(
-            icon = Icons.Rounded.Block,
+            icon = AppIcons.Block,
             label = strings.absentDays,
             value = absentDays,
             onValueChange = { absentDays = it }
@@ -546,7 +535,7 @@ private fun MonthEarningsCard(
         Spacer(modifier = Modifier.height(8.dp))
         SilkGradientButton(
             text = strings.saveEarnings,
-            icon = Icons.Rounded.Save,
+            icon = AppIcons.Save,
             onClick = {
                 onSave(
                     manualOt,
@@ -574,7 +563,7 @@ private fun MonthNoteCard(
     var noteText by remember(rec.monthId, rec.note) { mutableStateOf(rec.note) }
 
     WarmCard {
-        CardSectionHeader(icon = Icons.Rounded.Description, title = strings.note)
+        CardSectionHeader(icon = AppIcons.Description, title = strings.note)
         GlassTextField(
             value = noteText,
             onValueChange = { noteText = it },
@@ -588,7 +577,7 @@ private fun MonthNoteCard(
         Spacer(modifier = Modifier.height(8.dp))
         SilkGradientButton(
             text = strings.saveNote,
-            icon = Icons.Rounded.Save,
+            icon = AppIcons.Save,
             onClick = { onSaveNote(noteText) },
             modifier = Modifier
                 .fillMaxWidth()
@@ -610,7 +599,7 @@ private fun MonthlySalarySheetCard(
 
     WarmCard(modifier = Modifier.testTag("monthly_salary_sheet_card")) {
         CardSectionHeader(
-            icon = Icons.Rounded.Payments,
+            icon = AppIcons.Payments,
             title = strings.salaryPayslipTitle,
             trailing = {
                 CompactActionButton(

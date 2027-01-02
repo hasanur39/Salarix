@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import com.example.ui.icons.AppIcons
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,10 +10,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Description
-import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -87,14 +85,14 @@ fun LoanPaymentDialog(
                     color = ext.mutedText
                 )
                 NumericInputRow(
-                    icon = Icons.Rounded.Payments,
+                    icon = AppIcons.Payments,
                     label = strings.amount,
                     value = payAmt,
                     onValueChange = { payAmt = it },
                     testTag = "loan_payment_amount_input"
                 )
                 DatePickerFieldRow(
-                    icon = Icons.Rounded.CalendarMonth,
+                    icon = AppIcons.CalendarMonth,
                     label = strings.date,
                     dateValue = payDate,
                     displayText = strings.formatShortDate(payDate),
@@ -104,7 +102,7 @@ fun LoanPaymentDialog(
                     value = payNote,
                     onValueChange = { payNote = it },
                     placeholder = strings.paymentNoteHint,
-                    leadingIcon = Icons.Rounded.Description,
+                    leadingIcon = AppIcons.Description,
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier

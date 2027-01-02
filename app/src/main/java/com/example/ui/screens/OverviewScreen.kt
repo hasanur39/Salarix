@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.icons.AppIcons
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -24,19 +25,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ShowChart
-import androidx.compose.material.icons.rounded.AccountBalanceWallet
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Assessment
-import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.Handshake
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Payments
-import androidx.compose.material.icons.rounded.Receipt
-import androidx.compose.material.icons.rounded.Restore
-import androidx.compose.material.icons.rounded.Save
-import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -268,7 +258,7 @@ fun OverviewScreen(
                             modifier = Modifier.testTag("overview_salary_card")
                         ) {
                             CardSectionHeader(
-                                icon = Icons.Rounded.AccountBalanceWallet,
+                                icon = AppIcons.AccountBalanceWallet,
                                 title = strings.monthlySalary,
                                 trailing = {
                                     Text(
@@ -321,7 +311,7 @@ fun OverviewScreen(
                             modifier = Modifier.testTag("overview_ot_card")
                         ) {
                             CardSectionHeader(
-                                icon = Icons.Rounded.Schedule,
+                                icon = AppIcons.Schedule,
                                 title = strings.otAccount,
                                 trailing = {
                                     Text(
@@ -372,7 +362,7 @@ fun OverviewScreen(
                         ) {
                             val deltaPct = ov.smartMetrics.currentMonthExpenseDeltaPct
                             CardSectionHeader(
-                                icon = Icons.Rounded.Receipt,
+                                icon = AppIcons.Receipt,
                                 title = strings.reportExpensesTab,
                                 trailing = {
                                     Row(
@@ -443,7 +433,7 @@ fun OverviewScreen(
                             modifier = Modifier.testTag("overview_loans_card")
                         ) {
                             CardSectionHeader(
-                                icon = Icons.Rounded.Handshake,
+                                icon = AppIcons.Handshake,
                                 title = strings.loans,
                                 iconTint = ext.burgundy,
                                 iconContainerColor = ext.champagne.copy(alpha = if (ext.isDark) 0.25f else 0.72f),
@@ -514,7 +504,7 @@ fun OverviewScreen(
 
                     WarmCard {
                         CardSectionHeader(
-                            icon = Icons.AutoMirrored.Rounded.ShowChart,
+                            icon = AppIcons.ShowChart,
                             title = strings.cashflowTrendTitle,
                             trailing = {
                                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -562,7 +552,7 @@ fun OverviewScreen(
                     modifier = Modifier.testTag("overview_reports_card")
                 ) {
                     CardSectionHeader(
-                        icon = Icons.Rounded.Assessment,
+                        icon = AppIcons.Assessment,
                         title = strings.reportsChartsTitle,
                         trailing = {
                             Text(
@@ -582,7 +572,7 @@ fun OverviewScreen(
                         ) {
                             CompactActionButton(
                                 text = "${strings.reportMonthsTab} ($monthsCountText)",
-                                icon = Icons.Rounded.Payments,
+                                icon = AppIcons.Payments,
                                 onClick = { onOpenReports(ReportSection.MONTHS) },
                                 containerColor = ext.glassInputBg,
                                 contentColor = MaterialTheme.colorScheme.primary,
@@ -594,7 +584,7 @@ fun OverviewScreen(
                             )
                             CompactActionButton(
                                 text = strings.reportExpensesTab,
-                                icon = Icons.Rounded.Receipt,
+                                icon = AppIcons.Receipt,
                                 onClick = { onOpenReports(ReportSection.EXPENSES) },
                                 containerColor = ext.glassInputBg,
                                 contentColor = MaterialTheme.colorScheme.primary,
@@ -611,7 +601,7 @@ fun OverviewScreen(
                         ) {
                             CompactActionButton(
                                 text = "${strings.reportOtTab} ($otCountText)",
-                                icon = Icons.Rounded.Schedule,
+                                icon = AppIcons.Schedule,
                                 onClick = { onOpenReports(ReportSection.OT) },
                                 containerColor = ext.glassInputBg,
                                 contentColor = MaterialTheme.colorScheme.primary,
@@ -623,7 +613,7 @@ fun OverviewScreen(
                             )
                             CompactActionButton(
                                 text = "${strings.reportLoansTab} ($loansCountText)",
-                                icon = Icons.Rounded.Handshake,
+                                icon = AppIcons.Handshake,
                                 onClick = { onOpenReports(ReportSection.LOANS) },
                                 containerColor = ext.glassInputBg,
                                 contentColor = MaterialTheme.colorScheme.primary,
@@ -667,7 +657,7 @@ fun OverviewScreen(
                     ) {
                         CompactActionButton(
                             text = strings.backupJson,
-                            icon = Icons.Rounded.Save,
+                            icon = AppIcons.Save,
                             onClick = onBackupClick,
                             containerColor = ext.glassInputBg,
                             contentColor = MaterialTheme.colorScheme.primary,
@@ -681,7 +671,7 @@ fun OverviewScreen(
                         )
                         CompactActionButton(
                             text = strings.restoreFile,
-                            icon = Icons.Rounded.Restore,
+                            icon = AppIcons.Restore,
                             onClick = onRestoreFileClick,
                             containerColor = ext.glassInputBg,
                             contentColor = MaterialTheme.colorScheme.primary,
@@ -725,7 +715,7 @@ fun OverviewScreen(
                     ) {
                         CompactActionButton(
                             text = strings.exportCsv,
-                            icon = Icons.Rounded.Download,
+                            icon = AppIcons.Download,
                             onClick = onExportCsvClick,
                             containerColor = ext.glassInputBg,
                             contentColor = MaterialTheme.colorScheme.primary,

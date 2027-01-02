@@ -10,6 +10,13 @@ plugins {
 
 val ciVersionCode = providers.gradleProperty("versionCode").orNull?.toIntOrNull()
 val ciVersionName = providers.gradleProperty("versionName").orNull?.takeIf { it.isNotBlank() }
+val ciTargetAbis = providers.gradleProperty("targetAbis")
+  .orNull
+  ?.split(",")
+  ?.map { it.trim() }
+  ?.filter { it.isNotEmpty() }
+  .orEmpty()
+val ciMinify = providers.gradleProperty("minifyCi").orNull?.toBooleanStrictOrNull() == true
 
 android {
   namespace = "com.example"
@@ -23,6 +30,13 @@ android {
     versionName = ciVersionName ?: "1.1"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    if (ciTargetAbis.isNotEmpty()) {
+      ndk { abiFilters += ciTargetAbis }
+    }
+  }
+
+  androidResources {
+    localeFilters += listOf("en", "bn")
   }
 
   // Do not remove or modify these signingConfigs. They are necessary for building, installing,
@@ -45,14 +59,22 @@ android {
 
   buildTypes {
     release {
-      isCrunchPngs = false
-      isMinifyEnabled = false
+      isCrunchPngs = true
+      isMinifyEnabled = true
+      isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
       // AI Studio.
       signingConfig = signingConfigs.getByName("release")
     }
     debug {
+      if (ciMinify) {
+        isDebuggable = false
+        isCrunchPngs = true
+        isMinifyEnabled = true
+        isShrinkResources = true
+        proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+      }
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
       // AI Studio.
       signingConfig = signingConfigs.getByName("debugConfig")
@@ -70,6 +92,17 @@ android {
   dependenciesInfo {
     includeInApk = false
     includeInBundle = true
+  }
+  packaging {
+    resources {
+      excludes += listOf(
+        "/META-INF/{AL2.0,LGPL2.1}",
+        "META-INF/androidx/*/LICENSE.txt",
+        "META-INF/LICENSE*",
+        "META-INF/NOTICE*",
+        "DebugProbesKt.bin",
+      )
+    }
   }
 }
 
@@ -100,7 +133,8 @@ dependencies {
   // implementation(libs.androidx.camera.lifecycle)
   // implementation(libs.androidx.camera.view)
   implementation(libs.androidx.compose.material.icons.core)
-  implementation(libs.androidx.compose.material.icons.extended)
+  // Replaced by bundled lightweight AppIcons.kt to drop ~35 MB from the APK.
+  // implementation(libs.androidx.compose.material.icons.extended)
   implementation(libs.androidx.compose.material3)
   implementation(libs.androidx.compose.ui)
   implementation(libs.androidx.compose.ui.graphics)
@@ -133,7 +167,9 @@ dependencies {
   implementation(libs.kotlinx.coroutines.android)
   implementation(libs.kotlinx.coroutines.core)
   // implementation(libs.logging.interceptor)
-  implementation(libs.moshi.kotlin)
+  // Using moshi + KSP codegen drops the ~3.2 MB kotlin-reflect dependency.
+  implementation(libs.moshi)
+  // implementation(libs.moshi.kotlin)
   // implementation(libs.okhttp)
   // implementation(libs.play.services.location)
   // implementation(libs.retrofit)

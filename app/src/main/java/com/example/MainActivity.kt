@@ -1,5 +1,6 @@
 package com.example
 
+import com.example.ui.icons.AppIcons
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -48,23 +49,9 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AccountBalanceWallet
-import androidx.compose.material.icons.rounded.Assessment
-import androidx.compose.material.icons.rounded.Badge
-import androidx.compose.material.icons.rounded.Business
-import androidx.compose.material.icons.rounded.DarkMode
-import androidx.compose.material.icons.rounded.Handshake
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.LightMode
-import androidx.compose.material.icons.rounded.NotificationsActive
-import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.Receipt
-import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material.icons.rounded.SystemUpdateAlt
-import androidx.compose.material.icons.rounded.Work
-import androidx.compose.material.icons.rounded.WorkOutline
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -1071,7 +1058,7 @@ private fun ScaffoldTopHeader(
                         DropdownMenuItem(
                             text = { Text(strings.salarySetup, fontWeight = FontWeight.Medium) },
                             leadingIcon = {
-                                Icon(Icons.Rounded.Work, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                Icon(AppIcons.Work, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                             },
                             onClick = {
                                 menuExpanded = false
@@ -1081,7 +1068,7 @@ private fun ScaffoldTopHeader(
                         DropdownMenuItem(
                             text = { Text(strings.loanSetup, fontWeight = FontWeight.Medium) },
                             leadingIcon = {
-                                Icon(Icons.Rounded.Handshake, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                Icon(AppIcons.Handshake, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                             },
                             onClick = {
                                 menuExpanded = false
@@ -1091,7 +1078,7 @@ private fun ScaffoldTopHeader(
                         DropdownMenuItem(
                             text = { Text(strings.otSetup, fontWeight = FontWeight.Medium) },
                             leadingIcon = {
-                                Icon(Icons.Rounded.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                Icon(AppIcons.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                             },
                             onClick = {
                                 menuExpanded = false
@@ -1103,7 +1090,7 @@ private fun ScaffoldTopHeader(
                             text = { Text(strings.remindersTitle, fontWeight = FontWeight.Medium) },
                             leadingIcon = {
                                 Icon(
-                                    Icons.Rounded.NotificationsActive,
+                                    AppIcons.NotificationsActive,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary
                                 )
@@ -1130,7 +1117,7 @@ private fun ScaffoldTopHeader(
                             },
                             leadingIcon = {
                                 Icon(
-                                    Icons.Rounded.SystemUpdateAlt,
+                                    AppIcons.SystemUpdateAlt,
                                     contentDescription = null,
                                     tint = if (hasAvailableUpdate) ext.positive else MaterialTheme.colorScheme.primary
                                 )
@@ -1167,7 +1154,7 @@ private fun ScaffoldTopHeader(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Palette,
+                            imageVector = AppIcons.Palette,
                             contentDescription = strings.themeStyleLabel,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(19.dp)
@@ -1244,7 +1231,7 @@ private fun ScaffoldTopHeader(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = if (isDarkTheme) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
+                        imageVector = if (isDarkTheme) AppIcons.LightMode else AppIcons.DarkMode,
                         contentDescription = if (isDarkTheme) "Light theme" else "Dark theme",
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp)
@@ -1277,11 +1264,11 @@ private fun BottomNavBar(
     val dockShape = RoundedCornerShape(26.dp)
     val items = listOf(
         Triple(MainTab.OVERVIEW, Icons.Rounded.Home, strings.navOverview),
-        Triple(MainTab.OT, Icons.Rounded.Schedule, strings.navOt),
-        Triple(MainTab.LOANS, Icons.Rounded.Handshake, strings.navLoans),
-        Triple(MainTab.MONTH, Icons.Rounded.AccountBalanceWallet, strings.navMonths),
-        Triple(MainTab.EXPENSES, Icons.Rounded.Receipt, strings.navExpenses),
-        Triple(MainTab.REPORTS, Icons.Rounded.Assessment, strings.navReports)
+        Triple(MainTab.OT, AppIcons.Schedule, strings.navOt),
+        Triple(MainTab.LOANS, AppIcons.Handshake, strings.navLoans),
+        Triple(MainTab.MONTH, AppIcons.AccountBalanceWallet, strings.navMonths),
+        Triple(MainTab.EXPENSES, AppIcons.Receipt, strings.navExpenses),
+        Triple(MainTab.REPORTS, AppIcons.Assessment, strings.navReports)
     )
     val activeBg = ext.navActiveBg
 
@@ -1431,35 +1418,35 @@ private fun SideNavRail(
         NavigationRailItem(
             selected = activeTab == MainTab.OT,
             onClick = { onSelectTab(MainTab.OT) },
-            icon = { Icon(Icons.Rounded.Schedule, contentDescription = strings.navOt) },
+            icon = { Icon(AppIcons.Schedule, contentDescription = strings.navOt) },
             label = { Text(strings.navOt) },
             colors = railColors
         )
         NavigationRailItem(
             selected = activeTab == MainTab.LOANS,
             onClick = { onSelectTab(MainTab.LOANS) },
-            icon = { Icon(Icons.Rounded.Handshake, contentDescription = strings.navLoans) },
+            icon = { Icon(AppIcons.Handshake, contentDescription = strings.navLoans) },
             label = { Text(strings.navLoans) },
             colors = railColors
         )
         NavigationRailItem(
             selected = activeTab == MainTab.MONTH,
             onClick = { onSelectTab(MainTab.MONTH) },
-            icon = { Icon(Icons.Rounded.AccountBalanceWallet, contentDescription = strings.navMonths) },
+            icon = { Icon(AppIcons.AccountBalanceWallet, contentDescription = strings.navMonths) },
             label = { Text(strings.navMonths) },
             colors = railColors
         )
         NavigationRailItem(
             selected = activeTab == MainTab.EXPENSES,
             onClick = { onSelectTab(MainTab.EXPENSES) },
-            icon = { Icon(Icons.Rounded.Receipt, contentDescription = strings.navExpenses) },
+            icon = { Icon(AppIcons.Receipt, contentDescription = strings.navExpenses) },
             label = { Text(strings.navExpenses) },
             colors = railColors
         )
         NavigationRailItem(
             selected = activeTab == MainTab.REPORTS,
             onClick = { onSelectTab(MainTab.REPORTS) },
-            icon = { Icon(Icons.Rounded.Assessment, contentDescription = strings.navReports) },
+            icon = { Icon(AppIcons.Assessment, contentDescription = strings.navReports) },
             label = { Text(strings.navReports) },
             colors = railColors
         )
@@ -1500,7 +1487,7 @@ private fun EditProfileDialog(
                     value = company,
                     onValueChange = { company = it },
                     placeholder = strings.companyOptional,
-                    leadingIcon = Icons.Rounded.Business,
+                    leadingIcon = AppIcons.Business,
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -1509,7 +1496,7 @@ private fun EditProfileDialog(
                     value = section,
                     onValueChange = { section = it },
                     placeholder = strings.sectionOptional,
-                    leadingIcon = Icons.Rounded.WorkOutline,
+                    leadingIcon = AppIcons.WorkOutline,
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -1518,7 +1505,7 @@ private fun EditProfileDialog(
                     value = empId,
                     onValueChange = { empId = it },
                     placeholder = strings.idOptional,
-                    leadingIcon = Icons.Rounded.Badge,
+                    leadingIcon = AppIcons.Badge,
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()

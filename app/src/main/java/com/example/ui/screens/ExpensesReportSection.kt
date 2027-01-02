@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.icons.AppIcons
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -25,11 +26,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.ExpandLess
-import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material.icons.rounded.Payments
-import androidx.compose.material.icons.rounded.PieChart
-import androidx.compose.material.icons.rounded.Receipt
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -331,7 +327,7 @@ internal fun LazyListScope.expensesReportItems(
             }
             val totalSpentText = FinanceCalculator.formatTaka(donutBreakdown.sumOf { it.amount }, isBn)
             WarmCard {
-                CardSectionHeader(icon = Icons.Rounded.PieChart, title = strings.whereMoneyGoes)
+                CardSectionHeader(icon = AppIcons.PieChart, title = strings.whereMoneyGoes)
                 SpendingDonutChart(
                     slices = donutSlices,
                     totalSpentText = totalSpentText,
@@ -356,7 +352,7 @@ internal fun IncomeVsExpenseComparisonCard(
     val pct = if (income > 0.0) ((expenses / income) * 100.0).roundToInt() else 0
 
     WarmCard {
-        CardSectionHeader(icon = Icons.Rounded.PieChart, title = strings.salaryVsExpenses)
+        CardSectionHeader(icon = AppIcons.PieChart, title = strings.salaryVsExpenses)
         if (isExtraNarrow) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 ExpenseComparisonTile(
@@ -517,7 +513,7 @@ private fun MonthExpensesTableCard(
                 Icon(Icons.Rounded.Delete, contentDescription = strings.deleteMonth, tint = ext.negative, modifier = Modifier.size(18.dp))
             }
             Icon(
-                imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                imageVector = if (expanded) AppIcons.ExpandLess else AppIcons.ExpandMore,
                 contentDescription = null,
                 tint = ext.mutedText
             )
@@ -729,7 +725,7 @@ internal fun EditExpenseItemDialog(
                         value = label,
                         onValueChange = { label = it },
                         placeholder = strings.item,
-                        leadingIcon = Icons.Rounded.Receipt,
+                        leadingIcon = AppIcons.Receipt,
                         singleLine = true,
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth()
@@ -742,7 +738,7 @@ internal fun EditExpenseItemDialog(
                     )
                 }
                 NumericInputRow(
-                    icon = Icons.Rounded.Payments,
+                    icon = AppIcons.Payments,
                     label = strings.amount,
                     value = amount,
                     onValueChange = { amount = it }
@@ -808,7 +804,7 @@ internal fun AddMiscExpenseDialog(
                     value = label,
                     onValueChange = { label = it },
                     placeholder = strings.item,
-                    leadingIcon = Icons.Rounded.Receipt,
+                    leadingIcon = AppIcons.Receipt,
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -817,7 +813,7 @@ internal fun AddMiscExpenseDialog(
                     value = amountText,
                     onValueChange = { amountText = FinanceCalculator.normalizeNumberInput(it) },
                     placeholder = strings.amount,
-                    leadingIcon = Icons.Rounded.Payments,
+                    leadingIcon = AppIcons.Payments,
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     shape = RoundedCornerShape(14.dp),

@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import com.example.ui.icons.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -18,13 +19,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.InstallMobile
-import androidx.compose.material.icons.rounded.OpenInBrowser
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Security
-import androidx.compose.material.icons.rounded.SystemUpdateAlt
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -114,7 +110,7 @@ private fun UpdateDownloadActionBlock(
             is ApkDownloadState.Idle -> {
                 SilkGradientButton(
                     text = strings.updateNow,
-                    icon = Icons.Rounded.Download,
+                    icon = AppIcons.Download,
                     onClick = { onStartDownload(release) },
                     modifier = Modifier
                         .fillMaxWidth()
@@ -208,7 +204,7 @@ private fun UpdateDownloadActionBlock(
                 }
                 SilkGradientButton(
                     text = strings.installUpdateNow,
-                    icon = Icons.Rounded.InstallMobile,
+                    icon = AppIcons.InstallMobile,
                     onClick = onInstallReady,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -222,7 +218,7 @@ private fun UpdateDownloadActionBlock(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.Security,
+                        imageVector = AppIcons.Security,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(16.dp)
@@ -235,7 +231,7 @@ private fun UpdateDownloadActionBlock(
                 }
                 SilkGradientButton(
                     text = strings.allowInstallPermission,
-                    icon = Icons.Rounded.Security,
+                    icon = AppIcons.Security,
                     onClick = onInstallReady,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -278,7 +274,7 @@ private fun UpdateDownloadActionBlock(
         if (release.releasePageUrl.isNotBlank()) {
             CompactActionButton(
                 text = strings.openReleasePage,
-                icon = Icons.Rounded.OpenInBrowser,
+                icon = AppIcons.OpenInBrowser,
                 onClick = { onOpenBrowser(release.releasePageUrl) },
                 containerColor = ext.glassInputBg,
                 contentColor = MaterialTheme.colorScheme.primary,
@@ -320,7 +316,7 @@ fun AppUpdateDialog(
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = Icons.Rounded.SystemUpdateAlt,
+                    imageVector = AppIcons.SystemUpdateAlt,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary
                 )
@@ -546,7 +542,7 @@ fun UpdateAvailablePromptDialog(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.SystemUpdateAlt,
+                        imageVector = AppIcons.SystemUpdateAlt,
                         contentDescription = null,
                         tint = ext.positive,
                         modifier = Modifier.size(18.dp)

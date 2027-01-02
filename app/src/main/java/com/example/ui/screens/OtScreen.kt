@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.icons.AppIcons
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -24,18 +25,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Assessment
-import androidx.compose.material.icons.rounded.Block
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.Nightlight
-import androidx.compose.material.icons.rounded.NightsStay
-import androidx.compose.material.icons.rounded.Payments
-import androidx.compose.material.icons.rounded.Restaurant
-import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material.icons.rounded.WbTwilight
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -206,7 +196,7 @@ fun OtScreen(
                 Spacer(modifier = Modifier.height(2.dp))
                 CompactActionButton(
                     text = "${strings.viewOtReport} ($totalCountStr) ›",
-                    icon = Icons.Rounded.Assessment,
+                    icon = AppIcons.Assessment,
                     onClick = onOpenOtReport,
                     containerColor = ext.glassInputBg,
                     contentColor = MaterialTheme.colorScheme.primary,
@@ -261,7 +251,7 @@ fun OtScreen(
                                     dayHours = hrs
                                 },
                                 leadingIcon = {
-                                    Icon(Icons.Rounded.Bolt, contentDescription = null, modifier = Modifier.size(15.dp))
+                                    Icon(AppIcons.Bolt, contentDescription = null, modifier = Modifier.size(15.dp))
                                 },
                                 label = { Text("+${strings.hoursUnit(hrs)}") }
                             )
@@ -277,7 +267,7 @@ fun OtScreen(
                                     nightHours = 4.0
                                 },
                                 leadingIcon = {
-                                    Icon(Icons.Rounded.NightsStay, contentDescription = null, modifier = Modifier.size(15.dp))
+                                    Icon(AppIcons.NightsStay, contentDescription = null, modifier = Modifier.size(15.dp))
                                 },
                                 label = { Text(strings.presetNight4h) }
                             )
@@ -292,14 +282,14 @@ fun OtScreen(
                                     hasNight = false
                                 },
                                 leadingIcon = {
-                                    Icon(Icons.Rounded.Block, contentDescription = null, modifier = Modifier.size(15.dp))
+                                    Icon(AppIcons.Block, contentDescription = null, modifier = Modifier.size(15.dp))
                                 },
                                 label = { Text(strings.absentThatDay) }
                             )
                         }
                     }
                     DatePickerFieldRow(
-                        icon = Icons.Rounded.CalendarMonth,
+                        icon = AppIcons.CalendarMonth,
                         label = strings.date,
                         dateValue = formDate,
                         displayText = strings.formatShortDate(formDate),
@@ -323,7 +313,7 @@ fun OtScreen(
                                 .border(0.8.dp, softGlassRimBrush(ext.isDark), RoundedCornerShape(11.dp)),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Rounded.Block, contentDescription = null, tint = ext.negative, modifier = Modifier.size(17.dp))
+                            Icon(AppIcons.Block, contentDescription = null, tint = ext.negative, modifier = Modifier.size(17.dp))
                         }
                         Spacer(modifier = Modifier.width(8.dp))
                         Column(modifier = Modifier.weight(1f)) {
@@ -347,7 +337,7 @@ fun OtScreen(
                     AnimatedVisibility(visible = !isAbsent) {
                         Column {
                             NumericInputRow(
-                                icon = Icons.Rounded.Schedule,
+                                icon = AppIcons.Schedule,
                                 label = strings.otHours,
                                 subtitle = cfg.dutyEndTime.takeIf { it.isNotBlank() }?.let { "$it →" },
                                 value = dayHours,
@@ -369,7 +359,7 @@ fun OtScreen(
                                 }
                             }
                             TimePickerFieldRow(
-                                icon = Icons.Rounded.Schedule,
+                                icon = AppIcons.Schedule,
                                 label = strings.leftOfficeAt,
                                 subtitle = strings.fillsOtHours,
                                 timeValue = leftOfficeAt,
@@ -394,7 +384,7 @@ fun OtScreen(
                                         .border(0.8.dp, softGlassRimBrush(ext.isDark), RoundedCornerShape(11.dp)),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(Icons.Rounded.Nightlight, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(17.dp))
+                                    Icon(AppIcons.Nightlight, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(17.dp))
                                 }
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Column(modifier = Modifier.weight(1f)) {
@@ -417,14 +407,14 @@ fun OtScreen(
                             AnimatedVisibility(visible = hasNight) {
                                 Column {
                                     NumericInputRow(
-                                        icon = Icons.Rounded.Nightlight,
+                                        icon = AppIcons.Nightlight,
                                         label = strings.nightOtHours,
                                         subtitle = strings.separateFromDayOt,
                                         value = nightHours,
                                         onValueChange = { nightHours = it }
                                     )
                                     TimePickerFieldRow(
-                                        icon = Icons.Rounded.WbTwilight,
+                                        icon = AppIcons.WbTwilight,
                                         label = strings.workedUntil,
                                         subtitle = strings.fillsNightHours,
                                         timeValue = workedUntil,
@@ -435,7 +425,7 @@ fun OtScreen(
                                         }
                                     )
                                     NumericInputRow(
-                                        icon = Icons.Rounded.Payments,
+                                        icon = AppIcons.Payments,
                                         label = strings.nightBill,
                                         value = nightBill,
                                         onValueChange = { nightBill = it }
@@ -448,7 +438,7 @@ fun OtScreen(
                                         modifier = Modifier.fillMaxWidth().padding(vertical = 2.5.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Icon(Icons.Rounded.Restaurant, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                                        Icon(AppIcons.Restaurant, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                                         Spacer(modifier = Modifier.width(8.dp))
                                         Text(
                                             text = strings.tiffinBill,
@@ -467,7 +457,7 @@ fun OtScreen(
                                     }
                                     if (hasTiffin) {
                                         NumericInputRow(
-                                            icon = Icons.Rounded.Restaurant,
+                                            icon = AppIcons.Restaurant,
                                             label = strings.tiffinBill,
                                             value = tiffinBill,
                                             onValueChange = { tiffinBill = it }
@@ -482,7 +472,7 @@ fun OtScreen(
                         value = formNote,
                         onValueChange = { formNote = it },
                         placeholder = strings.noteOptional,
-                        leadingIcon = Icons.Rounded.Description,
+                        leadingIcon = AppIcons.Description,
                         singleLine = true,
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier

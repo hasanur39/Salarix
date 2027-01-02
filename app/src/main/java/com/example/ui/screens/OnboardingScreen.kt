@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.icons.AppIcons
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -21,19 +22,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.rounded.Badge
-import androidx.compose.material.icons.rounded.Business
-import androidx.compose.material.icons.rounded.DirectionsBus
-import androidx.compose.material.icons.rounded.Fastfood
 import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.LocalHospital
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.Restore
-import androidx.compose.material.icons.rounded.Save
-import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material.icons.rounded.Work
-import androidx.compose.material.icons.rounded.WorkOutline
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -157,7 +148,7 @@ fun OnboardingScreen(
                     ) {
                         CompactActionButton(
                             text = strings.backupJson,
-                            icon = Icons.Rounded.Save,
+                            icon = AppIcons.Save,
                             onClick = onBackupClick,
                             containerColor = ext.glassInputBg,
                             contentColor = MaterialTheme.colorScheme.primary,
@@ -171,7 +162,7 @@ fun OnboardingScreen(
                         )
                         CompactActionButton(
                             text = strings.restoreFile,
-                            icon = Icons.Rounded.Restore,
+                            icon = AppIcons.Restore,
                             onClick = onRestoreFileClick,
                             containerColor = ext.glassInputBg,
                             contentColor = MaterialTheme.colorScheme.primary,
@@ -243,7 +234,7 @@ fun OnboardingScreen(
                         value = draft.company,
                         onValueChange = { draft = draft.copy(company = it) },
                         placeholder = strings.companyOptional,
-                        leadingIcon = Icons.Rounded.Business,
+                        leadingIcon = AppIcons.Business,
                         singleLine = true,
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth()
@@ -253,7 +244,7 @@ fun OnboardingScreen(
                         value = draft.section,
                         onValueChange = { draft = draft.copy(section = it) },
                         placeholder = strings.sectionOptional,
-                        leadingIcon = Icons.Rounded.WorkOutline,
+                        leadingIcon = AppIcons.WorkOutline,
                         singleLine = true,
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth()
@@ -263,7 +254,7 @@ fun OnboardingScreen(
                         value = draft.employeeId,
                         onValueChange = { draft = draft.copy(employeeId = it) },
                         placeholder = strings.idOptional,
-                        leadingIcon = Icons.Rounded.Badge,
+                        leadingIcon = AppIcons.Badge,
                         singleLine = true,
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth()
@@ -273,9 +264,9 @@ fun OnboardingScreen(
 
             item(key = "onb_salary") {
                 WarmCard {
-                    CardSectionHeader(icon = Icons.Rounded.Work, title = strings.monthlySalaryLater)
+                    CardSectionHeader(icon = AppIcons.Work, title = strings.monthlySalaryLater)
                     NumericInputRow(
-                        icon = Icons.Rounded.Work,
+                        icon = AppIcons.Work,
                         label = strings.basicSalary,
                         value = draft.basicSalary,
                         onValueChange = { draft = draft.copy(basicSalary = it) },
@@ -288,55 +279,55 @@ fun OnboardingScreen(
                         onValueChange = { draft = draft.copy(houseAllowance = it) }
                     )
                     NumericInputRow(
-                        icon = Icons.Rounded.LocalHospital,
+                        icon = AppIcons.LocalHospital,
                         label = strings.medAllowance,
                         value = draft.medicalAllowance,
                         onValueChange = { draft = draft.copy(medicalAllowance = it) }
                     )
                     NumericInputRow(
-                        icon = Icons.Rounded.DirectionsBus,
+                        icon = AppIcons.DirectionsBus,
                         label = strings.travelAllowance,
                         value = draft.travelAllowance,
                         onValueChange = { draft = draft.copy(travelAllowance = it) }
                     )
                     NumericInputRow(
-                        icon = Icons.Rounded.Fastfood,
+                        icon = AppIcons.Fastfood,
                         label = strings.foodAllowance,
                         value = draft.foodAllowance,
                         onValueChange = { draft = draft.copy(foodAllowance = it) }
                     )
                     NumericInputRow(
-                        icon = Icons.Rounded.Schedule,
+                        icon = AppIcons.Schedule,
                         label = strings.otRatePerHour,
                         value = draft.otRate,
                         onValueChange = { draft = draft.copy(otRate = it) }
                     )
                     NumericInputRow(
-                        icon = Icons.Rounded.Fastfood,
+                        icon = AppIcons.Fastfood,
                         label = strings.defaultTiffinBill,
                         value = draft.defaultTiffinBill,
                         onValueChange = { draft = draft.copy(defaultTiffinBill = it) }
                     )
                     NumericInputRow(
-                        icon = Icons.Rounded.Schedule,
+                        icon = AppIcons.Schedule,
                         label = strings.tiffinAfterLabel,
                         value = draft.tiffinAfterHours,
                         onValueChange = { draft = draft.copy(tiffinAfterHours = it) }
                     )
                     NumericInputRow(
-                        icon = Icons.Rounded.Schedule,
+                        icon = AppIcons.Schedule,
                         label = strings.defaultNightBill,
                         value = draft.defaultNightBill,
                         onValueChange = { draft = draft.copy(defaultNightBill = it) }
                     )
                     TimePickerFieldRow(
-                        icon = Icons.Rounded.Schedule,
+                        icon = AppIcons.Schedule,
                         label = strings.dutyStartTime,
                         timeValue = draft.dutyStartTime,
                         onTimeSelected = { draft = draft.copy(dutyStartTime = it) }
                     )
                     TimePickerFieldRow(
-                        icon = Icons.Rounded.Schedule,
+                        icon = AppIcons.Schedule,
                         label = strings.dutyEndTime,
                         subtitle = strings.otStartsAfter,
                         timeValue = draft.dutyEndTime,
